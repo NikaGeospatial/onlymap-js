@@ -175,6 +175,33 @@ One `<om-widget type="filter">` per dimension — each moves its own field's ran
 
 `visible-zoom-range="[8, 14]"` — scale-dependent visibility, the QGIS/ArcGIS/Mapbox everyday pattern: the layer renders only at min ≤ zoom < max (min inclusive, max exclusive — the minzoom/maxzoom convention). Universal: valid on every layer type, unlike the tile-only `visible-min-zoom`/`visible-max-zoom` deck props. Composes with `visible` (both must allow); a zoom-hidden layer stays a full scene member — legend, layer-switcher, and `ctx` still list it. Malformed values are ignored with a warning (`validate` reports them structurally).
 
+## Per-feature minimum zoom (any layer type)
+
+`min-zoom-field="minzoom"` — each FEATURE draws only while the camera zoom is ≥ the value in that property (inclusive, against the exact fractional zoom: `12.8` appears at 12.8, not 13). The per-feature twin of `visible-zoom-range`: label staging ("show each label from the zoom where it has room"), detail that fills in as the reader zooms. Evaluated on the GPU against the live camera, so features appear smoothly DURING a zoom; nothing is written to the document, the undo history or a save.
+
+```html
+<om-layer id="parcel-labels" type="TextLayer" min-zoom-field="minzoom"
+          get-position="$geometry.coordinates" get-text="$properties.name">
+  <script type="application/json">{"type":"FeatureCollection","features":[
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[0,0]},"properties":{"name":"A","minzoom":0}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[0.001,0]},"properties":{"name":"B","minzoom":12.8}}
+  ]}</script>
+</om-layer>
+```
+
+- A missing, null or non-numeric value means "always drawn" (numeric strings like `"12"` count as numbers).
+- Composes (AND) with `visible`, `visible-zoom-range` and every `filter-*`. A hidden feature is not pickable.
+- It is presentation, NOT a data filter: `ctx.layers[].filter`, the `filter` widget and `ctx.stats` see only the authored filter and count every row.
+- It takes one of the layer's 4 GPU filter slots: at most 3 `filter-fields` alongside it (`validate` errors at 4; the runtime then ignores `min-zoom-field` with a warning — never the authored filter).
+- `snapshot({ format: "svg" })` leaves out features below their min zoom at the capture zoom.
+- Descriptor (`MapController`) and React: `minZoomField: "minzoom"`.
+- Not on tiled layers (`MVTLayer`, `TileLayer`, …), aggregation layers (`HexagonLayer`, `HeatmapLayer`, …) or with `cluster="true"` — there are no per-row marks to gate there (a cluster bubble would count the hidden rows); the runtime ignores it with a warning and `validate` says so.
+- Never script this with an `om-view-changed` listener rewriting `filter-range` — that writes view state into the document on every zoom step and only updates after the camera settles.
+
+## Keeping a helper layer out of the legend (`listed="false"`)
+
+`listed="false"` on an `<om-layer>` keeps it out of the `legend` and `layer-switcher` widgets — for a helper layer that would read as a duplicate (dots marking where a label is still hidden, a halo under the real layer). It stays a full scene member: in `ctx.layers` (with `listed: false`), toggleable and filterable by actions. Descriptor (`MapController`): `listed: false`; React: `listed={false}`.
+
 ## Clustering (`ScatterplotLayer`, `GeoJsonLayer` with Point features, `IconLayer`)
 
 `cluster="true"` merges points that would overlap on screen into count bubbles that split apart as the reader zooms in. A TOGGLE on the point layer, never a separate layer type: the layer keeps its id, data, its own `get-*` symbology for the points that stand alone at the current zoom, its picks, behaviors and actions.
@@ -580,7 +607,7 @@ Do not use full-JS blocks on columnar/Arrow layers.
 Built-ins:
 
 - `legend` — symbology-aware by default: it parses each layer's `get-fill-color`. A `sequential`/`diverging` `scale()` renders as a gradient ramp with the domain ends labeled; a `threshold` scale as discrete class ranges (`< b1`, `b1 – b2`, `≥ bN`); an equality ternary chain (`$f == 'a' ? '#c1' : $f == 'b' ? '#c2' : '#fallback'`) as a category palette with an "other" row. Any other expression falls back to the single `color` swatch — so writing the canonical shapes buys a self-describing legend for free.
-- `layer-switcher`
+- `layer-switcher` — one visibility checkbox per layer. Both it and `legend` skip layers marked `listed="false"`.
 - `zoom-controls`
 - `scale-bar` — `units="metric|imperial|nautical"` (default metric) picks the length system; snaps to a nice round distance.
 - `attribution`

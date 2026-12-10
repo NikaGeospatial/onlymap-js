@@ -997,6 +997,22 @@
           "description": "Per-layer zoom visibility \"[minZoom, maxZoom]\" — hidden outside min ≤ zoom < max (minzoom/maxzoom convention), any layer type. Composes with visible; the layer stays in the legend/switcher while zoom-hidden."
         },
         {
+          "name": "min-zoom-field",
+          "description": "Per-FEATURE minimum zoom: the property holding each feature's min zoom — a feature draws only while zoom ≥ its value (fractional, inclusive), smoothly during a zoom, never written to the document. Missing/non-numeric values always draw. Layers that draw one mark per row (not tiled, aggregation or clustered layers); uses one GPU filter slot (at most 3 filter-fields alongside). Not a data filter — ctx filter state and stats ignore it."
+        },
+        {
+          "name": "listed",
+          "description": "listed=\"false\" keeps a helper layer out of the legend and layer-switcher widgets. It stays in ctx.layers and toggle/filter actions still reach it.",
+          "values": [
+            {
+              "name": "false"
+            },
+            {
+              "name": "true"
+            }
+          ]
+        },
+        {
           "name": "get-position",
           "description": "Accessor for deck.gl getPosition — expression language: $field, scale(), formatDate(), arithmetic. Valid on: ColumnLayer, ContourLayer, GridCellLayer, GridLayer, HeatmapLayer, HexagonLayer, IconLayer, PointCloudLayer, PopupLayer, ScatterplotLayer, ScenegraphLayer, ScreenGridLayer, SimpleMeshLayer, TextLayer, Tracking."
         },
