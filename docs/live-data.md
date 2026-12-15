@@ -70,7 +70,7 @@ OmMap.configureData({ headers: (url) => url.startsWith("/api/") ? { Authorizatio
 OmMap.configureData({ fetch: myFetch, credentials: "include" });
 ```
 
-This applies to **every** Data Layer request: initial loads, polling refreshes, and Arrow files. WebSocket auth needs no equivalent — put the token in the URL or send it from the plugin's `onOpen`.
+This applies to **every** Data Layer request: initial loads, polling refreshes, and Arrow files. The `headers` and `credentials` also go with a `COGLayer`'s requests: the first read of the file and every range request after it. Such a request does not follow a redirect, so a login never reaches another host; a COG whose URL redirects then fails to open and says so. A plain `headers` object is sent to COGs on the page's own origin only, because a COG's URL can come from data (a STAC item names its image files); to send a header to another host, use the per-URL function, which names the URLs it answers for. A `ZarrLayer` store follows the same rules for every request it makes, metadata and chunks alike. A replacement `fetch` is the transport for both: it is called as `fetch(url, init)` with the reader's own headers in `init` (a `Range`, for a COG), so pass `init` through. WebSocket auth needs no equivalent — put the token in the URL or send it from the plugin's `onOpen`.
 
 ## How updates propagate (both transports)
 

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--
+  map.handles is the primitive for building your own drawing and editing
+  tools: put a draggable handle on the map, say how it moves, and say what a
+  drag does. The library does the rest the same way for every tool:
+
+    - the change is previewed live, drawn with the layer's own styling;
+    - releasing makes it ONE undo step (Cmd/Ctrl-Z), saved with the layer
+      like any edit made with the built-in tools;
+    - Escape during a drag puts everything back;
+    - handles are real buttons: Tab reaches them, arrow keys move them.
+
+  This page builds four tools the built-in draw widget does not have, each in
+  a few lines of the page's own script:
+
+    Extrude   click a building: drag the top handle up to raise it, a storey
+              (3 m) at a time.
+    Rotate    the same click: drag the handle on the ring to turn the
+              building. Hold Shift for 15° steps.
+    Radius    click the catchment circle: drag its rim to resize it, or its
+              centre to move it.
+    Slide     click the valve: drag it and it stays on the pipeline, reporting
+              its distance along it.
+
+  The buildings, the catchment and the valve are ordinary <om-layer editable>
+  layers. A handle's `target` is a feature of such a layer, and whatever its
+  `drag` function returns becomes that feature.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Build your own edit tools</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12141a;
+      --om-widget-fg: #f2f4f8;
+      --om-widget-muted: #8a90a0;
+      --om-widget-border: #262a34;
+      --om-widget-hover-bg: #1b1f28;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- double-click-zoom="false": a double-click on this map is free for the
+       page's own use, and stops zooming it while a reader works on a shape. -->
+  <om-map id="map" center="[13.4018, 52.4737]" zoom="17" pitch="50" bearing="-15"
+          basemap="dark-matter" double-click-zoom="false">
+
+    <!-- The catchment: a point with a `radius` property, drawn as a circle of
+         that many metres. Resizing it is a property change, not a reshape. -->
+    <om-layer id="catchment" type="GeoJsonLayer" label="Catchment" editable pickable
+              stroked filled point-radius-units="meters" get-point-radius="$radius"
+              get-fill-color="[90, 200, 250, 36]" get-line-color="[90, 200, 250]"
+              line-width-min-pixels="2">
+      <script type="application/json">
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Noise catchment", "radius": 50 },
+            "geometry": { "type": "Point", "coordinates": [13.4034, 52.4735] } }
+        ] }
+      </script>
+    </om-layer>
+
+    <!-- The pipeline is not editable: the valve slides ALONG it. -->
+    <om-layer id="pipeline" type="GeoJsonLayer" label="Pipeline"
+              get-line-color="[255, 120, 160]" line-width-min-pixels="3">
+      <script type="application/json">
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Main" },
+            "geometry": { "type": "LineString", "coordinates": [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.4040, 52.4729]] } }
+        ] }
+      </script>
+    </om-layer>
+
+    <om-layer id="valves" type="GeoJsonLayer" label="Valve" editable pickable
+              stroked filled get-fill-color="[255, 120, 160]" get-line-color="[255, 255, 255]"
+              point-radius-min-pixels="7" line-width-min-pixels="2">
+      <script type="application/json">
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Valve V1", "chainage": 71 },
+            "geometry": { "type": "Point", "coordinates": [13.4006, 52.4729] } }
+        ] }
+      </script>
+    </om-layer>
+
+    <!-- Flat footprints with a `height` property; the layer extrudes by it.
+         Extruding is therefore a property change too. -->
+    <om-layer id="buildings" type="GeoJsonLayer" label="Buildings" editable pickable
+              extruded filled get-elevation="$height"
+              get-fill-color="[236, 196, 120]" get-line-color="[60, 50, 30]">
+      <script type="application/json">
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Block A", "height": 18, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40020, 52.47420], [13.40090, 52.47420], [13.40090, 52.47448], [13.40020, 52.47448], [13.40020, 52.47420]]] } },
+          { "type": "Feature", "properties": { "name": "Block B", "height": 30, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40130, 52.47395], [13.40175, 52.47395], [13.40175, 52.47440], [13.40130, 52.47440], [13.40130, 52.47395]]] } },
+          { "type": "Feature", "properties": { "name": "Block C", "height": 9, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40215, 52.47425], [13.40300, 52.47425], [13.40300, 52.47446], [13.40215, 52.47446], [13.40215, 52.47425]]] } },
+          { "type": "Feature", "properties": { "name": "Block D", "height": 12, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40060, 52.47340], [13.40120, 52.47340], [13.40120, 52.47372], [13.40060, 52.47372], [13.40060, 52.47340]]] } }
+        ] }
+      </script>
+    </om-layer>
+
+    <om-widget type="undo-redo" position="top-right"></om-widget>
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+
+    <om-widget position="top-left">
+      <style>
+        .panel { background: rgba(18,20,26,.94); color: #e8ebf2; padding: 11px 13px; border-radius: 8px;
+                 font: 12px/1.5 system-ui, sans-serif; width: min(300px, calc(100vw - 48px)); box-sizing: border-box; }
+        .panel strong { color: #ffb020; }
+        ul { margin: 6px 0 0; padding-left: 16px; }
+        li { margin: 3px 0; }
+        b { color: #fff; font-weight: 600; }
+        .keys { margin-top: 7px; color: #8a90a0; }
+        kbd { font: 11px ui-monospace, Menlo, monospace; background: #1b1f28; border: 1px solid #2f3542; border-radius: 4px; padding: 0 4px; color: #c8d0e0; }
+      </style>
+      <div class="panel">
+        <strong>Four tools, built on this page</strong>
+        <ul>
+          <li><b>Click a building</b>: drag the top handle to raise it, the ring handle to turn it.</li>
+          <li><b>Click the blue circle</b>: drag its rim to resize it, its centre to move it.</li>
+          <li><b>Click the pink valve</b>: drag it along the pipeline.</li>
+        </ul>
+        <div class="keys"><kbd>Esc</kbd> cancels a drag · <kbd>⌘/Ctrl</kbd> <kbd>Z</kbd> undoes · <kbd>Tab</kbd> then arrow keys move a handle · <kbd>Shift</kbd> turns in 15° steps</div>
+      </div>
+    </om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <script type="module">
+    await customElements.whenDefined("om-map");
+    const map = document.getElementById("map");
+    await map.ready;
+
+    // --- small geometry helpers (the page's own; nothing here is library API) ---
+    const M = 111319.49; // metres per degree of latitude
+    const toMetres = (origin, p) => [(p[0] - origin[0]) * M * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * M];
+    const toLngLat = (origin, m) => [origin[0] + m[0] / (M * Math.cos((origin[1] * Math.PI) / 180)), origin[1] + m[1] / M];
+    const distance = (a, b) => Math.hypot(...toMetres(a, b));
+    const bearing = (from, to) => { const [e, n] = toMetres(from, to); return (Math.atan2(e, n) * 180) / Math.PI; };
+    const destination = (from, deg, metres) => toLngLat(from, [Math.sin((deg * Math.PI) / 180) * metres, Math.cos((deg * Math.PI) / 180) * metres]);
+    const centreOf = (feature) => {
+      const ring = feature.geometry.coordinates[0].slice(0, -1);
+      return [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
+    };
+    const circle = (centre, metres, z = 0) => ({
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: Array.from({ length: 65 }, (_, i) => [...destination(centre, (i * 360) / 64, metres), z]) },
+    });
+    const withProperties = (feature, properties) => ({ ...feature, properties: { ...feature.properties, ...properties } });
+
+    // --- Tool 1: extrude. One handle above the footprint, moving on the vertical. ---
+    function extrudeHandle(pick) {
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "up",
+        step: 3, // one storey: the drag moves in 3 m steps, and so does each arrow-key press
+        // The handle sits on the roof, so it follows the height it is changing — and comes back on undo.
+        at: ({ feature }) => [...centreOf(feature), feature.properties.height],
+        look: { color: "#ffb020", label: ({ feature }) => `${feature.properties.height} m · ${Math.round(feature.properties.height / 3)} storeys` },
+        name: "Building height",
+        // `start` is the feature as it was when the drag began; `value` is metres along the axis since then.
+        drag: ({ start, value }) => withProperties(start, { height: Math.min(120, Math.max(3, start.properties.height + value)) }),
+      });
+    }
+
+    // --- Tool 2: rotate. A handle held on a ring around the building. ---
+    function rotateHandle(pick) {
+      const ringRadius = (feature) => Math.max(...feature.geometry.coordinates[0].map((p) => distance(centreOf(feature), p))) + 12;
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        // On the ring, a quarter turn from the building's heading (its right-hand side, clear of the height
+        // handle): wherever the pointer strays, the handle stays on the circle.
+        at: ({ feature }) => destination(centreOf(feature), feature.properties.heading + 90, ringRadius(feature)),
+        look: { color: "#7ee0c2", shape: "diamond", label: ({ feature, dragging }) => (dragging ? `${Math.round(feature.properties.heading)}°` : "") },
+        name: "Building rotation",
+        guide: ({ feature }) => circle(centreOf(feature), ringRadius(feature)),
+        drag: ({ start, position, keys }) => {
+          const centre = centreOf(start);
+          let heading = bearing(centre, position) - 90;
+          if (keys.shift) heading = Math.round(heading / 15) * 15;
+          const turn = ((heading - start.properties.heading) * Math.PI) / 180;
+          // Turned in metres about the centre, so the footprint keeps its shape at any latitude.
+          const ring = start.geometry.coordinates[0].map((p) => {
+            const [e, n] = toMetres(centre, p);
+            return toLngLat(centre, [e * Math.cos(turn) + n * Math.sin(turn), n * Math.cos(turn) - e * Math.sin(turn)]);
+          });
+          return { ...withProperties(start, { heading }), geometry: { type: "Polygon", coordinates: [ring] } };
+        },
+      });
+    }
+
+    // --- Tool 3: radius. Two handles on one feature; each follows the other. ---
+    function radiusHandles(pick) {
+      let rimBearing = 90;
+      map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground", // follows the map's `snap` setting, like the built-in tools
+        at: ({ feature }) => feature.geometry.coordinates,
+        look: { color: "#5ac8fa", shape: "square" },
+        name: "Catchment centre",
+        drag: ({ start, position }) => ({ ...start, geometry: { type: "Point", coordinates: [position[0], position[1]] } }),
+      });
+      map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        at: ({ feature }) => destination(feature.geometry.coordinates, rimBearing, feature.properties.radius),
+        look: { color: "#5ac8fa", label: ({ feature }) => `${feature.properties.radius} m` },
+        name: "Catchment radius",
+        guide: ({ feature }) => ({
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: [feature.geometry.coordinates, destination(feature.geometry.coordinates, rimBearing, feature.properties.radius)] },
+        }),
+        drag: ({ start, position }) => {
+          rimBearing = bearing(start.geometry.coordinates, position);
+          const radius = Math.round(distance(start.geometry.coordinates, position) / 10) * 10; // 10 m steps
+          return withProperties(start, { radius: Math.min(400, Math.max(30, radius)) });
+        },
+      });
+    }
+
+    // --- Tool 4: slide along a line. The constraint is the page's own maths. ---
+    const pipeline = [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.4040, 52.4729]];
+    function nearestOnLine(line, p) {
+      let best = null;
+      let along = 0;
+      for (let i = 1; i < line.length; i++) {
+        const b = toMetres(line[i - 1], line[i]);
+        const q = toMetres(line[i - 1], p);
+        const length = Math.hypot(...b);
+        const t = Math.min(1, Math.max(0, (q[0] * b[0] + q[1] * b[1]) / (length * length)));
+        const d = Math.hypot(q[0] - b[0] * t, q[1] - b[1] * t);
+        if (!best || d < best.d) best = { d, point: toLngLat(line[i - 1], [b[0] * t, b[1] * t]), chainage: along + length * t };
+        along += length;
+      }
+      return best;
+    }
+    function slideHandle(pick) {
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        at: ({ feature }) => feature.geometry.coordinates,
+        look: { color: "#ff78a0", label: ({ feature }) => `${Math.round(feature.properties.chainage)} m along` },
+        name: "Valve position",
+        drag: ({ start, position }) => {
+          const hit = nearestOnLine(pipeline, position);
+          return { ...withProperties(start, { chainage: hit.chainage }), geometry: { type: "Point", coordinates: hit.point } };
+        },
+      });
+    }
+
+    // --- The trigger is the page's choice: here, a click on a feature. ---
+    function open(pick) {
+      map.handles.clear("tool");
+      if (!pick) return;
+      if (pick.layerId === "buildings") {
+        extrudeHandle(pick);
+        rotateHandle(pick);
+      } else if (pick.layerId === "catchment") radiusHandles(pick);
+      else if (pick.layerId === "valves") slideHandle(pick);
+    }
+    map.addEventListener("om-map-point", (e) => {
+      if (e.detail.kind !== "click" || !e.detail.coordinate) return;
+      open(map.pickAt(map.project(e.detail.coordinate), { layers: ["buildings", "catchment", "valves"] }));
+    });
+
+    // Start with one building open, so the handles are on screen at once.
+    open({ layerId: "buildings", index: 1 });
+  </script>
+
+</body>
+</html>

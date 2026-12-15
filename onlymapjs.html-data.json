@@ -80,12 +80,36 @@
           "description": "The closest the camera's eye may come to the ground beneath it, in true metres (exaggeration divided out): a zoom past it is held, by gestures, flights and the zoom buttons alike. Needs terrain. Absent = no floor."
         },
         {
+          "name": "double-click-zoom",
+          "description": "\"false\" stops double-click (and double-tap) zooming the map, so the page can give the gesture its own meaning — opening a drag handle on a feature (map.handles), say. Default: on.",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "max-pitch",
           "description": "Cap how far the user can tilt, in degrees. Applied to the controller, so an over-tilt is refused rather than clamped back. Absent = the renderer's default (60)."
         },
         {
           "name": "min-zoom",
           "description": "Floor how far the user can zoom OUT. Applied to the controller, so a zoom-out past it is refused rather than clamped back. Absent = the renderer's default (0)."
+        },
+        {
+          "name": "max-bounds",
+          "description": "\"west,south,east,north\" in degrees: a box the view CENTRE cannot leave. A drag, wheel, pinch, keyboard pan or double-click stops at the edge, and flyTo/setView aimed outside land on the nearest point inside. The reader can still see up to half a viewport past each edge (unlike MapLibre's maxBounds, which keeps the whole viewport inside). Changing it applies at once; removing it lifts the limit. Works with and without a basemap and on a crs map."
+        },
+        {
+          "name": "swipe-position",
+          "description": "Swipe comparison: where the divider is, as a fraction of the map's width from the left, 0 to 1 (default 0.5). The divider appears once a layer has swipe=\"left\" or swipe=\"right\". Changing the attribute moves it; a reader's drag does not write it back — read map.getSwipePosition() or listen for om-swipe-changed (detail {position, origin})."
+        },
+        {
+          "name": "sync-camera",
+          "description": "The id of another <om-map>: links the two cameras in both directions, for a side-by-side comparison. Moving either map (drag, wheel, flyTo, a story) moves the other to the same centre, zoom, bearing and pitch, during the gesture. Put it on ONE map of the pair; this map takes the other's camera when the link is made. Each map keeps its own min-zoom, max-pitch and max-bounds. Three or more maps: chain them (b names a, c names b) or point them all at one."
         },
         {
           "name": "crs",
@@ -329,7 +353,7 @@
         },
         {
           "name": "snap",
-          "description": "XY snapping for draw/measure vertex capture: space-separated agents (vertex, edge, midpoint). Refines deck's own hover/click pick to the nearest vertex/edge/midpoint of the ALREADY-picked feature within snap-tolerance pixels — searches every pickable vector layer's geometry by default, opt a layer out with snap=\"off\". Hold Space to suppress momentarily.",
+          "description": "XY snapping for draw/measure vertex capture: space-separated agents (vertex, edge, midpoint). Refines deck's own hover/click pick to the nearest vertex/edge/midpoint of the ALREADY-picked feature within snap-tolerance pixels — searches every pickable vector layer's geometry by default, opt a layer out with snap=\"off\". While a draw or measure tool is active it also snaps to the sketch's own shapes and to the vertices already placed in the shape being drawn. Hold Space to suppress momentarily. map.snapAt([x, y]) answers for a pixel without moving the snap tip.",
           "values": [
             {
               "name": "vertex edge midpoint"
@@ -348,6 +372,10 @@
         {
           "name": "snap-tolerance",
           "description": "Snap search radius in screen pixels (default 12)."
+        },
+        {
+          "name": "time",
+          "description": "The map's clock: an ISO 8601 date or datetime (2024-06-01, 2024-06-01T12:00:00Z; a year or year-month also work). Every layer that takes a time and has none of its own shows it — a time-field layer its rows up to it, a stepped layer (a COG series, a Zarr layer with times, {time} tiles with times) its latest instant at or before it, and nothing before its first. Moved by <om-widget type=\"time-slider\">, map.time = …, map.setTime(…) or the set-time action; fires om-time-change."
         },
         {
           "name": "widget-style",
@@ -911,6 +939,18 @@
           ]
         },
         {
+          "name": "swipe",
+          "description": "Swipe comparison: draw this layer on ONE side of the map's divider only — \"left\" or \"right\". A layer with no swipe draws on both sides. Tag one layer left and another right (two dates of one place, before/after imagery) and the map shows a draggable divider between them; its place is <om-map swipe-position>. Works on a pitched or rotated map and over a basemap. Not applied to HeatmapLayer, HexagonLayer, GridLayer or ScreenGridLayer, or to a layer draped on terrain.",
+          "values": [
+            {
+              "name": "left"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        },
+        {
           "name": "snap",
           "description": "Opt out of the map's active XY snapping (<om-map snap>) with \"off\" — snapping searches every layer's own geometry by default once enabled, including a BIMLayer's edge overlay.",
           "values": [
@@ -949,11 +989,46 @@
         },
         {
           "name": "time",
-          "description": "TileLayer/MVTLayer: what the template's {time} token is filled with (a WMS-T TIME=). Step it with <om-widget type=\"time-slider\" times=\"…\">."
+          "description": "The layer's own time, which outranks the map's clock (<om-map time>): an ISO 8601 date or datetime. On a TileLayer/MVTLayer it is what the template's {time} token is filled with (a WMS-T TIME=); on a time-field layer, a COG series or a Zarr layer with times it pins the layer to that time."
+        },
+        {
+          "name": "time-field",
+          "description": "Puts a vector layer on the map's clock: the field holding each row's time — an ISO 8601 text, or a number in time-unit. With <om-map time> set (or the layer's own time), only rows at or before that time draw; add time-window for a sliding window."
+        },
+        {
+          "name": "time-window",
+          "description": "With time-field: show only the rows inside a window ending at the clock time — an ISO 8601 duration (P7D, PT6H, P1M) or a number of milliseconds. Absent: every row up to the time."
+        },
+        {
+          "name": "time-unit",
+          "description": "With time-field: what a NUMBER in the field counts — ms (epoch milliseconds, default), s (epoch seconds) or year. Text values are read as ISO dates.",
+          "values": [
+            {
+              "name": "ms"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "year"
+            }
+          ]
+        },
+        {
+          "name": "times",
+          "description": "A stepped layer's instants, for the map's clock: a comma list or start/end/period (2024-01-01/2024-12-01/P1M). COGLayer: one file per instant, with {time} in src. ZarrLayer: one instant per index of time-dimension. TileLayer/MVTLayer: the {time} values the service offers. The layer shows its latest instant at or before the clock time, and nothing before its first."
+        },
+        {
+          "name": "scenes",
+          "description": "COGLayer: a dated series as a JSON list of { time, src } — scenes='[{\"time\":\"2024-01-01\",\"src\":\"jan.tif\"}]'. The map's clock (<om-map time>) picks the latest scene at or before it; the scene on screen stays until the next has loaded. With no time anywhere, the last scene shows."
+        },
+        {
+          "name": "time-dimension",
+          "description": "ZarrLayer with times: the dimension the instants index (default \"time\"). The clock sets that dimension in select; other pins in select are kept."
         },
         {
           "name": "max-features",
-          "description": "A data URL filled with the view's extent ({bbox-crs84}, {bbox-epsg-XXXX}): the most features kept per view (default 10000); more are reported, not drawn."
+          "description": "A data URL filled with the view's extent ({bbox-crs84}, {bbox-epsg-XXXX}): the most features kept per view (default 10000); more are reported, not drawn. On a STAC catalog (data=\"./catalog.json\"): the items loaded per page, a whole number from 1 to 10000 (default 2000); the load-more action loads the next page."
         },
         {
           "name": "tile-matrix-set",
@@ -1002,7 +1077,7 @@
         },
         {
           "name": "editable",
-          "description": "The draw widget's Edit mode may reshape, move and delete this layer's features (GeoJSON feature rows from a loaded file). Implies pickable. Edits are kept beside the loaded rows, are undoable, and last until the page reloads; read them with map.state.get(\"edits\"). Not on tiles, streams, refresh polling, view-filled requests, draw: stores or layers with <om-transform>.",
+          "description": "The draw widget's Edit mode may reshape, move and delete this layer's features (GeoJSON feature rows from a loaded file). Implies pickable. Edits are kept beside the loaded rows and are undoable; read them with map.state.get(\"edits\"). A reload re-applies them to the new rows, and the session sidecar (@nika-js/onlymap/state) keeps them across page loads. Not on tiles, streams, refresh polling, view-filled requests, draw: stores or layers with <om-transform>.",
           "values": [
             {
               "name": "true"
@@ -1011,6 +1086,10 @@
               "name": "false"
             }
           ]
+        },
+        {
+          "name": "id-field",
+          "description": "With editable: the property that names each feature (e.g. id-field=\"parcel_id\"), so saved and reloaded edits find their features by id. Without it, the features' own ids are used when every one is distinct, else a fingerprint of each feature."
         },
         {
           "name": "listed",
@@ -1150,7 +1229,7 @@
         },
         {
           "name": "antialiasing",
-          "description": "deck.gl antialiasing. Valid on: ScatterplotLayer."
+          "description": "deck.gl antialiasing. Valid on: ArcLayer, GreatCircleLayer, LineLayer, PathLayer, PointCloudLayer, ScatterplotLayer, TripsLayer."
         },
         {
           "name": "get-line-width",
@@ -1445,6 +1524,10 @@
           "description": "deck.gl lineBillboard. Valid on: GeoJsonLayer, MVTLayer."
         },
         {
+          "name": "line-antialiasing",
+          "description": "deck.gl lineAntialiasing. Valid on: A5Layer, GeoJsonLayer, GeohashLayer, H3ClusterLayer, H3HexagonLayer, MVTLayer, PolygonLayer, QuadkeyLayer, S2Layer."
+        },
+        {
           "name": "elevation-scale",
           "description": "deck.gl elevationScale. Valid on: A5Layer, ColumnLayer, GeoJsonLayer, GeohashLayer, GridCellLayer, GridLayer, H3ClusterLayer, H3HexagonLayer, HexagonLayer, MVTLayer, PolygonLayer, QuadkeyLayer, S2Layer, SolidPolygonLayer."
         },
@@ -1722,7 +1805,12 @@
         },
         {
           "name": "identify",
-          "description": "deck.gl identify. Valid on: COGLayer."
+          "description": "A click, a hover and pickAt on the raster report the stored value under the pointer ({{value}}, {{band_1}}…) when no vector feature is hit. identify=\"off\" turns that off and keeps no copy of each tile's values in memory — the relief for memory-tight pages. Valid on: COGLayer, ZarrLayer.",
+          "values": [
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "min",
@@ -1753,6 +1841,52 @@
           "description": "deck.gl nodataOverride. Valid on: COGLayer, ZarrLayer."
         },
         {
+          "name": "expr",
+          "description": "Band math: one value per pixel from up to four bands, e.g. expr=\"($nir - $red) / ($nir + $red)\". Bands are $name (from band-names) or $N (1-based). Numbers, + - * /, parentheses, Math.abs/min/max/sqrt/pow/log/exp and clamp(x, lo, hi). Shown through min/max/colormap like a single band; invalid pixels (x/0, nodata) are transparent. Not with bands or index. Valid on: COGLayer."
+        },
+        {
+          "name": "index",
+          "description": "Band math preset: ndvi, ndwi, ndmi, nbr, ndsi, savi, evi or vari. Needs band-names naming its bands with STAC common names (red, nir, green, blue, swir16, swir22); brings its own window, colormap and legend title. Valid on: COGLayer.",
+          "values": [
+            {
+              "name": "ndvi"
+            },
+            {
+              "name": "ndwi"
+            },
+            {
+              "name": "ndmi"
+            },
+            {
+              "name": "nbr"
+            },
+            {
+              "name": "ndsi"
+            },
+            {
+              "name": "savi"
+            },
+            {
+              "name": "evi"
+            },
+            {
+              "name": "vari"
+            }
+          ]
+        },
+        {
+          "name": "band-names",
+          "description": "The file's bands in order, comma-separated (e.g. band-names=\"blue,green,red,nir\") — lets expr use $nir and index presets find their bands; identify reports band_<name> too. Valid on: COGLayer."
+        },
+        {
+          "name": "band-scale",
+          "description": "Multiplies raw band values before band math: one number for every band, or one per band. Sentinel-2 L2A: band-scale=\"0.0001\". Default: the file's own SCALE tag. Valid on: COGLayer."
+        },
+        {
+          "name": "band-offset",
+          "description": "Added to raw band values (after band-scale) before band math. Sentinel-2 L2A from processing baseline 04.00: band-offset=\"-0.1\" — without it NDVI comes out wrong but plausible. Default: the file's own OFFSET tag. Valid on: COGLayer."
+        },
+        {
           "name": "shading",
           "description": "deck.gl shading. Valid on: COGLayer, ZarrLayer."
         },
@@ -1771,6 +1905,18 @@
         {
           "name": "z-factor",
           "description": "deck.gl zFactor. Valid on: COGLayer, HillshadeLayer, ZarrLayer."
+        },
+        {
+          "name": "max-cache-size",
+          "description": "How many of this layer's tiles are kept after they leave the view, so panning back is instant. Default: five times the tiles in view. Lower it on a map with many overlapping rasters to cap memory. Valid on: COGLayer, MVTLayer, TerrainLayer, TileLayer, ZarrLayer."
+        },
+        {
+          "name": "max-cache-bytes",
+          "description": "The same budget in bytes: tiles are dropped, oldest first, once the layer holds more than this. Unset = no byte limit. Valid on: COGLayer, ZarrLayer."
+        },
+        {
+          "name": "max-requests",
+          "description": "How many of this layer's tile requests run at once (default 6). Raise it for a server on HTTP/2 or HTTP/3; 0 removes the limit. Valid on: COGLayer, MVTLayer, TerrainLayer, TileLayer, ZarrLayer."
         },
         {
           "name": "variable",
@@ -2065,10 +2211,6 @@
           "description": "deck.gl tileSize. Valid on: MVTLayer, TerrainLayer, TileLayer."
         },
         {
-          "name": "max-cache-size",
-          "description": "deck.gl maxCacheSize. Valid on: MVTLayer, TerrainLayer, TileLayer."
-        },
-        {
           "name": "max-cache-byte-size",
           "description": "deck.gl maxCacheByteSize. Valid on: MVTLayer, TerrainLayer, TileLayer."
         },
@@ -2079,10 +2221,6 @@
         {
           "name": "z-range",
           "description": "deck.gl zRange. Valid on: MVTLayer, TerrainLayer, TileLayer."
-        },
-        {
-          "name": "max-requests",
-          "description": "deck.gl maxRequests. Valid on: MVTLayer, TerrainLayer, TileLayer."
         },
         {
           "name": "debounce-time",
@@ -2523,6 +2661,202 @@
       ]
     },
     {
+      "name": "om-pin",
+      "description": "A text pin: a short label at a point, drawn on the map canvas, so it appears in snapshot(), print, cartograph sheets, SVG export and video (an <om-overlay> does not). Direct child of <om-map>. The text is the `text` attribute (newlines break lines). Readers add, move, edit and delete pins with the draw widget's Text mode (and Edit mode moves, edits and deletes them too); pins they may change carry `editable`. Not drawn on a globe.",
+      "attributes": [
+        {
+          "name": "position",
+          "description": "Required. \"[lng, lat]\", or \"[lng, lat, height]\" with the height in metres above the ground (or above sea level with terrain=\"off\")."
+        },
+        {
+          "name": "text",
+          "description": "Required. The label. Newlines (&#10; in markup) break lines; long lines wrap at max-width."
+        },
+        {
+          "name": "size",
+          "description": "Text size: pixels (\"13\", \"13px\"), points (\"9pt\" = 12 px) or millimetres (\"3.4mm\"); a fixed size on screen and on paper. 6–72 px. Default 13."
+        },
+        {
+          "name": "color",
+          "description": "Text and dot colour: a CSS colour or [r, g, b, a]. Default #1f2933."
+        },
+        {
+          "name": "background",
+          "description": "The label box's fill: a colour, or \"none\" for bare text. Default a 92% white box."
+        },
+        {
+          "name": "border-color",
+          "description": "The label box's 1 px border: a colour, or \"none\" (default)."
+        },
+        {
+          "name": "font-family",
+          "description": "CSS font family list. Default system-ui, sans-serif. A web font is waited for before the pin draws."
+        },
+        {
+          "name": "font-weight",
+          "description": "Default 600.",
+          "values": [
+            {
+              "name": "normal"
+            },
+            {
+              "name": "bold"
+            },
+            {
+              "name": "100"
+            },
+            {
+              "name": "200"
+            },
+            {
+              "name": "300"
+            },
+            {
+              "name": "400"
+            },
+            {
+              "name": "500"
+            },
+            {
+              "name": "600"
+            },
+            {
+              "name": "700"
+            },
+            {
+              "name": "800"
+            },
+            {
+              "name": "900"
+            }
+          ]
+        },
+        {
+          "name": "align",
+          "description": "Where the label box sits on its point (the point is at that spot of the box), as <om-overlay anchor-offset>. Default bottom-center: the label above its point.",
+          "values": [
+            {
+              "name": "top-left"
+            },
+            {
+              "name": "top-center"
+            },
+            {
+              "name": "top-right"
+            },
+            {
+              "name": "center-left"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "center-right"
+            },
+            {
+              "name": "bottom-left"
+            },
+            {
+              "name": "bottom-center"
+            },
+            {
+              "name": "bottom-right"
+            }
+          ]
+        },
+        {
+          "name": "offset",
+          "description": "Extra screen pixels \"[x, y]\". Default [0, 0]."
+        },
+        {
+          "name": "marker",
+          "description": "The dot at the point. Default dot.",
+          "values": [
+            {
+              "name": "dot"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "max-width",
+          "description": "Pixels; longer lines wrap at spaces. Default 240."
+        },
+        {
+          "name": "visible-zoom-range",
+          "description": "\"[min, max]\": the pin shows while min ≤ zoom < max, as on a layer. Pins made with the Text tool get one starting 3 zooms below where they were placed (the text dialog shows it, and the reader can clear it)."
+        },
+        {
+          "name": "terrain",
+          "description": "With terrain on: \"offset\" (default) puts the height above the ground, \"off\" above sea level.",
+          "values": [
+            {
+              "name": "offset"
+            },
+            {
+              "name": "off"
+            }
+          ]
+        },
+        {
+          "name": "visible",
+          "description": "\"false\" hides the pin.",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
+          "name": "editable",
+          "description": "Readers may move, edit and delete this pin with the draw widget (Text or Edit mode). Pins they add get it. Needs an id."
+        }
+      ],
+      "references": [
+        {
+          "name": "README",
+          "url": "https://github.com/NikaGeospatial/onlymapjs/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "name": "om-state",
+      "description": "The session file (needs the extension: import \"@nika-js/onlymap/state\", or its dist/state.js by script tag). Direct child of <om-map>. On open it reads the session file and restores drawings, edits to editable layers, the view, layer toggles and filters, and story positions; a missing file is a fresh session. Saving goes through the page's OmMap.configureSave handler (a kind: \"session\" request) or, without one, a copy the reader saves. Edits find their features again by id-field, feature id or fingerprint; when the data file changed a feature since, the file wins.",
+      "attributes": [
+        {
+          "name": "src",
+          "description": "The session file. Default: beside the page, named after it (site-plan.html → site-plan.state.json)."
+        },
+        {
+          "name": "autosave",
+          "description": "Save a moment after each change, through the save handler: bare (1.5 s), or a delay such as \"3s\" / \"800ms\"."
+        },
+        {
+          "name": "storage",
+          "description": "\"browser\" keeps the session in this browser's storage instead of a file: no server, no save handler; it saves a moment after each change on its own and restores on the next visit. Replaces the draw widget's old autosave=\"key\".",
+          "values": [
+            {
+              "name": "browser"
+            },
+            {
+              "name": "file"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "README",
+          "url": "https://github.com/NikaGeospatial/onlymapjs/blob/main/README.md"
+        }
+      ]
+    },
+    {
       "name": "om-behavior",
       "description": "Declarative event → action wiring. Every other attribute becomes a payload key (kebab→camel).",
       "attributes": [
@@ -2575,6 +2909,15 @@
             },
             {
               "name": "set-layer-attribute"
+            },
+            {
+              "name": "set-time"
+            },
+            {
+              "name": "load-more"
+            },
+            {
+              "name": "show-stac-asset"
             },
             {
               "name": "expand-cluster"
@@ -2634,6 +2977,9 @@
               "name": "draw-mode"
             },
             {
+              "name": "add-annotation"
+            },
+            {
               "name": "draw-commit"
             },
             {
@@ -2656,6 +3002,9 @@
             },
             {
               "name": "reload-layer"
+            },
+            {
+              "name": "save-session"
             },
             {
               "name": "export-region-3d"
@@ -2868,11 +3217,19 @@
         },
         {
           "name": "watch",
-          "description": "Space-separated watch tokens: viewport, selection, layers, history, basemap, lighting, terrain, widgets, data:<layerId>."
+          "description": "Space-separated watch tokens: viewport, selection, layers, time, history, basemap, lighting, terrain, widgets, data:<layerId>."
         },
         {
           "name": "layer",
-          "description": "Layer id (filter / vega-lite widgets)."
+          "description": "Layer id (filter / vega-lite widgets). time-slider: drive this one layer (with field or times); leave it out to drive the map's clock, which every time-enabled layer follows."
+        },
+        {
+          "name": "layers",
+          "description": "time-slider widget without layer: the layer ids this slider moves (space-separated), each given its own time. Absent: the map's clock (<om-map time>), which every layer with time-field, a {time} token, scenes or times follows."
+        },
+        {
+          "name": "step",
+          "description": "time-slider widget on the map's clock: walk the extent in regular steps — an ISO 8601 duration (P1D, PT6H, P1M). Absent: the stepped layers' own instants, or an even division of the extent."
         },
         {
           "name": "field",
@@ -2946,7 +3303,7 @@
         },
         {
           "name": "modes",
-          "description": "Draw widget: space-separated tools (point line polygon, plus edit — select and reshape features of editable layers). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
+          "description": "Draw widget: space-separated tools (point line polygon, plus edit — select and reshape features of editable layers and move, edit and delete editable text pins — and text — add text pins). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
           "values": [
             {
               "name": "point line polygon"
@@ -2962,6 +3319,12 @@
             },
             {
               "name": "edit"
+            },
+            {
+              "name": "text"
+            },
+            {
+              "name": "edit text"
             },
             {
               "name": "edit point line polygon"
@@ -2996,8 +3359,8 @@
           ]
         },
         {
-          "name": "autosave",
-          "description": "Draw widget: localStorage key — mirrors the sketch and restores it on reload."
+          "name": "export-formats",
+          "description": "Draw widget: space-separated export formats — one extra download button per name, e.g. \"kml shapefile\". GeoJSON is built in; KML and Shapefile are optional drivers the page registers once: import { kmlFormat, shapefileFormat } from \"@nika-js/onlymap/export-formats\", then OmMap.registerExportFormat(kmlFormat). Any name a page registered with OmMap.registerExportFormat works."
         },
         {
           "name": "export-3d",
@@ -3216,6 +3579,15 @@
               "name": "set-layer-attribute"
             },
             {
+              "name": "set-time"
+            },
+            {
+              "name": "load-more"
+            },
+            {
+              "name": "show-stac-asset"
+            },
+            {
               "name": "expand-cluster"
             },
             {
@@ -3273,6 +3645,9 @@
               "name": "draw-mode"
             },
             {
+              "name": "add-annotation"
+            },
+            {
               "name": "draw-commit"
             },
             {
@@ -3295,6 +3670,9 @@
             },
             {
               "name": "reload-layer"
+            },
+            {
+              "name": "save-session"
             },
             {
               "name": "export-region-3d"

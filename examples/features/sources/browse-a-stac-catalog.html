@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  A STAC catalog is a folder of JSON files that describes imagery: a
+  catalog.json that links to collections, which link to items, each with a
+  footprint and the files it holds. Point `data` at the catalog and the map
+  follows those links itself and draws every item's footprint. Click one and
+  its image opens.
+
+  Nothing here needs the internet. The catalog's links are relative, so the
+  folder can sit on a laptop or a network drive and be served from there, and
+  the map has no basemap to fetch. That is the case this page is for: imagery
+  that is not published anywhere.
+
+  The map: two items over the Grand Canyon, from two collections — an
+  elevation model and a small RGB test image. Hover a footprint for its name,
+  click it to open its image, and press Cmd/Ctrl-Z to close it again.
+
+  To serve a catalog of your own, use a server that answers Range requests,
+  which is how the map reads part of a GeoTIFF without downloading all of it:
+  `npx http-server --cors` does. Python's `python -m http.server` does not,
+  and any image over 1 MiB then fails to open.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Browse a STAC catalog</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #0d1016; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12141a;
+      --om-widget-fg: #f2f4f8;
+      --om-widget-muted: #8a90a0;
+      --om-widget-border: #262a34;
+      --om-widget-hover-bg: #1b1f28;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- basemap="none": this page works with no internet. Add a basemap when
+       you have one. While you build a page over your own catalog, add
+       `validate` here: anything the catalog got wrong (a file that failed, a
+       link that was not followed, an item with no image a browser can draw)
+       then shows in a panel on the map. The same messages go to the
+       browser console either way. -->
+  <om-map center="[-112.17, 36.2]" zoom="9.3" basemap="none">
+
+    <!-- Where a clicked item's image opens. A hidden COG layer may wait
+         without a src: the click below fills it in. It sits first, so the
+         footprints stay on top of the image and can still be clicked. -->
+    <om-layer id="image" type="COGLayer" label="Opened image" visible="false"></om-layer>
+
+    <!-- data points at the catalog; nothing else says "STAC". The file names
+         itself, and the map follows its child and item links to the items.
+
+         STAC property names often hold a colon (eo:cloud_cover), which an
+         accessor cannot write. Each such property also gets an underscore
+         copy: $eo_cloud_cover and {{eo_cloud_cover}}. $collection is the
+         item's collection id.
+
+         A catalog loads max-features items (2,000 by default) and keeps its
+         place. When more remain, the load-more action, or
+         map.loadMore("scenes"), fetches the next page. This catalog has two
+         items, so there is nothing more to load. -->
+    <om-layer id="scenes" type="GeoJsonLayer" label="Catalog items"
+              data="../../data/stac/catalog.json" pickable stroked filled
+              get-fill-color="$collection === 'imagery' ? [126, 224, 194, 28] : [122, 162, 255, 22]"
+              get-line-color="$collection === 'imagery' ? [126, 224, 194, 255] : [122, 162, 255, 255]"
+              line-width-min-pixels="2"></om-layer>
+
+    <!-- A click opens the item's image in the COG layer. With no asset= the
+         item's overview or visual image is taken, then its first data
+         GeoTIFF; asset="red" names one. The action also writes band-scale and
+         band-offset when the item states a scale or offset for that file,
+         which band math needs (Sentinel-2 states them only in its STAC
+         items, never in the files). -->
+    <om-behavior on="click" layer="scenes" action="show-stac-asset" target="image"></om-behavior>
+
+    <om-overlay id="name" anchor-from="selection" selection-type="hover" visible="false">
+      <div style="background: rgba(18,20,26,.92); color: #e8ebf2; padding: 6px 9px; border-radius: 6px; font: 12px/1.4 system-ui, sans-serif">
+        <strong>{{title}}</strong><br />
+        collection: {{collection}} · {{gsd}} m
+      </div>
+    </om-overlay>
+    <om-behavior on="hover" layer="scenes" action="show-overlay" target="name"></om-behavior>
+
+    <om-widget type="legend" title="Layers" position="top-right"></om-widget>
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+
+    <om-widget position="bottom-left">
+      <style>
+        .panel { background: rgba(18,20,26,.92); color: #e8ebf2; padding: 10px 13px; border-radius: 8px;
+                 font: 12px/1.5 system-ui, sans-serif; max-width: 290px; }
+        .panel strong { color: #7ee0c2; }
+        .panel div { margin-top: 6px; color: #b8c0d0; }
+      </style>
+      <div class="panel">
+        <strong>A catalog on your own machine</strong>
+        <div>Each outline is one item in the catalog. Click an outline to open its image; the larger one is elevation, the smaller a test picture.</div>
+      </div>
+    </om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+</body>
+</html>

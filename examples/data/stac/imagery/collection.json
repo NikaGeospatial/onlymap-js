@@ -1,0 +1,45 @@
+{
+  "type": "Collection",
+  "stac_version": "1.0.0",
+  "id": "imagery",
+  "title": "Imagery",
+  "description": "A small RGB test image placed over the canyon.",
+  "license": "proprietary",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -112.35,
+          36.0,
+          -111.95,
+          36.35
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2024-01-01T00:00:00Z",
+          null
+        ]
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./grand-canyon/grand-canyon.json",
+      "type": "application/geo+json"
+    }
+  ]
+}

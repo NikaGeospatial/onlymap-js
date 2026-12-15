@@ -6,8 +6,13 @@
   committed feature flows into the live `draw:sketch` store, which the ordinary
   <om-layer data="draw:sketch"> below renders with normal accessors — so the
   drawn features are picked, styled, and (here) saved like any other GeoJSON
-  layer. Save writes a .geojson to disk (a real file via the File System Access
-  API where supported, a download otherwise).
+  layer.
+
+  <om-state storage="browser"> keeps the sketch in this browser: close the tab,
+  come back, and it is still there. It saves a moment after each change, with
+  no server. Save stores the session now; Export writes the sketch as a
+  .geojson file (a real file via the File System Access API where supported, a
+  download otherwise).
 
   No backend, no new dependencies — the capture rides the same live-data
   channel the streaming layers use.
@@ -18,6 +23,8 @@
   <title>OnlyMapJS — Draw manually</title>
   <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" />
   <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"></script>
+  <!-- The session extension: <om-state> below. -->
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/state.js"></script>
   <style>
     html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
     om-map { display: block; height: 100vh; }
@@ -40,11 +47,15 @@
                 stroked filled pickable></om-layer>
 
     <!-- The capture toolbar. `target` names the store (draw:sketch); `save`
-         picks the persistence path. Pick a tool, click to place; double-click
-         or Enter closes a line/polygon, Esc cancels; re-click a tool to stop. -->
+         picks how Export writes the file. Pick a tool, click to place;
+         double-click or Enter closes a line/polygon, Esc cancels; re-click a
+         tool to stop. -->
     <om-widget type="draw" target="sketch" position="top-left"
-                 modes="point line polygon" save="both"
-                 autosave="onlymapjs-draw-demo"></om-widget>
+                 modes="point line polygon" save="both"></om-widget>
+
+    <!-- The session, kept in this browser. With a session on the page the
+         toolbar's Save saves it, and an Export button writes the GeoJSON. -->
+    <om-state storage="browser"></om-state>
 
     <om-widget type="attribution" position="bottom-right"
                  text="OnlyMapJS · draw demo"></om-widget>

@@ -397,7 +397,8 @@ Returns the SVG as **text** (`as: "blob"` for a file). The walk is per layer:
 | Layer | Emitted as |
 |---|---|
 | Polygon / path / point layers | `<path>` / `<circle>` with the style the accessors resolve |
-| `TextLayer` | real `<text>`, after a CPU decluttering pass |
+| `TextLayer` | real `<text>`, after a CPU decluttering pass — with its background box as a `<rect>` (measured as the renderer lays the text out), one `<tspan>` per line, its weight and its rotation |
+| Text pins (`<om-pin>`) | `<text>` and `<rect>` at the pin's height, its dot as a `<circle>`; never decluttered |
 | Rasters, tiles, 3D, aggregations | a **raster band** as `<image>`, at the right stacking position |
 
 The result is a hybrid — vector linework over placed relief — which is not a
@@ -434,6 +435,18 @@ installs one of its own.
 from the canvas — so which labels it kept depends on the capture ratio, and the
 exporter cannot ask. It runs a deterministic CPU pass by priority instead. Deck's
 collision stays the interactive preview; the CPU pass is the print truth.
+
+### Text pins on a sheet
+
+A pin's `size` is CSS pixels, and a sheet is laid out in CSS millimetres
+(1 mm = 96/25.4 px) and captured at `dpi / 96`, so **a pin prints at a fixed
+size on paper at any dpi**: 13 px is 3.44 mm, and `size="9pt"` is exactly 9 pt.
+Give sizes in `pt` or `mm` when the sheet's type scale is in those units. A
+live frame's export and print, a raster freeze and an SVG freeze all carry the
+map's pins; in the SVG they are real text with their boxes. A frame whose map
+is fetched by `src=` shows that document's pins; a reader's pins from that
+map's session file need an explicit `<om-state src="…">` in the fetched map,
+because the default session file is named after the page showing it.
 
 ### Guards
 

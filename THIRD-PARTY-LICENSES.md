@@ -8,31 +8,30 @@ hand.
 
 | Package | Version | License |
 |---|---|---|
-| @chunkd/middleware | 11.3.1 | MIT |
-| @chunkd/source | 11.4.1 | MIT |
-| @chunkd/source-http | 11.4.1 | MIT |
-| @chunkd/source-memory | 11.2.1 | MIT |
+| @chunkd/source | 11.4.2 | MIT |
+| @chunkd/source-memory | 11.2.2 | MIT |
 | @cogeotiff/core | 9.5.0 | MIT |
-| @deck.gl/aggregation-layers | 9.3.5 | MIT |
-| @deck.gl/core | 9.3.5 | MIT |
-| @deck.gl/extensions | 9.3.5 | MIT |
-| @deck.gl/geo-layers | 9.3.5 | MIT |
-| @deck.gl/layers | 9.3.5 | MIT |
-| @deck.gl/mapbox | 9.3.5 | MIT |
-| @deck.gl/mesh-layers | 9.3.5 | MIT |
-| @developmentseed/affine | 0.7.0 | MIT |
-| @developmentseed/deck.gl-geotiff | 0.7.0 | MIT |
-| @developmentseed/deck.gl-raster | 0.7.0 | MIT |
-| @developmentseed/deck.gl-zarr | 0.7.0 | MIT |
-| @developmentseed/geotiff | 0.7.0 | MIT |
-| @developmentseed/geozarr | 0.7.0 | MIT |
+| @deck.gl/aggregation-layers | 9.4.2 | MIT |
+| @deck.gl/core | 9.4.2 | MIT |
+| @deck.gl/extensions | 9.4.2 | MIT |
+| @deck.gl/geo-layers | 9.4.2 | MIT |
+| @deck.gl/layers | 9.4.2 | MIT |
+| @deck.gl/mapbox | 9.4.2 | MIT |
+| @deck.gl/mesh-layers | 9.4.2 | MIT |
+| @developmentseed/affine | 0.10.0 | MIT |
+| @developmentseed/deck.gl-geotiff | 0.10.0 | MIT |
+| @developmentseed/deck.gl-raster | 0.10.0 | MIT |
+| @developmentseed/deck.gl-zarr | 0.10.0 | MIT |
+| @developmentseed/geotiff | 0.10.0 | MIT |
+| @developmentseed/geozarr | 0.10.0 | MIT |
 | @developmentseed/lzw-tiff-decoder | 0.2.2 | MIT |
-| @developmentseed/morecantile | 0.7.0 | MIT |
-| @developmentseed/proj | 0.7.0 | MIT |
-| @developmentseed/raster-reproject | 0.7.0 | MIT |
+| @developmentseed/morecantile | 0.10.0 | MIT |
+| @developmentseed/proj | 0.10.0 | MIT |
+| @developmentseed/range-reader | 0.10.0 | MIT |
+| @developmentseed/raster-reproject | 0.10.0 | MIT |
 | @loaders.gl/3d-tiles | 4.4.3 | MIT |
 | @loaders.gl/compression | 4.4.3 | MIT |
-| @loaders.gl/core | 4.4.3 | MIT |
+| @loaders.gl/core | 4.4.5 | MIT |
 | @loaders.gl/crypto | 4.4.3 | MIT |
 | @loaders.gl/csv | 4.4.3 | MIT |
 | @loaders.gl/draco | 4.4.3 | MIT |
@@ -54,11 +53,13 @@ hand.
 | @loaders.gl/worker-utils | 4.4.3 | MIT |
 | @loaders.gl/xml | 4.4.3 | MIT |
 | @loaders.gl/zip | 4.4.3 | MIT |
-| @luma.gl/core | 9.3.5 | MIT |
-| @luma.gl/engine | 9.3.5 | MIT |
-| @luma.gl/gltf | 9.3.5 | MIT |
-| @luma.gl/shadertools | 9.3.5 | MIT |
-| @luma.gl/webgl | 9.3.5 | MIT |
+| @luma.gl/core | 9.4.2 | MIT |
+| @luma.gl/engine | 9.4.2 | MIT |
+| @luma.gl/gltf | 9.4.2 | MIT |
+| @luma.gl/gpgpu | 9.4.2 | MIT |
+| @luma.gl/shadertools | 9.4.2 | MIT |
+| @luma.gl/webgl | 9.4.2 | MIT |
+| @luma.gl/webgpu | 9.4.2 | MIT |
 | @mapbox/jsonlint-lines-primitives | 2.0.3 | MIT |
 | @mapbox/martini | 0.2.0 | ISC |
 | @mapbox/point-geometry | 0.1.0 | ISC |
@@ -99,9 +100,10 @@ hand.
 | @types/offscreencanvas | 2019.7.3 | MIT |
 | @types/pako | 1.0.7 | MIT |
 | @types/proj4 | 2.5.6 | MIT |
+| @webgpu/types | 0.1.74 | BSD-3-Clause |
 | @xmldom/xmldom | 0.7.13 | MIT |
-| @zarrita/storage | 0.2.0 | MIT |
-| a5-js | 0.7.3 | Apache-2.0 |
+| @zarrita/storage | 0.2.1 | MIT |
+| a5-js | 0.10.1 | Apache-2.0 |
 | ansi-styles | 4.3.0 | MIT |
 | anynum | 1.0.1 | MIT |
 | apache-arrow | 21.1.0 | Apache-2.0 |
@@ -162,7 +164,7 @@ hand.
 | jszip | 3.10.1 | (MIT OR GPL-3.0-or-later) |
 | kdbush | 4.1.0 | ISC |
 | ktx-parse | 0.7.1 | MIT |
-| lerc | 4.1.2 | Apache-2.0 |
+| lerc | 4.3.2 | Apache-2.0 |
 | lie | 3.3.0 | MIT |
 | lodash.camelcase | 4.3.0 | MIT |
 | long | 3.2.0 | Apache-2.0 |
@@ -171,7 +173,7 @@ hand.
 | meshoptimizer | 1.2.0 | MIT |
 | mgrs | 1.0.0 | MIT |
 | minimist | 1.2.8 | MIT |
-| mjolnir.js | 3.0.0 | MIT |
+| mjolnir.js | 3.1.1 | MIT |
 | murmurhash-js | 1.0.0 | MIT |
 | numcodecs | 0.3.2 | MIT |
 | pako | 1.0.11 | (MIT AND Zlib) |
@@ -179,7 +181,7 @@ hand.
 | pbf | 3.3.0 | BSD-3-Clause |
 | potpack | 2.1.0 | ISC |
 | process-nextick-args | 2.0.1 | MIT |
-| proj4 | 2.20.9 | MIT |
+| proj4 | 2.23.0 | MIT |
 | protocol-buffers-schema | 3.6.1 | MIT |
 | quickselect | 3.0.0 | ISC |
 | readable-stream | 2.3.8 | MIT |
@@ -201,18 +203,18 @@ hand.
 | tslib | 2.8.1 | 0BSD |
 | typical | 7.3.0 | MIT |
 | undici-types | 7.18.2 | MIT |
-| unzipit | 2.0.0 | MIT |
+| unzipit | 2.1.1 | MIT |
 | util-deprecate | 1.0.2 | MIT |
-| uuid | 14.0.1 | MIT |
-| wkt-parser | 1.5.5 | MIT |
+| uuid | 14.0.3 | MIT |
+| wkt-parser | 1.9.0 | MIT |
 | wordwrapjs | 5.1.1 | MIT |
 | xml-naming | 0.1.0 | MIT |
-| zarrita | 0.7.3 | MIT |
-| zod | 4.4.3 | MIT |
+| zarrita | 0.7.7 | MIT |
+| zod | 4.6.7 | MIT |
 
 ---
 
-## @chunkd/middleware@11.3.1 (MIT)
+## @chunkd/source@11.4.2 (MIT)
 
 ```
 MIT License
@@ -238,59 +240,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @chunkd/source@11.4.1 (MIT)
-
-```
-MIT License
-
-Copyright (c) 2021 Blayne Chard
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## @chunkd/source-http@11.4.1 (MIT)
-
-```
-MIT License
-
-Copyright (c) 2021 Blayne Chard
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## @chunkd/source-memory@11.2.1 (MIT)
+## @chunkd/source-memory@11.2.2 (MIT)
 
 ```
 MIT License
@@ -342,7 +292,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @deck.gl/aggregation-layers@9.3.5 (MIT)
+## @deck.gl/aggregation-layers@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -366,7 +316,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/core@9.3.5 (MIT)
+## @deck.gl/core@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -390,7 +340,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/extensions@9.3.5 (MIT)
+## @deck.gl/extensions@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -414,7 +364,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/geo-layers@9.3.5 (MIT)
+## @deck.gl/geo-layers@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -438,7 +388,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/layers@9.3.5 (MIT)
+## @deck.gl/layers@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -462,7 +412,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/mapbox@9.3.5 (MIT)
+## @deck.gl/mapbox@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -486,7 +436,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @deck.gl/mesh-layers@9.3.5 (MIT)
+## @deck.gl/mesh-layers@9.4.2 (MIT)
 
 ```
 Copyright Vis.gl contributors.
@@ -510,7 +460,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @developmentseed/affine@0.7.0 (MIT)
+## @developmentseed/affine@0.10.0 (MIT)
 
 ```
 MIT License
@@ -536,7 +486,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/deck.gl-geotiff@0.7.0 (MIT)
+## @developmentseed/deck.gl-geotiff@0.10.0 (MIT)
 
 ```
 MIT License
@@ -562,7 +512,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/deck.gl-raster@0.7.0 (MIT)
+## @developmentseed/deck.gl-raster@0.10.0 (MIT)
 
 ```
 MIT License
@@ -588,7 +538,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/deck.gl-zarr@0.7.0 (MIT)
+## @developmentseed/deck.gl-zarr@0.10.0 (MIT)
 
 ```
 MIT License
@@ -614,7 +564,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/geotiff@0.7.0 (MIT)
+## @developmentseed/geotiff@0.10.0 (MIT)
 
 ```
 MIT License
@@ -640,7 +590,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/geozarr@0.7.0 (MIT)
+## @developmentseed/geozarr@0.10.0 (MIT)
 
 ```
 MIT License
@@ -696,7 +646,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## @developmentseed/morecantile@0.7.0 (MIT)
+## @developmentseed/morecantile@0.10.0 (MIT)
 
 ```
 MIT License
@@ -722,7 +672,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/proj@0.7.0 (MIT)
+## @developmentseed/proj@0.10.0 (MIT)
 
 ```
 MIT License
@@ -748,7 +698,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @developmentseed/raster-reproject@0.7.0 (MIT)
+## @developmentseed/range-reader@0.10.0 (MIT)
+
+```
+MIT License
+
+Copyright (c) 2025 Development Seed
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## @developmentseed/raster-reproject@0.10.0 (MIT)
 
 ```
 MIT License
@@ -864,7 +840,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ```
 
-## @loaders.gl/core@4.4.3 (MIT)
+## @loaders.gl/core@4.4.5 (MIT)
 
 ```
 loaders.gl is licensed under the MIT license
@@ -1854,7 +1830,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ```
 
-## @luma.gl/core@9.3.5 (MIT)
+## @luma.gl/core@9.4.2 (MIT)
 
 ```
 luma.gl is provided under the MIT license
@@ -1870,6 +1846,11 @@ under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
 This software includes adaptations of some postprocessing code from 
 THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
 THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
 
 Additional attribution given in specific source files. 
 
@@ -1892,7 +1873,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @luma.gl/engine@9.3.5 (MIT)
+## @luma.gl/engine@9.4.2 (MIT)
 
 ```
 luma.gl is provided under the MIT license
@@ -1908,6 +1889,11 @@ under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
 This software includes adaptations of some postprocessing code from 
 THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
 THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
 
 Additional attribution given in specific source files. 
 
@@ -1930,7 +1916,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @luma.gl/gltf@9.3.5 (MIT)
+## @luma.gl/gltf@9.4.2 (MIT)
 
 ```
 luma.gl is provided under the MIT license
@@ -1946,6 +1932,11 @@ under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
 This software includes adaptations of some postprocessing code from 
 THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
 THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
 
 Additional attribution given in specific source files. 
 
@@ -1968,7 +1959,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @luma.gl/shadertools@9.3.5 (MIT)
+## @luma.gl/gpgpu@9.4.2 (MIT)
 
 ```
 luma.gl is provided under the MIT license
@@ -1984,6 +1975,11 @@ under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
 This software includes adaptations of some postprocessing code from 
 THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
 THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
 
 Additional attribution given in specific source files. 
 
@@ -2006,7 +2002,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @luma.gl/webgl@9.3.5 (MIT)
+## @luma.gl/shadertools@9.4.2 (MIT)
 
 ```
 luma.gl is provided under the MIT license
@@ -2022,6 +2018,97 @@ under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
 This software includes adaptations of some postprocessing code from 
 THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
 THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
+
+Additional attribution given in specific source files. 
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## @luma.gl/webgl@9.4.2 (MIT)
+
+```
+luma.gl is provided under the MIT license
+
+Copyright (c) 2020 vis.gl contributors
+
+This software includes parts initially developed by Uber and open sourced under MIT license.
+Copyright (c) 2015 Uber Technologies, Inc.
+
+This software includes parts of PhiloGL (https://github.com/philogb/philogl)
+under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
+
+This software includes adaptations of some postprocessing code from 
+THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
+THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
+
+Additional attribution given in specific source files. 
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## @luma.gl/webgpu@9.4.2 (MIT)
+
+```
+luma.gl is provided under the MIT license
+
+Copyright (c) 2020 vis.gl contributors
+
+This software includes parts initially developed by Uber and open sourced under MIT license.
+Copyright (c) 2015 Uber Technologies, Inc.
+
+This software includes parts of PhiloGL (https://github.com/philogb/philogl)
+under MIT license. PhiloGL parts Copyright © 2013 Sencha Labs.
+
+This software includes adaptations of some postprocessing code from 
+THREE.js (https://github.com/mrdoob/three.js/) under MIT license. 
+THREE.js parts Copyright © 2010-2018 three.js authors. 
+
+This software includes adaptations of Gaussian-splat rendering and
+level-of-detail behavior from Spark (https://github.com/sparkjsdev/spark)
+under MIT license.
+Spark parts Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
 
 Additional attribution given in specific source files. 
 
@@ -4083,6 +4170,37 @@ MIT License
     SOFTWARE
 ```
 
+## @webgpu/types@0.1.74 (BSD-3-Clause)
+
+```
+Copyright 2022 WebGPU Developers
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+   1. Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+
+   3. Neither the name of the copyright holder nor the names of its
+      contributors may be used to endorse or promote products derived from this
+      software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ## @xmldom/xmldom@0.7.13 (MIT)
 
 ```
@@ -4096,7 +4214,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## @zarrita/storage@0.2.0 (MIT)
+## @zarrita/storage@0.2.1 (MIT)
 
 ```
 MIT License
@@ -4122,7 +4240,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## a5-js@0.7.3 (Apache-2.0)
+## a5-js@0.10.1 (Apache-2.0)
 
 ```
 Apache License
@@ -6750,7 +6868,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## lerc@4.1.2 (Apache-2.0)
+## lerc@4.3.2 (Apache-2.0)
 
 ```
 License: Apache-2.0 (no license file shipped in the package)
@@ -7252,7 +7370,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## mjolnir.js@3.0.0 (MIT)
+## mjolnir.js@3.1.1 (MIT)
 
 ```
 MIT License
@@ -7438,7 +7556,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.**
 ```
 
-## proj4@2.20.9 (MIT)
+## proj4@2.23.0 (MIT)
 
 ```
 ## Proj4js -- Javascript reprojection library. 
@@ -8049,7 +8167,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## unzipit@2.0.0 (MIT)
+## unzipit@2.1.1 (MIT)
 
 ```
 The MIT License (MIT)
@@ -8126,7 +8244,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## uuid@14.0.1 (MIT)
+## uuid@14.0.3 (MIT)
 
 ```
 The MIT License (MIT)
@@ -8140,7 +8258,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## wkt-parser@1.5.5 (MIT)
+## wkt-parser@1.9.0 (MIT)
 
 ```
 ## Proj4js -- Javascript reprojection library. 
@@ -8206,7 +8324,7 @@ SOFTWARE.
 License: MIT (no license file shipped in the package)
 ```
 
-## zarrita@0.7.3 (MIT)
+## zarrita@0.7.7 (MIT)
 
 ```
 MIT License
@@ -8232,7 +8350,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## zod@4.4.3 (MIT)
+## zod@4.6.7 (MIT)
 
 ```
 MIT License

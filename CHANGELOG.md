@@ -8,6 +8,169 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.9 — 2026-12-15
+
+### Fixed
+- **Shapefile export of a large sketch no longer fails.** A layer of more than about 100,000 features threw an error instead of downloading.
+- **Pixel inspection on two maps side by side reads each map's own raster.** Two maps built from one page, with the same layer ids, could report the other map's value on a click, and closing one map could stop inspection on the other.
+- **Zarr dates select the right slice when they are not written in time order.** The Nth date in `times` is now always the Nth slice, even when the dates run backwards or one cannot be read.
+- **Pressing Play on the time slider starts on the first date.** With no time set yet, or a time before the first date, it skipped straight to the second.
+- **Playing the time slider no longer fills the undo history.** One step per date pushed earlier edits out; now playback is not an undo step, and moving the slider by hand still is.
+- **A new scene whose tiles all fail to load keeps the previous scene on screen** instead of blanking the map.
+- **While a scene is switching, clicking it reports the scene you see** on top, not the one being replaced.
+- **A failing export is reported.** If a KML, Shapefile or custom export failed, the Export button did nothing and said nothing; now the map's error report and the console say why.
+- **In React, a slider that names layers can move a layer that has its own `time`**, as it already could on `<om-map>`.
+- **Edit handles follow a shape that is replaced.** In React's Edit mode, replacing the selected shape with a different shape under the same id left handles for the old shape.
+- **`snapAt()` and a click at the same pixel now agree** when a layer with `snap="off"` covers another.
+- **The swipe divider hides when the only layer it compares is outside its zoom range.**
+- **`setTime()` and `setSwipePosition()` called before the map has mounted are kept** instead of lost.
+- **A `Date` near 1970 passed as the time is read as that date**, not as a year.
+- Shapefile export leaves out shapes the format forbids (a ring with no area, a line of one repeated point); KML export marks points, lines and polygons that carry heights so viewers show them at that height; very long file names are shortened.
+- On `MapController`, `emit("undo")` and the other draw actions no longer start the drawing tools on a map that has never drawn.
+- Validation warns when a layer's `time-field` cannot fit beside four `filter-fields`, and such a layer is left off the timeline instead of looking as if it followed it.
+
+### Changed
+- **A Zarr layer or tile layer with `times` and no map time shows its latest date**, as a COG series already did and where the time slider's thumb sits. It used to show the slice its `select` named, or ask for an empty `{time}`.
+- `<OmMap time>` is documented as applied when its value changes (a slider can move the clock away from it), which is how it behaved.
+- `<OmDrawToolbar>` export buttons show a registered format's own label.
+- `swipe-position`, `max-bounds` and `sync-camera` changes no longer re-read every layer on the page.
+
+## 0.16.8 — 2026-12-15
+
+### Added
+- **Drawing in React.** `<OmDraw features={features} onChange={setFeatures} />` and `<OmDrawToolbar />` inside `<OmMap>` give readers the draw tools: points, lines and polygons; Edit mode, where a click selects a shape, its handles reshape or move it and Delete removes it; undo and redo; and export. `useOmDraw()` gives the same state and controls for a toolbar of your own, and `controller.draw` is the form without React. Drawing follows the map's `snap`, including to shapes already drawn.
+- **Swipe comparison.** Put `swipe="left"` on one layer and `swipe="right"` on another and readers drag a divider across the map to compare them — two dates of one satellite image, before and after — in a single map. It works with mouse, touch and the keyboard, on tilted or rotated maps, with or without a basemap. Set or read the divider with `swipe-position`, `setSwipePosition()` and the `om-swipe-changed` event; in React, `<OmLayer swipe>` and `<OmMap swipePosition onSwipe>`. Heatmap, hexagon and grid aggregation layers, and layers draped on terrain, are not split; validation says so.
+- **One time control for several layers.** Set `time` on the map and every layer that takes a time follows it: rows with a timestamp (`time-field`), a dated series of COG files, a Zarr cube's time dimension and `{time}` tiles. Layers with different dates stay in step. See [docs/time.md](docs/time.md).
+- **COG scene series.** Give a `COGLayer` its dated files (`scenes`, or `{time}` in `src` with `times`) and the timeline switches scenes. The scene on screen stays until the next one has loaded.
+- **The time slider can drive the whole map.** With no `layer` it moves the map's time, or just the layers listed in `layers`.
+- **Time in React.** `time` and `onTimeChange` on `<OmMap>`, a ready-made `<OmTimeSlider>`, and `setTime` / `getTime` / `getTimeline` on the controller. On `<om-map>` the same clock is `map.time`, `map.setTime()` and the `om-time-change` event. Undo and story steps follow the map's time.
+
+### Changed
+- A `{time}` tile layer with no `time` of its own now takes the map's time when one is set.
+- On `MapController`, the draw actions (`emit("draw-mode", { mode })` and the rest) and `undo` / `redo` now act on the map's sketch. They used to log a warning and do nothing.
+
+## 0.16.7 — 2026-12-15
+
+### Added
+- **Drawing snaps to what you have already drawn.** With `snap` on the map, a vertex placed with the draw or measure tool now lands exactly on a corner, edge or midpoint of a shape drawn earlier in the same sketch, and on a vertex already placed in the shape being drawn. A new polygon can share a border with its neighbour, and a line can end on its own first point. It needs no extra layer.
+- **Snapping in React.** `<OmMap snap="vertex edge midpoint" snapTolerance={12}>` snaps the points your own drawing tool captures. `onMapPoint` reports every click and hover coordinate, already snapped, and `onSnap` says what the pointer snapped to, so you can draw your own marker. From code: `controller.setSnap()`, `getSnap()` and `setSnapSuspended()`.
+- **Ask where a point would snap.** `map.snapAt([x, y])` on `<om-map>`, and `controller.snapAt([x, y])` in React, return the snapped position, what it snapped to and the layer, or `null`, for a drag or pointer handler of your own.
+
+### Fixed
+- **Holding Space to place a point without snapping now works while drawing.** It was ignored once the map had been clicked, because the map's canvas then held the keyboard focus.
+
+## 0.16.6 — 2026-12-15
+
+### Added
+- **Export drawings as KML or Shapefile.** GeoJSON export is built in; KML and Shapefile are optional drivers, so a page that never exports them never downloads their code. Register them once: `import { kmlFormat, shapefileFormat } from "@nika-js/onlymap/export-formats"`, then `OmMap.registerExportFormat(kmlFormat)` and `OmMap.registerExportFormat(shapefileFormat)`. After that `<om-widget type="draw" export-formats="kml shapefile">` adds a button for each, the `draw-save` action takes `as: "kml"`, and `OmMap.exportFeatures(features, "shapefile", { name })` downloads any GeoJSON features your code holds, which is the route in React. A Shapefile download is a ZIP with one layer per kind of geometry. The format's own limits apply: no heights, attribute names cut to 10 characters, text cut at 254 bytes. KML carries shapes, heights and properties, without styling. Neither driver adds a library.
+- **Your own export formats.** `OmMap.registerExportFormat({ name, extension, mime, encode })` adds any other format, with whatever library you choose; `OmMap.encodeFeatures(...)` returns the file without downloading it.
+- **Pixel inspection on Zarr layers.** A click, a hover and `pickAt` on a `ZarrLayer` now report the stored value under the pointer for the slice on screen, as they do on a `COGLayer`, on `<om-map>` and on `MapController`. A float64 or integer store reports its exact number. A value counts as NoData when it equals the layer's `nodata` or is NaN; the store's fill value is not used, because it defaults to 0. `identify="off"` turns inspection off.
+- **Keep the camera inside an area.** `<om-map max-bounds="west,south,east,north">`, and in React `<OmMap maxBounds={[w, s, e, n]}>` or `controller.setMaxBounds()`. The centre of the view cannot leave the box by drag, wheel, pinch, keyboard or double-click, and `flyTo` and the other programmatic moves land on the nearest point inside. It limits the centre, not the edges of the view, so the reader can still see a little past the box. Works with or without a basemap and on projected maps, and changes apply at once.
+- **Two maps that move together.** `sync-camera="<id of another map>"` on one `<om-map>` links the pair for a side-by-side comparison: moving either moves the other, on every frame of the gesture. In React, `<OmMap syncCamera={otherController}>` or `syncCameras(a, b, ...)`, which also links three or more. Each map keeps its own zoom, tilt and area limits.
+
+### Changed
+- **Zarr layers keep each loaded tile's values in memory**, which is what inspection reads. This is the same trade `COGLayer` makes, and the tile cache budget counts it. Set `identify="off"` on a Zarr layer to keep memory as it was.
+
+## 0.16.5 — 2026-12-14
+
+### Added
+- **Camera limits and double-click zoom from React.** `<OmMap minZoom={12} maxPitch={45} doubleClickZoom={false}>` does what `min-zoom`, `max-pitch` and `double-click-zoom` do on `<om-map>`, and changing a prop applies at once. Without JSX: `controller.setMinZoom()`, `setMaxPitch()` and `setDoubleClickZoom()`, or the same names as `MapController` options. With `controller.ready` and `controller.isReady()` for readiness, an application has no reason to reach into the library's internals for these.
+
+### Fixed
+- **`double-click-zoom="false"` now holds when the map also has `min-zoom` or `max-pitch`.** On a map without a basemap, two clicks in the same instant (which a test script produces, not a person) could still zoom.
+
+## 0.16.4 — 2026-12-14
+
+### Added
+- **Drag handles in React.** `<OmHandle at={position} onDrag={(e) => setPosition([e.position[0], e.position[1]])} />` puts a handle on the map that a reader drags: move a marker, resize a radius, lift a height. It works like an input: `at` says where the handle sits, `onDrag` says where it was dragged, and your own state moves it, usually the same state that feeds an `<OmLayer>`. The map does not pan under a drag, Escape cancels it (restore your state in `onCancel`, from the event's `startPosition`), and handles are real buttons, so Tab and the arrow keys work. It takes `axis`, `step`, `snap`, `look`, `name` and `guide` as on `<om-map>`.
+- **`controller.handles` on `MapController`**, the same handles without JSX: `controller.handles.add({ at: () => position, drag: (e) => … })`. On React and `MapController` a handle reports the drag and the application moves its own data; changing a feature of an editable layer from a handle (`target`, `commit()`) and the undo history remain `<om-map>` features.
+
+### Fixed
+- **A handle added while the map is still loading now sits in the right place.** A handle added before the map had taken its size on the page stayed where the small default canvas put it until the camera next moved. Handles now move into place when the map changes size, on `<om-map>` too.
+
+## 0.16.3 — 2026-12-14
+
+### Added
+- **Rasters behind a login.** The headers, credentials and custom `fetch` given to `OmMap.configureData` now go with every request a `ZarrLayer` makes for its store, as they already did for data files. A custom `fetch` now carries a `COGLayer`'s range requests too, so signing, a proxy or a token refresh written once covers images as well.
+- **Rasters on a closed network.** `OmMap.configureCrs({ online: false })` now also stops a `COGLayer` or `ZarrLayer` asking epsg.io what its file's coordinate system is. A raster in a bundled system (every UTM zone, British National Grid, SVY21 and the other national grids) or one you registered with `OmMap.registerCrs` opens with no request; any other is an error that names the fix.
+- **A memory and request budget for each raster layer.** `max-cache-size` sets how many tiles a `COGLayer` or `ZarrLayer` keeps after they leave the view, `max-cache-bytes` sets the same limit in bytes, and `max-requests` sets how many tile requests run at once. On a map with many overlapping rasters, a small `max-cache-size` keeps graphics memory down: 20 overlapping images held 236 MB by default and 82 MB with `max-cache-size="4"` and `identify="off"`.
+- **Point a layer at a STAC API search.** `data="https://…/search?collections=…&bbox=…&limit=500"` (or one collection's `…/collections/<id>/items`) draws the items the API answers with. The map follows the API's own "next" links until the layer holds `max-features` items, and the `load-more` action or `map.loadMore()` loads the next page, as for a catalog. Put `limit=` in the URL: many APIs send 10 items at a time unless asked. Pointing `data` at an API's root address still draws nothing, and the warning now names the search address to use. Not supported: an API that only gives its next page to a POST request.
+- A new guide, "Restricted and offline networks" (`docs/offline.md`), lists every request the library makes on its own and the switch for each.
+
+### Changed
+- **If your page gives `OmMap.configureData` a custom `fetch`, it is now called for `COGLayer` and `ZarrLayer` requests as well.** It receives `(url, init)` with the reader's own headers in `init` (a `Range` header, for an image), so pass `init` through. `headers` and `credentials` now apply to `ZarrLayer` stores under the same rules as images: a plain `headers` object goes to the page's own origin only, and a request that carries a login does not follow a redirect. A page that configures none of these is unaffected.
+- **A coordinate system you registered with `OmMap.registerCrs` is now used for rasters too.** Before, a `COGLayer` or `ZarrLayer` in that system looked the code up online and ignored your definition.
+- **A STAC API search URL now loads past the API's first answer**, up to `max-features` items. It makes more requests than before, and the map counts as ready after the first page.
+
+## 0.16.2 — 2026-12-14
+
+### Added
+- **Text pins: short labels at points that go everywhere the map goes.** `<om-pin position="[lng, lat]" text="Main gate">`, written inside `<om-map>`, draws a label with a dot on its point. Unlike an `<om-overlay>`, it is part of the picture: it appears in `snapshot()`, the SVG export (as real text with its box), printed and exported cartograph sheets, and recorded video. Style it with `size` (pixels, `pt` or `mm`, so it prints at a fixed size), `color`, `background` (or `none`), `border-color`, `font-family`, `font-weight`, `align` and `offset`; a newline in `text` (`&#10;`) starts a new line, and long lines wrap. `visible-zoom-range` hides a pin when zoomed out. On terrain a pin stands on the ground, upright and always on top; `position="[lng, lat, 40]"` lifts it 40 m. Pins work on projected (`crs=`) maps too, but not on a globe. A pin in a web font waits for the font, so recordings never show a stand-in font.
+- **Readers can annotate the map.** Add `text` to the draw widget's `modes` (`modes="edit text"`): click the map, type, press Enter, and a pin lands there. Drag a pin to move it (by mouse, finger, or the arrow keys on a selected pin), double-click it or press Enter to change its text, and press Delete to remove it. Clearing a pin's text deletes the pin. "Add here" places a pin at the centre of the map, and "Move" then a tap moves the selected pin without dragging. Edit mode moves, edits and deletes pins too. Every change is one undo step. Readers can change only pins marked `editable`; the pins they add are, and by default they hide when zoomed out three levels past where they were placed (the text dialog shows this, and the reader can turn it off). Screen readers can read every pin, and changes are announced.
+- **A reader's pins are saved with the rest of the session.** With `<om-state>` on the map, pins a reader added, moved, edited or deleted come back when the page is opened again, from the session file or from the browser. If the page's author has changed a pin since, the author's version is kept and the map says so.
+- **Pins for React and apps without HTML markup.** `controller.setAnnotations([{ position, text, … }])` draws the same pins from plain objects (an `<om-pin>`'s attributes in camelCase); in React, call it on the `<OmMap>` ref. These pins are for display only.
+- **Add a pin from your own code** with the `add-annotation` action: `ctx.emit("add-annotation", { position: [lng, lat], text: "Check drainage" })` adds an editable pin, as the Text tool does.
+- `OmMap.snapshotAnnotations(html)` lists a page's pins with their text, the lines they break into, their style and any problems, for tests that check pages built with OnlyMap.
+- New example: "Annotate a site plan".
+
+### Changed
+- **`map.state.keys()` and `map.state.get()` now include the built-in `"annotations"` part**, on every map, with or without pins. `om-state-changed` fires with `key: "annotations"` when a reader changes a pin.
+- On a map with pins, `whenSettled()` and `snapshot()` also wait, for up to 10 seconds, for the pins' fonts and their ground on terrain. Maps without pins capture exactly as before.
+
+### Fixed
+- **Exported `TextLayer` labels now match the screen.** The SVG export now includes a label's background box, its line breaks and wrapping, its font weight and its rotation. Which labels appear is unchanged, but an exported file can look different from one exported before.
+
+## 0.16.1 — 2026-12-14
+
+### Added
+- **Point a layer at a STAC catalog.** `<om-layer type="GeoJsonLayer" data="./catalog.json">` draws the footprint of every item the catalog links to; nothing else in the markup says "STAC". A single item, a saved search result (an ItemCollection) and a stac-geoparquet file load the same way. It works for a catalog that is not on the internet: one served from a laptop, a network drive or an office server. STAC API search endpoints are not supported.
+- **A click opens an item's image.** The new `show-stac-asset` action points a `COGLayer` at the image of the item that was clicked: `<om-behavior on="click" layer="scenes" action="show-stac-asset" target="image">`. It takes the item's overview or visual image, or the one you name with `asset="red"`, and copies the scale and offset the item states into `band-scale` / `band-offset`, which band math needs for imagery such as Sentinel-2. A hidden `COGLayer` may now be written without `src`, to wait for that click.
+- **STAC fields with a colon can be styled and labelled.** `eo:cloud_cover` is also available as `$eo_cloud_cover` and `{{eo_cloud_cover}}`, and `$collection` is the item's collection. The original names are kept, and a layer saved after editing does not write the copies to the file.
+- **Large catalogs load a page at a time.** A catalog loads 2,000 items (`max-features` changes that) and says when more remain. The `load-more` action, or `await map.loadMore("scenes")`, loads the next page, taking the collections in the current view first. A layer holds up to 20,000 items; for a larger catalog, load all its items from one stac-geoparquet file.
+- **Images behind a login draw.** The headers and credentials given to `OmMap.configureData` now go with a `COGLayer`'s requests too, not only with data files.
+- A new guide, "STAC catalogs" (`docs/stac.md`), covers all of this and what a local server must do: answer Range requests (`npx http-server --cors` does; Python's built-in `http.server` does not). New example: "Browse a STAC catalog".
+
+### Changed
+- **If your page calls `OmMap.configureData` with `headers` or `credentials`, they now apply to `COGLayer` images as well.** A plain `headers` object is sent to images on the page's own origin only; to send a header to an image on another host, give `headers` as a function of the URL. An image request that carries a header or credentials does not follow a redirect, so a login never reaches another host; an image whose address redirects then fails to open, and the error says so. A page that sets neither is unaffected.
+
+## 0.16.0 — 2026-12-14
+
+This release changes a few existing behaviours (listed under Changed). They all land together so the next releases can add features without breaking anything.
+
+### Added
+- **A reader's work survives closing the page.** Put `<om-state></om-state>` inside `<om-map>` and load the small extension script (`@nika-js/onlymap/state`): drawings, edits to `editable` layers, the camera, layer toggles and filters, and story positions are kept in a file beside the page (`site-plan.html` → `site-plan.state.json`) and restored on open. `autosave` writes it through your `OmMap.configureSave` handler. `<om-state storage="browser">` keeps it in the browser instead — no server, no handler. From script: `map.state.get()`, `map.state.set(session)`, `map.state.load()`, `map.state.save()`, and `map.state.register(part)` so your own widget's state joins the session.
+- **Saved edits still fit after the file changes.** Edits now find their features by `id-field="<property>"`, else the features' own ids, else a fingerprint — so a session saved last week restores onto this week's file, and `map.reloadLayer(id)` keeps unsaved edits. Where the file changed the same feature, the file wins and the edit is reported.
+- **Band math on rasters.** `index="ndvi"` (also `ndwi`, `ndmi`, `nbr`, `ndsi`, `savi`, `evi`, `vari`) or your own `expr="($nir - $red) / ($nir + $red)"` turns a `COGLayer`'s bands into one value per pixel, coloured and legended like a single band. `band-names` names the bands; `band-scale` / `band-offset` convert raw values first (Sentinel-2 needs them). Changing the formula repaints from tiles already loaded, and clicking a pixel reports the computed value. The new "Compute a vegetation index" example is a playground: type a formula and the map redraws.
+- **Build your own edit tools with `map.handles`.** Put a draggable handle on the map, say how it moves (`"ground"`, `"up"`, or a direction) and what a drag does: raise a footprint into a block, turn it, resize a catchment, slide a valve along a pipeline. Whatever your `drag` function returns is previewed live in the layer's own styling, becomes one undo step on release, and is put back by Escape. Handles are real buttons, so Tab and the arrow keys work, and they work by touch. The new "Build your own edit tools" example builds four tools this way.
+- **Edit drags snap.** With `snap` set on the map, a dragged corner lands on nearby corners, edges and midpoints, and a moved shape snaps by its corner nearest the pointer. Hold Space to turn it off for one drag.
+- `<om-map double-click-zoom="false">` stops double-click zooming, so your page can use the gesture itself.
+
+### Changed
+- **The draw widget's `autosave="key"` is removed.** Use `<om-state storage="browser">`, which keeps the whole session, not only sketches. Validation reports the old attribute with the replacement; at runtime it warns and saves nothing.
+- **On a map with `<om-state>`, the draw widget's Save saves the session**, and a new Export button writes the sketch as GeoJSON. Without `<om-state>`, Save writes the GeoJSON as before.
+- **`map.reloadLayer(id)` no longer asks** before reloading a layer with unsaved edits: it reloads and re-applies them. Pass `{ discardEdits: true }` to drop them, as before.
+- **`OmMap.configureSave` handlers now receive two kinds of request.** Check `req.kind`: `"layer"` (an edited layer, as before) or `"session"` (the session file, when the page uses `<om-state>` or `map.state.save()`).
+- **`map.state.get("edits")` has a new shape** (`v: 2`): each change names its feature by id or fingerprint, not by row position. Values saved by 0.14 and 0.15 still restore with `map.state.set`.
+- **`om-state-changed` now also fires for the camera (`view`), display changes (`overrides`) and story position (`story`).** A listener that assumed sketches or edits should check `event.detail.key`.
+- **`{{value}}` in a raster's click popup is the value the map shows**: the band chosen with `bands="N"`, or the computed value with band math. It used to be band 1 always.
+- **Editing very large layers is about ten times faster.** A change to a layer with hundreds of thousands of corners used to freeze the map for most of a second.
+- `map.state.register` refuses the names `annotations` and `handles`, which are kept for the library.
+
+### Fixed
+- **A GeoTIFF on a server that ignores Range requests now says why it is blank.** Python's built-in `http.server` is one such server: files over 1 MiB could not be read, and the map showed nothing and said nothing. The error now names the cause and the fix (`npx http-server`, `npx serve`), in validation and in the console.
+- A `COGLayer` no longer goes blank when its last styling attribute (`bands`, `colormap`, …) is removed.
+- A raster with an automatic colour range keeps its legend ramp when another of its attributes changes.
+
+## 0.15.0 — 2026-12-10
+
+### Changed
+- **Built on deck.gl 9.4.** If your app ships its own deck.gl alongside OnlyMap, move every `@deck.gl/*` and `@luma.gl/*` package to exactly 9.4.2 — the two copies must match, or the page fails to start.
+- **Terrain looks taller when zoomed out.** Below zoom 12 relief used to be drawn too flat, and its height jumped as you zoomed past 12. It now keeps its true height at every zoom — about 1.4× taller than before at 46° latitude, 2× at 60°. If you raised `terrain-exaggeration` to make up for it, lower it again.
+- The single-file bundle is about 0.7 MB larger.
+
+### Fixed
+- **Rasters (`COGLayer`, `ZarrLayer`):** no more jitter when zoomed far in; long sessions no longer leak graphics memory with every tile; NaN pixels count as nodata; transparency comes from the file's own alpha band; GeoTIFFs that store each band separately now render; and tiles load faster, with neighbouring reads combined into one request.
+
 ## 0.14.0 — 2026-12-10
 
 ### Added

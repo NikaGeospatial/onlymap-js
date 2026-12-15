@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Text pins (<om-pin>): short labels at points, written in the page or added
+  by the reader. They are drawn on the map canvas, so unlike an <om-overlay>
+  they are in snapshot(), the SVG export, print and cartograph sheets, and
+  video.
+
+  - Authored pins sit on the terrain, upright at any pitch, always on top.
+    A pin can stand above the ground: position="[lng, lat, 120]" is 120 m up.
+  - The draw widget's Text mode adds pins: click the map, type, press Enter.
+    Drag a pin to move it, double-click (or Enter on it) to edit, Delete to
+    remove; "Add here" places one at the centre and "Move" then a tap moves the
+    selected one without dragging. Edit mode moves, edits and deletes pins too.
+  - Only pins carrying `editable` can be changed. The ones a reader adds get
+    it, and, unless "Hide when zoomed out" is cleared, hide three zooms out
+    from where they were placed so an overview does not crowd.
+  - A playground: nothing is saved, so a reload starts clean. Every change is
+    one undo step (Cmd/Ctrl+Z, or the undo button). To keep a reader's pins,
+    add <om-state storage="browser"> (and import "@nika-js/onlymap/state"):
+    the pins they add, move, edit or delete come back on their next visit.
+
+  Keyless terrain (mapterhorn); nothing else is loaded. Add `validate` to
+  <om-map> while building: it checks the page and shows the result as a badge
+  in the top-right corner, over the undo buttons.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>OnlyMapJS — Annotate a site plan</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map { display: block; height: 100vh; }
+  </style>
+</head>
+<body>
+
+  <om-map center="[-112.112, 36.062]" zoom="13" pitch="50" bearing="10"
+          terrain="mapterhorn" terrain-tint="slope" camera-target="terrain">
+
+    <!-- The author's labels: fixed, because they carry no `editable`. -->
+    <om-pin id="mather" position="[-112.1086, 36.0617]" text="Mather Point" font-weight="bold"></om-pin>
+    <om-pin id="yavapai" position="[-112.1173, 36.0659]" text="Yavapai Point&#10;geology museum" align="center-right"></om-pin>
+
+    <!-- A pin above the ground: 120 m over the rim. -->
+    <om-pin id="drone" position="[-112.1035, 36.0555, 120]" text="Drone survey, 120 m" size="9pt"
+            color="#ffffff" background="#1d4ed8"></om-pin>
+
+    <!-- A note the reader may move, edit or delete (an editable pin needs an id). -->
+    <om-pin id="erosion" position="[-112.1205, 36.0566]" text="Check trail erosion" editable
+            color="#ffffff" background="#b42318"></om-pin>
+
+    <!-- Text mode adds pins; Edit mode also moves, edits and deletes them. -->
+    <om-widget type="draw" modes="edit text" position="top-left"></om-widget>
+    <om-widget type="undo-redo" position="top-right"></om-widget>
+  </om-map>
+
+</body>
+</html>

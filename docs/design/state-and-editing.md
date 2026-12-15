@@ -31,9 +31,9 @@ Four pieces, in the order they would ship:
    in without reloading the page. How the app learns a file changed is the
    app's business.
 
-A general state manager (a sidecar file that restores a whole session) is a
-later extension. Section "Later" lists what it adds; none of it needs a core
-change once pieces 1 to 4 exist.
+A general state manager (a sidecar file that restores a whole session) is
+Part 5, the `@nika-js/onlymap/state` extension. It needed one core change
+beyond pieces 1 to 4: edits that find their rows again in a changed file.
 
 ## Decisions already made
 
@@ -44,7 +44,8 @@ reopened without a reason.
 |---|---|
 | The HTML document stays the authored artefact. State it does not hold is **session state**. | Session state gets its own contract instead of being written into attributes. |
 | Drawing comes first; the state manager is eventual. | The contract ships with one implementer and generic public names. |
-| Losing edits on reload is acceptable. | A feature is identified by its row position for the life of the page. No id field, no fingerprints, no persisted edit list. |
+| Losing edits on reload is acceptable. | A feature is identified by its row position for the life of the page. No id field, no fingerprints, no persisted edit list. **Superseded by Part 5 (2026-12-11):** edits persist in the sidecar and find their rows by id or fingerprint. |
+| The sidecar is an extension at a subpath, `@nika-js/onlymap/state`, and carries edits in its first release. | Rows are found by id when the layer has one, else by fingerprint; when the file and the sidecar both changed a row, the file wins and the change is reported. Reload re-applies edits the same way. (Decided 2026-12-11.) |
 | Editing should not depend on file format. | Editing works on loaded features, so it covers every file format the library reads. |
 | The library downloads; overwriting in place belongs to the app. | The library exposes a save handler and never holds storage credentials. |
 | Hot reload is a reload interface; signalling is the app's. | No push channel and no change to polling in this design. |
@@ -404,6 +405,10 @@ Three things are new:
 | Unsaved edits, default | Ask: discard the edits and reload, or keep editing. The promise resolves with which happened. |
 | Unsaved edits, `{ discardEdits: true }` | Reload without asking. For apps that show their own prompt. |
 
+**Changed in Part 5 (2026-12-11):** reload no longer asks. Unsaved edits are
+re-applied to the new rows by id or fingerprint, and the file wins where it
+changed the same feature. `{ discardEdits: true }` still drops them.
+
 **As built:** `CacheEntry.reload` re-runs the entry's own fetch-parse-swap
 with `cache: "no-cache"` and rejects on failure (a timed refresh keeps
 polling instead). `reloadData(url, owner)` reloads every cache entry for that
@@ -422,31 +427,168 @@ its own timer) is outside the library.
 **As built:** `<om-map>` only, for now — `MapController` owns its descriptors'
 data, and a controller-side reload waits for editing to reach that front-end.
 
-## Later — the state manager extension
+## Part 5 — The session sidecar (the `state` extension)
 
-None of this needs a core change once Parts 1 to 4 exist.
+Decided 2026-12-11: it ships as a subpath, `@nika-js/onlymap/state`; edits to
+loaded features are in the first release; a saved edit finds its row by id
+when the layer has one and by fingerprint otherwise ("C"); when the file
+changed a row the sidecar also changed, **the file wins** and the sidecar's
+change is reported, not applied.
 
-- **More parts.** Camera (`"view"`) and story position (`"story"`) implement
-  the same contract; their three functions exist today under other names.
-- **All at once.** `map.state.get()` with no key returns
-  `{ version: 1, parts: { draw, view, … } }`. That object is the sidecar file.
-- **The extension module.** Reading and writing the sidecar, and an
-  `<om-state src="./map.state.json">` pointer. The pointer works as
-  `data="./points.json"` does: the HTML holds a reference, not the state, and
-  export, print, native and video consumers pick it up by loading the document.
-- **Public registration.** `OmMap.registerStatePart(...)`, so custom widgets
-  and future features join.
-- **Document overrides.** Layer toggles and filter values recorded as one more
-  part, so a session can be restored over an unmodified HTML file.
-- **Edits that survive reload.** Needs durable identity: an `id-field`
-  attribute, or row position plus a content fingerprint with conflict
-  reporting. Also what would let edits be re-applied over a reloaded file.
+### The split
+
+The core keeps every primitive; the extension adds only the declarative,
+opt-in part. A page that never loads the extension never reads or writes a
+sidecar, so the HTML-first, stateless default is unchanged.
+
+| Core (`@nika-js/onlymap`) | Extension (`@nika-js/onlymap/state`) |
+|---|---|
+| `map.state.get()` with no key: the whole session object | `<om-state src="./site-plan.state.json">`: load on open, save on request |
+| `map.state.set(session)`: restore every part it names | The default location: next to the page, named after it |
+| `map.state.register(part)`: custom parts join | Optional autosave (`autosave` attribute) through the same handler |
+| Parts: `draw`, `edits` (v2, durable), `view`, `story`, `overrides` | The `save-session` action, for a widget button |
+| `map.state.load(url)` and `map.state.save(opts)`: the I/O, through `configureData` and `configureSave` | |
+
+The extension file has **no runtime import of the core**. It finds its map
+with `closest("om-map")` and uses only the element's public `state`, so one
+file works from a bundler and from a CDN `<script>` tag beside the
+standalone bundle, without a second copy of the runtime.
+
+### The session object
+
+```json
+{
+  "onlymap": "session",
+  "version": 1,
+  "saved": "2026-12-11T09:30:00Z",
+  "parts": {
+    "draw":      { "v": 1, "targets": { "sketch": { "type": "FeatureCollection", "features": [] } } },
+    "edits":     { "v": 2, "layers": { "parcels": { … } } },
+    "view":      { "v": 1, "longitude": 103.8, "latitude": 1.35, "zoom": 14, "pitch": 0, "bearing": 0 },
+    "story":     { "v": 1, "stories": { "tour": { "time": 12000 } } },
+    "overrides": { "v": 1, "layers": { "parcels": { "visible": { "from": null, "to": "false" } } } }
+  }
+}
+```
+
+- `set(session)` restores the parts it names and leaves the rest alone, so a
+  sidecar written before a part existed still loads.
+- Parts are restored in a fixed order: `overrides`, `draw`, `edits`,
+  `view`, `story`. The story last, because seeking moves the camera and
+  re-applies its steps.
+- A part this build does not know is kept and written back unchanged, so an
+  older page does not destroy a newer page's data.
+
+### Parts
+
+- **`view`.** The camera. Announced when it settles (the `om-view-changed`
+  moment), never per frame. Restore jumps; it does not fly.
+- **`story`.** Each `<om-story>`'s position, by id. Announced on pause, seek
+  and end. Restore seeks and leaves the story paused.
+- **`overrides`.** Attribute changes the viewer made to the document since it
+  loaded: layer toggles, filter values, `set-layer-attribute`, basemap.
+  Each is `{ from, to }`, and is re-applied only while the attribute still
+  holds `from` (the file wins here too). Attributes a story manages are left
+  to the story part.
+- **`edits` v2.** Below.
+- **Custom parts.** `map.state.register({ key, snapshot, restore, subscribe })`,
+  returning the unregister function. A widget registers when it mounts.
+  It throws for a key already taken, and for a reserved name: built-in
+  parts a later release adds (`annotations`, 0.16.2), so a host never
+  starts throwing on upgrade.
+
+### Edits that survive the file changing
+
+Version 1 named rows by position in the rows loaded in that page. Version 2
+names each changed row with a reference that still finds it in a later copy
+of the file:
+
+```json
+{ "v": 2, "layers": { "parcels": {
+  "identity": "id-field:parcel_id",
+  "deleted":  [ { "id": "P-0042", "row": 41, "fp": "9f3c…" } ],
+  "modified": [ { "id": "P-0007", "row": 6, "fp": "1ab0…", "feature": { … } } ],
+  "added":    [ { "type": "Feature", "id": "draw-4f1e…", "geometry": { … } } ]
+} } }
+```
+
+- **`identity`** is chosen when the snapshot is taken: the layer's
+  `id-field="…"` property (new attribute) when set; else the features' own
+  `id` when every row has a distinct one; else `"fingerprint"`.
+- **`fp`** is a fingerprint (a hash of the geometry, properties and id) of the
+  row as it was before the edit. Every reference carries one, so a conflict
+  can be detected whichever identity found the row.
+- **`row`** is a hint: where the row was.
+
+Matching one reference against the rows now loaded:
+
+| Found by | The row now | Result |
+|---|---|---|
+| id, or fingerprint at the hinted row, or fingerprint elsewhere | unchanged (`fp` matches) | applied |
+| id | changed (`fp` differs) | **conflict**, the file wins |
+| id | already equals the edited feature | already saved; nothing to do |
+| id | absent: a deleted row | already deleted; nothing to do |
+| id | absent: a modified row | **conflict** (the file deleted it) |
+| fingerprint | absent | **conflict**: changed or removed by the file |
+| fingerprint | several identical rows | the nearest to the hint not already used; identical rows are interchangeable |
+
+An added feature whose id is already in the file is already saved and is
+skipped. A conflict is never applied. It is reported once through the
+diagnostics stream, naming the layer, the reference and why, and the restore
+carries on.
+
+Hashing costs one pass over a layer's rows, and only for fingerprint layers,
+only when a restore or reload needs it.
+
+### Reload keeps edits
+
+Matching is what reload needed. `reloadLayer` and any new copy of a layer's
+rows (the shared cache reloading for another map, a changed `data` URL with
+the same layer id) now re-apply the layer's unsaved edits to the new rows
+instead of discarding them. Conflicts are reported the same way. The reload
+dialog goes; `{ discardEdits: true }` stays, for an app that wants a clean
+layer. The layer's undo steps are forgotten, as at a save: they refer to the
+old rows.
+
+### Where the sidecar lives, and how it is written
+
+| | |
+|---|---|
+| Default URL | The page's own folder, named after the page: `plans/site-plan.html` → `plans/site-plan.state.json` (`index.state.json` for a folder URL). `src` overrides it. |
+| Reading | `map.state.load(url)`: fetched like layer data, so `configureData` headers apply. A 404 is a fresh session, not an error. |
+| Writing | `map.state.save()`: the page-wide `configureSave` handler, with `kind: "session"`, `target` (the URL above) and `toBlob()`. Layer saves now carry `kind: "layer"`. |
+| No handler | Chrome and Edge open a save picker with the file name filled in; other browsers download it. |
+| Native and Tauri hosts | Their handler writes to `target` directly. |
+
+The page cannot write next to itself on its own; the app does it with one
+`PUT` to `target`.
+
+### As built (2026-12-11)
+
+- Core: `state.ts` (whole-session get/set, `registerPublic`), `state-parts.ts`
+  (`view`), `document-state.ts` (`overrides`, `story`), `session-io.ts`
+  (`load`, `save`, `sessionUrlFor`), `feature-edit.ts` (`chooseIdentity`,
+  `fingerprint`, `editsToRefs`, `matchEdits`), `edit-controller.ts`
+  (`rowsReplaced`).
+- Extension: `src/state-ext/index.ts` → `dist/state.js`, 3 KB, no imports
+  (the CDN gate enforces it).
+- A save handler may return `{ etag }`. Without it, a second save sends the
+  version tag the file was loaded with; this applies to layer saves too.
+- `<om-map>` warns when it holds an `<om-state>` and the extension was not
+  loaded.
+
+### Not in this release
+
+- A merge UI for conflicts. They are reported, and the file wins.
+- Writing formats other than GeoJSON for layer saves.
+- `MapController` parity for `story` and `overrides` (it has no document).
+  It gets `view`, `draw`, whole-session get and set, and `load`/`save`.
 
 ## Non-goals
 
 - A backend, a push channel, or any storage credentials in the library.
 - Writing formats other than GeoJSON in the first release.
-- Edits that persist across a page reload.
+- Edits that persist across a page reload without the sidecar extension (Part 5).
 - Changes to `refresh` polling. A version-checked poll would be useful on its
   own and is independent of this design.
 - Editing tiles, streams or polled feeds.
@@ -477,8 +619,23 @@ sketches on both front-ends.
    measure, region export and save now read the map's own session; four
    tests moved to the per-map store. No production caller needed the shared
    key.
-2. **Drawing edited features on large layers.** The GPU-hide plus companion
-   layer approach is unproven here.
+2. ~~**Drawing edited features on large layers.**~~ Settled 2026-12-11. The
+   first build handed deck a new row array per edit, and deck rebuilds a layer
+   whose data changes: measured on Metal, ~0.2 s per million vertices per
+   edit (0.81 s at 100k 40-corner parcels, 1.27 s at 25k 200-corner ones),
+   all one frozen frame, nearly all of it earcut, double-precision buffers and
+   buffer uploads. Now built as designed: above 250,000 vertices a layer is
+   drawn in **companion mode** (`edit-controller.ts`). deck keeps the loaded
+   rows (`ir.renderData`, the same array across edits), edited rows are
+   hidden by one more slot of the always-mounted DataFilterExtension (the
+   edit mask, keyed by row position so projected-CRS copies keep it), and an
+   internal companion layer, a copy of the layer's IR (same accessors, same
+   computed colour scale), draws the modified and added features. `ir.data`
+   stays the edited rows; picks on either layer are translated back to the
+   layer and its edited-row index. Measured after: 63–77 ms per edit at 100k
+   × 40 and 43–46 ms at 25k × 200. Below the threshold the simple path stays.
+   A layer with all four filter slots in use falls back to it, with a
+   warning.
 3. **Columnar layers.** Whether editing a row of a columnar layer needs
    anything beyond the companion layer.
 4. **Server version tags.** Whether the storage the client uses returns an

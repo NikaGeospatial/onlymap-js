@@ -22,7 +22,7 @@ Tokens and snapshot types:
 | `"selection"` | `Selection \| null` | hover/click picks |
 | `"layers"` | `LayerMetaSnapshot[]` (same shape as `ctx.layers`) | layer add/remove, visibility, filter, legend meta |
 | `"data:<layerId>"` | `{ version, rows }` | that layer's data load / stream tick / poll |
-| `"state:<key>"` | `{ version, origin }` — a change stamp; read the state with `controller.state.get(key)` | a committed change of that session-state part (`origin`: `"user"`, `"restore"`, `"history"`, `"save"`) |
+| `"state:<key>"` | `{ version, origin }` — a change stamp; read the state with `controller.state.get(key)` | a committed change of that session-state part (`origin`: `"user"`, `"restore"`, `"history"`, `"save"`). On `MapController` the built-in part is `"view"` (the camera, stamped once it settles somewhere new — not per frame; use `"viewport"` for that); your own parts join with `controller.state.register(part)` |
 
 Three guarantees the recipes rely on:
 

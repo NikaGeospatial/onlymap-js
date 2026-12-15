@@ -215,6 +215,11 @@ possible; ZarrLayer inherits stretch/gamma/reverse for free (same
 RasterStyle), while `bands`/identify stay COG-only in v2 (Zarr's variable
 model differs — its `select` already plays the role).
 
+> **Update 2026-12-15.** ZarrLayer now answers pixel identify through the
+> same registry and result shape: the stored value of the slice `select`
+> pins, with `identify="off"` meaning what it means here. `bands` stays
+> COG-only.
+
 ## Non-goals (unchanged from the ticket)
 
 Server-side tiling, band math/spectral indices (follow-up), NetCDF/HDF5,

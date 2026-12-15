@@ -16,8 +16,8 @@ Vite/npm project:
 Static CDN page (raw-file CDNs only — unpkg/jsDelivr; never esm.sh or another rebundling CDN, which duplicates the WebGL runtime and breaks layer shaders):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.14.0/dist/onlymapjs.css">
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.14.0"></script>
+<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/onlymapjs.css">
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.9"></script>
 ```
 
 Always include `onlymapjs.css` — it carries the MapLibre basemap styles and the no-JS fallback rules (`<om-fallback>` / default banner). For the fallback to work in script-disabled previews it must load without JavaScript: a real `<link rel="stylesheet">` or inlined `<style>` on no-build pages (a bundler-emitted stylesheet is fine in npm projects).
@@ -37,6 +37,30 @@ Common attributes:
 - `pitch="55"`
 - `bearing="20"`
 - `basemap` — a free preset (`liberty`, `bright`, `positron`, `dark-matter`, `voyager`, `osm`, `satellite` — keyless imagery, 2016 Sentinel-2, sharp only to ~z13–14; keyed `maptiler-streets|dataviz|satellite` with `basemap-key="…"` or `OmMap.configureBasemap({ maptilerKey })`), `maplibre` (bare demo style), a MapLibre style URL (any scheme fetch supports, including desktop asset protocols; query strings fine), or `none` (standalone canvas). The attribute is live: writing it switches the basemap in place (camera and layers survive). Register more with `OmMap.registerBasemap(name, { style })`.
+- CAMERA LIMITS, each applied live when the attribute changes, with or without a basemap, and usable together:
+  - `max-bounds="west,south,east,north"` — degrees, longitudes first (`max-bounds="103.6,1.2,104.1,1.5"`). The view CENTRE cannot leave the box: a drag, wheel zoom, pinch, keyboard pan or double-click stops at the edge instead of crossing it and snapping back. Programmatic moves are held too — `flyTo`, `setView`, `zoom-to-feature` and fit actions aimed outside land on the nearest point inside. Removing the attribute lifts the limit; a new box that excludes the current centre moves the camera in at once.
+  - It limits the CENTRE, not what is visible: the reader still sees up to half a viewport past each edge. This is deliberately not MapLibre's `maxBounds` (which keeps the whole viewport inside, and so raises the minimum zoom with the box and the map's size): a box smaller than the viewport is fine, the zoom range is untouched (`min-zoom` is how you limit that), and the same box behaves the same on a map of any size. To keep the edge of the data from showing, make the box smaller than the data by the margin you want.
+  - Works on a projected (`crs`) map too. A box across the antimeridian (west > east) is not supported.
+  - A wrong count, a non-number, west ≥ east or south ≥ north is a validation ERROR naming the problem, and the camera is left unlimited (also a console warning at runtime). A `center` outside the box is a warning: the map opens on the nearest point inside.
+  - `min-zoom="10"` — how far OUT the reader can zoom. `max-pitch="45"` — how far they can tilt, in degrees. Both sit on the controls, so a gesture past the limit is refused rather than snapped back.
+- `sync-camera="<id of another om-map>"` — links this map's camera to that map's, in BOTH directions, for a side-by-side comparison. Put it on one map of the pair:
+  - Moving either map — drag, wheel, pinch, rotate/tilt, keyboard, `flyTo`, a story step — moves the other to the same centre, zoom, bearing and pitch, on every frame of the gesture (not when it ends), with no echo between them.
+  - The map WITH the attribute takes the other map's camera when the link is made (page load, or either map being added later), so it needs no `center`/`zoom` of its own.
+  - The two maps may be different sizes and use different basemaps (or none). Each keeps its own `min-zoom`, `max-pitch` and `max-bounds`: a synced move is held by the receiving map's limits, and a map held back does not pull the other back.
+  - Three or more maps: chain them (`b` names `a`, `c` names `b`) or point several at one. Moving any of them moves all.
+  - The id is looked up when a camera moves, so either map can be removed and added again (or replaced by a new element with the same id) and the link continues. Change the attribute to link to a different map; remove it to unlink.
+  - The receiving map's `om-view-changed` reports `origin: "programmatic"`.
+  - An id that names nothing, names this map, or names an element that is not an `<om-map>` is a validation ERROR; nothing is linked.
+- `swipe-position="0.5"` — where the SWIPE-COMPARISON divider is: a fraction of the map's width from the left, 0 (far left) to 1 (far right); default 0.5. The comparison itself is authored on the layers (`swipe="left"` / `swipe="right"` on `<om-layer>`, below); this attribute is optional.
+  - The divider appears by itself once a visible layer has `swipe="left"` or `swipe="right"`, and goes when none has. Layers tagged left draw only left of it, right only right of it, untagged layers and the basemap on both sides.
+  - The reader moves it by dragging (mouse or touch) anywhere along its line, or with the keyboard once it has focus: arrow keys 1%, Shift+arrow / PageUp / PageDown 10%, Home / End to the ends. It is a slider named "Comparison divider". A drag or key on it never moves the camera.
+  - From code: `map.setSwipePosition(0.3)`, `map.getSwipePosition()`, and the `om-swipe-changed` event (`detail = { position, origin }`, `origin` `"user"` for a drag or key and `"programmatic"` for the attribute or the method), fired on every change, during a drag too. Writing the attribute moves the divider; a reader's drag does NOT write the attribute back, and the position the map opens at is not reported as a change.
+  - A move costs one redraw. No layer is rebuilt and no data is reloaded, so it stays smooth over large rasters.
+  - The cut is a straight vertical line on screen at any pitch or bearing, with or without a basemap, on a `crs` map and on a globe. Hover, click and `pickAt` do not reach a layer where it is not drawn.
+  - `snapshot()` shows the split as on screen. The SVG/vector export does not apply it.
+  - To drive the position from a control of your own, hide the built-in divider: `om-map [data-om-swipe] { display: none !important }`.
+  - A value that is not a number is a validation ERROR (the divider stays where it is); a number outside 0 to 1 is a warning and is held to the nearest end; `swipe-position` on a map with no tagged layer is a warning.
+- `double-click-zoom="false"` stops a double-click (and double-tap) zooming, for a page that gives the gesture its own meaning.
 - `attribution="false"` to opt out of the automatic provider-attribution control (only if you render equivalent credits yourself)
 - `validate` to show live validation errors during authoring
 - `map-id="<random UUID>"` — identifies the map artifact for usage telemetry (not a visitor id). Include one on new complete pages, freshly generated — never copied from an example; deleting it is the opt-out.
@@ -85,11 +109,11 @@ Common attributes:
   SECOND ENTRY POINT: `shading="hillshade"` on a `COGLayer`/`ZarrLayer` shades the author's OWN raster with the same `sun-*`/`z-factor` attributes. Relief runs LAST in the styling chain, so it multiplies onto a `colormap` rather than replacing it — `colormap="terrain" shading="hillshade"` is a hypsometric tint with relief through it, one layer not two. Reads ONE band as elevation. Ground scale comes from the file's geotransform + CRS units (a geographic source is anisotropic and is corrected per fragment). `identify="off"` cannot free memory while shading is on — the apron reads neighbouring pixels on the CPU, and the validator flags the combination.
   Every illumination knob is a UNIFORM — moving the sun refetches nothing. Tile edges are seamless (one-pixel apron from the eight neighbours; clamping would draw a pale grid), latitude is corrected per fragment, and tile zoom follows the capture pixel ratio so a 300 dpi plate is not upscaled screen relief. DEM tiles must be PNG or LOSSLESS WebP — heights are the RGB bytes, so a lossy codec invents terrain. Lazy chunk: a map without relief downloads none of it. NOT YET: `shading="hillshade"` on COGLayer/ZarrLayer. Slope/aspect as queryable VALUES is deliberately out of scope — rendered texture only, never an analytic product. Deep reference: docs/hillshade.md.
 - `clip-box-min="[lng, lat, elevation]"` + `clip-box-max="[lng, lat, elevation]"` (issue #34) — a real axis-aligned 3D box clipping the whole scene: geometry outside it is discarded (order of the two corners doesn't matter). Every layer is clipped once a box is configured; opt a specific layer out with `clip="off"` on its `<om-layer>`. `clip-box-invert` shows what's OUTSIDE the box instead; `clip-box-highlight` dims clipped-out geometry instead of discarding it (non-destructive preview — nothing disappears). Works on ANY layer type, including georeferenced `Tile3DLayer`/`BIMLayer` content, so a dense BIM scene can be cut open to see what's inside — not just flat `GeoJsonLayer` extrusions. Attribute-backed (undoable, story-steppable) via `set-clip-box {min, max, invert?, highlight?}` (`{clear: true}` removes the box) and `<om-widget type="clip-box">` (six number inputs + invert/highlight checkboxes + clear button). v1 is axis-aligned only — rotated boxes are a documented follow-up.
-- `snap="vertex edge midpoint"` + `snap-tolerance="12"` (issue #34 Part A) — XY snapping for draw/measure vertex capture: refines whatever deck already picked under the cursor to the nearest vertex, edge, or edge midpoint of THAT feature's own geometry, within `snap-tolerance` pixels (default 12) — not a spatial index, only the already-picked feature is searched. Applies to every layer by default; `snap="off"` on any `<om-layer>` opts it out, mirroring `clip="off"`. Also snaps to a `BIMLayer`'s own edge/crease overlay (its real wall corners/edges, converted from local mesh coordinates automatically) — the raw triangle mesh itself is not a snap target. Vertex beats midpoint beats edge on range conflicts. Hold Space to place a point nearby without snapping. No action/attribute-backed toggle beyond the attribute itself; live-reactive like `terrain`/`clip-box-*`.
+- `snap="vertex edge midpoint"` + `snap-tolerance="12"` (issue #34 Part A) — XY snapping for draw/measure vertex capture: refines whatever deck already picked under the cursor to the nearest vertex, edge, or edge midpoint of THAT feature's own geometry, within `snap-tolerance` pixels (default 12) — not a spatial index, only the already-picked feature is searched. Applies to every layer by default; `snap="off"` on any `<om-layer>` opts it out, mirroring `clip="off"`. Also snaps to a `BIMLayer`'s own edge/crease overlay (its real wall corners/edges, converted from local mesh coordinates automatically) — the raw triangle mesh itself is not a snap target. Vertex beats midpoint beats edge on range conflicts. Hold Space to place a point nearby without snapping. While a draw or measure tool is active the pointer also snaps to that tool's own work — the shapes already drawn in the sketch, and the vertices already placed in the shape being drawn (so a new shape shares a corner with its neighbour, and a line can end on its own first point) — with no extra layer or `pickable` needed. `map.snapAt([x, y])` answers the same question for a screen pixel — `{ position, agent, layerId }` or `null` — without moving the snap tip or firing an event, for a drag or pointer handler of your own. No action/attribute-backed toggle beyond the attribute itself; live-reactive like `terrain`/`clip-box-*`.
 - `widgets-dim="off"` disables collision-dim — by default a widget slot dims (`--om-widget-opacity-dimmed`, 0.35) while an open `<om-overlay>` popup covers it, rather than the popup dodging (attribution/toggle slots never dim).
 - `headless width="800" height="600"` for test harness use
 
-Events: `om-map-ready` (boot complete; `await mapEl.ready` is the promise twin), `om-validation-error`, `om-view-changed` — fires once the camera settles after a move (debounced; `detail = {longitude, latitude, zoom, pitch, bearing, altitude, targetElevation, clearance, origin}`), the hook for persisting the camera — `om-state-changed` (`detail = {key, origin}` — a session-state part changed; `key: "draw"` is the sketches, read them with `map.state.get("draw")`; see Manual Drawing) — `om-map-point` (`detail = {coordinate: [lng,lat]|null, kind: "click"|"hover"}` — every click/hover map coordinate, including empty-map clicks; the hook for custom capture tools the built-in draw widget doesn't cover), `om-tileset-load` (`detail = {layerId, tileset}` — a `Tile3DLayer`'s live deck `Tileset3D`, for tools needing the real tileset such as region export), and `om-layer-error` (`detail = {layerId, severity, cause, status?, host, message, fix}` — a layer's tiles failed; once per cause, validating or not). `om-attributions-changed` bubbles when a basemap style loads; `mapEl.attributions()` then returns its providers as plain text. `MapController` mirrors these as `onViewChange` / `onMapPoint` / `onTilesetLoad` / `onLayerError` / `onStateChange` options.
+Events: `om-map-ready` (boot complete; `await mapEl.ready` is the promise twin), `om-validation-error`, `om-view-changed` — fires once the camera settles after a move (debounced; `detail = {longitude, latitude, zoom, pitch, bearing, altitude, targetElevation, clearance, origin}`), the hook for persisting the camera — `om-state-changed` (`detail = {key, origin, layerId?}` — a session-state part changed: `draw` (sketches), `edits`, `annotations` (the reader's text pins), `view` (the camera, once it settles somewhere new), `overrides` (layer toggles, filters and other attribute changes), `story`; read one with `map.state.get(key)`; see Manual Drawing and Session file) — `om-map-point` (`detail = {coordinate: [lng,lat]|null, kind: "click"|"hover"}` — every click/hover map coordinate, including empty-map clicks; the hook for custom capture tools the built-in draw widget doesn't cover), `om-tileset-load` (`detail = {layerId, tileset}` — a `Tile3DLayer`'s live deck `Tileset3D`, for tools needing the real tileset such as region export), and `om-layer-error` (`detail = {layerId, severity, cause, status?, host, message, fix}` — a layer's tiles failed; once per cause, validating or not). `om-attributions-changed` bubbles when a basemap style loads; `mapEl.attributions()` then returns its providers as plain text. `MapController` mirrors these as `onViewChange` / `onMapPoint` / `onTilesetLoad` / `onLayerError` / `onStateChange` options.
 
 `await mapEl.snapshot()` (also on `MapController`) returns a canvas-only PNG dataURL of the scene — basemap + layers composited at device pixels (`{as: "blob"}` for files; `type`/`quality` for jpeg/webp). DOM widgets, overlays, and the provider attribution are NOT in the pixels: exports must render credits themselves. Await `ready` first; headless maps reject.
 
@@ -118,7 +142,8 @@ Core attributes:
 - `data="./points.json"` — URL, stream, draw store, or omit for inline JSON.
 - `label="Earthquakes"` and `color="#b30000"` — legend metadata.
 - `pickable` — enable click/hover behaviors. `pickable="3d"` (issue #34) additionally opts the layer into deck's DEPTH-pick pass, so a click/hover's resolved coordinate carries a real third (elevation) component instead of the ray∩z=0-plane guess a flat pick gives you — a click on a building face resolves ON the face, not on the ground behind it. `terrain` sets this on itself. The elevation flows through `ctx.selection.coordinate` and `{{z}}` in `<om-overlay>`/`show-tooltip` templates; `{{z}}` is ABSENT (not `0`) when no layer in the scene ran the depth pass for that pick, so "no elevation" is distinguishable from sea level.
-- `visible="false"` or `opacity="0"` — initial visibility/opacity.w
+- `visible="false"` or `opacity="0"` — initial visibility/opacity.
+- `swipe="left"` or `swipe="right"` — swipe comparison: the layer draws on that side of the map's divider only (see `swipe-position` on `<om-map>`). Typical: two layers over the same place, one `left` and one `right`. Leave it off a layer that should show on both sides. Any layer type except `HeatmapLayer`, `HexagonLayer`, `GridLayer` and `ScreenGridLayer` (deck's aggregation layers cannot be cut: a warning, and the layer draws whole); a layer draped on terrain is not cut either — give it `terrain="offset"` or `terrain="off"`. Changing `left` ↔ `right` live is free; adding or removing the attribute rebuilds that one layer. Any other value is a validation ERROR.w
 
 Accessors:
 
@@ -313,10 +338,18 @@ Common choices:
 - `colormap` — single-band ramps from the bundled sprite: `gray` (default), `viridis`, `plasma`, `inferno`, `magma`, `cividis`, `rdylgn`, `rdbu`, `spectral`, `terrain`, `jet`, `turbo`, `ylorrd`. Composites ignore it (validation warns). `reverse` flips the ramp.
 - `stretch="linear|log|sqrt"` + `gamma` (> 0) — display-curve shaping between rescale and colormap; both are uniforms.
 - `nodata` — overrides the source's nodata sentinel; nodata pixels render transparent.
+- BAND MATH — one value per pixel from up to four bands, coloured and legended like a single band:
+  - `index="ndvi"` — a preset: `ndvi`, `ndwi`, `ndmi`, `nbr`, `ndsi`, `savi`, `evi`, `vari`. Each brings its window, colormap (`rdylgn`/`rdbu`) and legend title; authored `min`/`max`/`colormap` override them.
+  - `expr="($nir - $red) / ($nir + $red)"` — your own formula. Numbers, `+ - * /`, parentheses, `Math.abs/min/max/sqrt/pow/log/exp`, `clamp(x, lo, hi)`. No comparisons or conditionals: classes belong to the colormap and window. Without `min`/`max` the window is the 2nd–98th percentile of a coarse sample.
+  - Bands: `$N` (1-based) always works; `$name` needs `band-names="blue,green,red,nir"` — the file's bands IN ORDER, as STAC common names (`red`, `green`, `blue`, `nir`, `swir16`, `swir22`), which is what presets look up. Never guess a sensor's band order: Sentinel-2's NIR is B08, Landsat 8/9's is band 5.
+  - `band-scale` / `band-offset` — convert raw values before the formula (one number, or one per band). Sentinel-2 L2A (processing baseline 04.00 on, 2022+) needs `band-scale="0.0001" band-offset="-0.1"`: the files carry no SCALE/OFFSET tags, and the +1000 offset does NOT cancel in a ratio — NDVI comes out wrong but plausible. A file's own SCALE/OFFSET tags are used when present.
+  - Pixels where the formula is invalid (an input is nodata or NaN, division by zero, `sqrt`/`log` of a negative) are transparent. Changing the formula repaints from tiles in memory — no refetch. Not with `bands` (the formula picks its bands) or `shading`. Max four distinct bands. Multi-file scenes (one COG per band) are not supported yet.
+  - Do NOT precompute an index with `gdal_calc` just to display it — that is what band math is for.
 - Plain 8-bit RGB COGs (satellite truecolor) need no styling attributes at all; paletted GeoTIFFs render via their embedded color table and emit a classes legend when few entries are used.
-- PIXEL IDENTIFY: a click/hover over the raster (no vector feature hit) produces a selection whose object carries `{ value, values, bands, nodata, band_1..n }` — overlays/tooltips interpolate `{{value}}` etc. with zero extra wiring. `identify="off"` disables it and releases the CPU-retained decode (recommended on memory-tight WebViews); the trade: band switches on that layer refetch tiles instead of re-uploading from memory.
+- PIXEL IDENTIFY (ZarrLayer has it too — see its section): a click/hover over the raster (no vector feature hit) produces a selection whose object carries `{ value, values, bands, nodata, band_1..n }` — overlays/tooltips interpolate `{{value}}` etc. with zero extra wiring. `value` is what the map SHOWS at that pixel: band math's computed value (null where it is invalid), else the selected band (`bands="4"` → band 4). With `band-names`, each band is also `band_<name>` (`{{band_nir}}`). `identify="off"` disables it and releases the CPU-retained decode (recommended on memory-tight WebViews); the trade: band switches on that layer refetch tiles instead of re-uploading from memory.
+- MANY RASTERS AT ONCE: each `COGLayer`/`ZarrLayer` keeps the tiles that left the view (default: five times the tiles in view) so panning back is instant. On a map with tens of overlapping rasters cap that per layer with `max-cache-size="4"` (a tile count) or `max-cache-bytes` (bytes); `identify="off"` also drops the CPU copy kept for pixel identify. `max-requests` (default 6) is how many of a layer's tile requests run at once — raise it for an HTTP/2 or HTTP/3 server.
 - Every styling change (bands/min/max/colormap/reverse/stretch/gamma/nodata) is a GPU-side update — tiles are never refetched. The legend renders automatically from the authored OR auto-resolved window.
-- Failure modes are structured (`validate` panel / `om-validation-error`): CORS-refused Range requests, non-COG sources, and out-of-range `bands` each carry an actionable fix string; the map stays alive.
+- Failure modes are structured (`validate` panel / `om-validation-error`) and a file that cannot be opened is also written once to the console: CORS-refused Range requests, a server that ignores Range requests (a COG over 1 MiB needs them — Python's built-in `http.server` does not support them; `npx http-server` or `npx serve` do), non-COG sources, and out-of-range `bands` each carry an actionable fix string; the map stays alive.
 
 ### ZarrLayer (Zarr / GeoZarr rasters)
 
@@ -341,11 +374,28 @@ Chunked, N-dimensional array data (climate/weather grids, datacubes) rendered on
 - **GeoZarr** stores (with the spatial/geo-proj/multiscales conventions) georeference themselves — no `bounds`/`crs` needed.
 - **Plain Zarr** (common for real-world public stores) needs manual georeferencing: `bounds="[west,south,east,north]"`, `crs="EPSG:4326"`, and `spatial-dims="<yName> <xName>"` (the two spatial dimension names). Validation errors if you give `bounds` without `crs` + `spatial-dims`.
 - `min`/`max`/`colormap`/`nodata` and the auto legend work exactly as in COGLayer. Non-spatial-dim chunking can make some stores heavy to read — pin dimensions the store chunks finely over.
+- PIXEL IDENTIFY, as on COGLayer: a click, a hover or `pickAt` over the raster (no vector feature hit) produces a selection whose object is `{ value, values, bands, nodata, band_1 }`, so `{{value}}` in an overlay or tooltip needs no extra wiring.
+  - The value is the number the store holds at that pixel, before `min`/`max`/`colormap`, for the slice on screen: change `select` and the same place reports the new slice. It is exact for every number type (a float64 or an integer is not rounded).
+  - A ZarrLayer draws one band, so `values` has one entry and `bands` is `[1]`.
+  - `nodata` is `true` where the value equals the layer's `nodata` attribute, or is NaN. The store's fill value is NOT treated as missing on its own (every Zarr array declares one, usually 0, so it cannot tell a real zero from a missing one): a chunk the store does not have reports the fill value as a plain number until you name it, e.g. `nodata="-9999"` — which also makes the map stop drawing it.
+  - On a multiscale store the answer comes from the resolution level on screen (the finest one loaded under the pointer), so zoomed out it is the coarse level's value.
+  - It reads tiles already in memory and makes no request: `null` until the tile under the pointer has loaded, and outside the array.
+  - `identify="off"` turns it off and keeps no copy of each tile's values in memory (the relief for memory-tight WebViews); switching it changes what a tile keeps, so the layer's tiles load again once.
+  - Works the same on `<om-map>` and through `MapController` (`pickAt`, React `<OmLayer onClick onHover>`; the descriptor prop is `identify: "off"`).
+
+```html
+<om-layer id="temp" type="ZarrLayer" src="./forecast.zarr" variable="temperature" select="lead_time=0"
+          colormap="turbo" min="-35" max="40"></om-layer>
+<om-overlay id="readout" anchor-from="selection" selection-type="hover" visible="false">
+  <div>{{value}} °C</div>
+</om-overlay>
+<om-behavior on="hover" action="show-overlay" target="readout"></om-behavior>
+```
 
 **External / remote stores.** `src` may be any absolute URL — `src="https://…/store.zarr"` — with everything else identical. Two requirements:
 
 - **CORS.** zarrita fetches the store directly from the browser, so the host must send `Access-Control-Allow-Origin` (public open-data buckets on S3/GCS/source.coop usually do). Verify with `curl -I -H "Origin: https://x" <src>/zarr.json` and look for the header; a store without CORS is browser-blocked with no workaround short of a proxy.
-- **Public only, for now.** `ZarrLayer` opens the store with zarrita's own fetch, NOT `OmMap.configureData` — so a store needing an auth header/token is not yet supported (a documented follow-up). Public stores work out of the box.
+- **Stores behind a login.** Every request for the store (metadata and chunks) carries what `OmMap.configureData` holds for its URL: `headers` (a plain object goes to the page's own origin only; use the per-URL function for another host), `credentials`, and a replacement `fetch` as the transport. A request that carries a login does not follow a redirect. Public stores need nothing.
 
 No server setup is needed: a static host serves Zarr's extensionless chunk keys (`c/0/0`) natively. (In local dev only, Vite's dev server can't, so the repo ships a dev-only middleware — irrelevant to real hosting.)
 
@@ -441,6 +491,7 @@ A `data` URL that fails to load (404, CORS, a typo) is reported as a diagnostic 
 | KML                  | `data="./tour.kml"`                                         | Placemarks become GeoJSON features.                           |
 | GPX                  | `data="./hike.gpx"` (opt. `#waypoints`/`#tracks`/`#routes`) | Waypoints/tracks/routes → GeoJSON features, each tagged `_gpxKind`; a URL fragment selects one part (no fragment = all). |
 | FlatGeobuf           | `data="./cities.fgb"`                                       | Cloud-native binary vector — whole-file decode to GeoJSON features (bbox-streaming is a later phase). |
+| STAC catalog         | `data="./stac/catalog.json"`                                | Item footprints from a static STAC Catalog, Collection, Item, ItemCollection or stac-geoparquet file; colon names get underscore copies (`$eo_cloud_cover`); `show-stac-asset` opens an item's image. See "STAC catalogs". |
 | GeoParquet           | `data="./data.parquet"` (or `.geoparquet`)                 | Cloud-native columnar vector — all-Point files stay columnar, lines/polygons become GeoJSON features; needs the `geo` metadata (WKB geometry) and CRS84/EPSG:4326 (a projected CRS errors — reproject first). |
 | CityJSON             | `data="./tile.city.json"`                                   | 3D city models → extruded footprints, or `?om-surfaces=1` for real per-face roof geometry; see below. |
 | CityJSONSeq          | `data="./tile.city.jsonl"`                                  | Same, streamed line by line as it downloads.                  |
@@ -458,7 +509,7 @@ A `data` URL that fails to load (404, CORS, a typo) is reported as a diagnostic 
 ```
 
 - `crs` takes an EPSG code (`EPSG:27700`, `27700`, `urn:ogc:def:crs:EPSG::27700`) or WKT. `crs-def="+proj=…"` supplies a definition for a grid with no EPSG code.
-- Bundled offline: every WGS84, ETRS89, NAD83 and GDA94/GDA2020 UTM zone, and the common national grids (BNG 27700, SVY21 3414, RD New 28992, LV95 2056, Lambert-93 2154, NZTM 2193, SWEREF99 3006, LAEA Europe 3035, Australian Albers 3577, Hong Kong 2326, Korea 5179, Taiwan 3826, Conus Albers 5070, Austria, Japan). Any other EPSG code is looked up ONCE at `https://epsg.io/<code>.proj4` from the reader's browser and cached for the session; `OmMap.configureCrs({ online: false })` turns that off (and `{ gpuProjection: false }` draws every projected map on the CPU instead of the GPU), and a code nothing knows is then an error naming `OmMap.registerCrs(code, "+proj=…")` / `crs-def`.
+- Bundled offline: every WGS84, ETRS89, NAD83 and GDA94/GDA2020 UTM zone, and the common national grids (BNG 27700, SVY21 3414, RD New 28992, LV95 2056, Lambert-93 2154, NZTM 2193, SWEREF99 3006, LAEA Europe 3035, Australian Albers 3577, Hong Kong 2326, Korea 5179, Taiwan 3826, Conus Albers 5070, Austria, Japan). Any other EPSG code is looked up ONCE at `https://epsg.io/<code>.proj4` from the reader's browser and cached for the session; `OmMap.configureCrs({ online: false })` turns that off (and `{ gpuProjection: false }` draws every projected map on the CPU instead of the GPU), and a code nothing knows is then an error naming `OmMap.registerCrs(code, "+proj=…")` / `crs-def`. `COGLayer` and `ZarrLayer` obey the same switch for the CRS their file names, and use a registered definition first: offline, a raster in a bundled or registered CRS opens with no request.
 - Never a guess: coordinates too large to be degrees with no CRS anywhere are an error (`om-layer#<id> [crs]` in diagnostics) naming the fix; a declared grid on data that is already degrees is a warning.
 - `crs` on a LAYER says what the data is in. `crs` on `<om-map>` is a different thing: the projection the whole map is drawn in. They combine — BNG data on a BNG map, SVY21 data on a Mercator map.
 - Accuracy: the built-in datum shifts are good to a few metres (BNG's OSTN15 correction grid is not shipped).
@@ -505,6 +556,53 @@ A PMTiles archive is a `data` URL like any other — `data="./tiles.pmtiles"` on
 An `MVTLayer` can draw with its publisher's MapLibre style: `vector-style="…/style.json"` (and `vector-style-source` when the style has several vector sources). Its fill, line, circle, fill-extrusion and symbol layers draw in the style's order, by its own filters and zoom functions (MapLibre's expression engine); labels are one per feature, avoiding each other by priority, in the browser's fonts. Background, raster, hillshade and heatmap layers are not drawn (a warning lists them), and it is for Web Mercator maps. For the publisher's whole map as the base, `basemap="…/style.json"`.
 
 Any other token (QGIS's `{q}`) is a validation error, since it would be requested literally. The service should send `Access-Control-Allow-Origin` (`*` for a page opened from `file://`). One that does not — or an `http://` service inside an `https://` page — cannot be drawn by WebGL; when its tiles load as plain images, the layer is drawn that way, under the map: beneath every other layer (with a basemap, above it), hidden while the map is tilted or rotated, and left out of snapshots and exports. `cors-fallback="off"` leaves it empty instead. A failed tile is left empty while the rest of the map draws, and each cause — CORS, an HTTP status, a WMS ServiceException (quoted) — is reported once per layer: always as an `om-layer-error` event on the map (`detail = {layerId, severity, cause: "network"|"http"|"service-exception"|"other"|"cors-fallback", status?, host, message, fix}` — what a page uses to tell its readers a layer failed or fell back), and on the validation channel (`om-validation-error`, the on-page panel with `validate`). Changing the layer's `data` withdraws the old template's reports.
+
+### Time: one clock for several layers
+
+`<om-map time="2024-06-01">` is the map's current time. Every layer that says how it takes a time shows it, so rows with timestamps, a dated COG series, a Zarr cube and `{time}` tiles move together. Full reference: docs/time.md.
+
+```html
+<om-map center="[10.3, 49.7]" zoom="9" time="2024-06-01">
+  <om-layer id="ndvi" type="COGLayer" src="./scenes/ndvi_{time}.tif"
+            times="2024-04-01, 2024-05-01, 2024-06-01, 2024-07-01"></om-layer>
+  <om-layer id="fires" type="ScatterplotLayer" data="./fires.json" time-field="detected"
+            get-position="[$lng, $lat]" color="#dc2626" radius-min-pixels="5"></om-layer>
+  <om-widget type="time-slider" position="bottom-left"></om-widget>
+</om-map>
+```
+
+How a layer takes a time:
+
+- Rows with a timestamp, any vector layer: `time-field="detected"`. Values are ISO 8601 text or numbers; a number is epoch milliseconds unless `time-unit="s"` (epoch seconds) or `time-unit="year"`. Optional `time-window="P7D"` (an ISO 8601 duration, or milliseconds) shows only the rows in the window ending at the clock time.
+- A COG series whose file names carry the date: `src="…/ndvi_{time}.tif" times="…"`. The token is filled with each instant exactly as written in `times`.
+- A COG series with any file names: `scenes='[{"time":"2024-04-01","src":"a.tif"},{"time":"2024-05-01","src":"b.tif"}]'` (no `src`).
+- A Zarr cube: `times="…"`, one instant per index of the time dimension, in order. `time-dimension="lead_time"` names the dimension (default `time`). The clock sets that dimension in `select`; other pins in `select` are kept.
+- `{time}` tiles (TileLayer, MVTLayer): the token is filled with the clock time. Add `times="…"` to snap to the instants the service offers.
+
+`times` is a comma list (`2024-01-01, 2024-02-01`) or `start/end/period` (`2024-01-01/2024-12-01/P1M`).
+
+What a layer shows for a clock time:
+
+- A `time-field` layer: the rows at or before it (or inside `time-window`). Rows with no readable time are hidden while a time applies.
+- A stepped layer (COG series, Zarr, tiles with `times`): its latest instant at or before the clock. It holds that instant until the next is reached, keeps its last one after the series ends, and draws nothing before its first.
+- With no time anywhere: every row shows, and a COG series, a Zarr layer with `times` and a tile layer with `times` show their latest instant (where a time slider's thumb sits). A `{time}` tile layer with no `times` is drawn as written.
+- A Zarr layer's `times` name its time dimension's slices in the order written: the Nth date is slice N, whatever order the dates run in.
+
+A layer's own `time="…"` outranks the map's clock (it pins that layer).
+
+When a COG series or a Zarr layer steps, the scene on screen stays until the next one has loaded, then is released: one scene's tiles in memory at rest, two during a switch, nothing loaded ahead. Do not step a COG by rewriting `src` yourself — the layer is blank while the new file opens.
+
+The control: `<om-widget type="time-slider">` with no `layer` drives the clock.
+
+- `layers="ndvi fires"` — move only these layers (each is given its own `time`; the map's clock is left alone).
+- `step="P1D"` — regular steps across the extent. Absent: the stepped layers' own instants, or an even division of the extent when there are only `time-field` layers.
+- `duration="20s"`, `loop`, `title`, `format="date"` with `date-style` / `time-zone`.
+
+From script: `map.time = "2024-06-01"` (or a Date, or epoch milliseconds; `null` clears), `map.setTime(time, { layers: ["ndvi"] })`, `map.getTimeline()` → `{ time, times, start, end, layers: [{ id, kind, own, time, shown, times?, start?, end? }] }`, and the `om-time-change` event (`detail = { time, timeline }`), which fires once the layers have been resolved against the new time. In a widget script: `ctx.timeline`, `ctx.emit("set-time", { time })`, watch token `time`.
+
+Validation reports a `time` that is not a date, `times` with no readable instant, `times` on a COG whose `src` has no `{time}`, a `scenes` list that cannot be read, and a clock slider on a map where no layer takes a time.
+
+Not built: reading the dates from a STAC catalog (build `scenes` from the items' `properties.datetime` and asset `href`), blending between scenes, a two-thumb date range.
 
 ### Live features for the area in view (WFS, OGC API Features, ArcGIS)
 
@@ -578,6 +676,72 @@ OmMap.registerSource("fleet", {
 
 
 
+### STAC catalogs
+
+A static [STAC](https://stacspec.org/) catalog is a `data` URL like any other. The file names itself (`stac_version`), so there is no STAC attribute or layer type.
+
+```html
+<om-map center="[-112.17, 36.2]" zoom="9" basemap="none">
+  <om-layer id="image" type="COGLayer" visible="false"></om-layer>
+  <om-layer id="scenes" type="GeoJsonLayer" data="./stac/catalog.json" pickable
+            get-fill-color="$eo_cloud_cover > 30 ? [200, 80, 80, 60] : [60, 140, 220, 60]"
+            get-line-color="[30, 60, 120]"></om-layer>
+  <om-behavior on="click" layer="scenes" action="show-stac-asset" target="image"></om-behavior>
+</om-map>
+```
+
+**What `data` accepts.** A Catalog or Collection (its `child` and `item` links are followed to the items, through sub-catalogs up to 16 levels deep), a single Item, an ItemCollection (a FeatureCollection of items, such as a saved search result), a **stac-geoparquet** file (`.parquet`, one row per item), or a **STAC API item search** (`…/search?collections=…&bbox=…&limit=500`, or one collection's `…/collections/<id>/items`). Rows are GeoJSON features: the item's footprint and properties.
+
+**A STAC API.** Put the query in the URL and ALWAYS include `limit=` (many APIs answer 10 items unless asked). The map follows the API's `next` links until the layer holds `max-features` items (default 2000), each answer shown whole, at most 20 requests per page; `load-more` / `map.loadMore(id)` loads the next page. Order is the API's own, and the camera does not change a search (change `bbox=` in the URL). `refresh=` still polls a search, from its first page. NOT supported: the API's landing page (a warning names the search address), a `next` page that needs POST (a warning; raise `limit=`), a `next` page on another origin, POST search and CQL2 bodies. A search result saved to a file loads whole, as one file.
+
+**Field names.** Every top-level property whose name holds a colon also gets an underscore copy, because an accessor and a `{{template}}` cannot write a colon:
+
+- `eo:cloud_cover` → `$eo_cloud_cover`, `{{eo_cloud_cover}}`; `proj:epsg` → `$proj_epsg`; `s2:product_uri` → `$s2_product_uri`.
+- `$collection` is the item's collection id.
+- The original names stay, so `field="eo:cloud_cover"` (filter, legend) keeps working. A field the data already has under the underscore name is never overwritten (one warning).
+- The copies are on the map only: a saved edit does not write them.
+
+**`show-stac-asset`** opens the clicked item's image in a `COGLayer`.
+
+- `target="<id>"` (required): the COG layer. It may start hidden with NO `src`: `<om-layer id="image" type="COGLayer" visible="false"></om-layer>` validates and requests nothing. Put it BEFORE the footprint layer so footprints stay clickable on top of the image.
+- `asset="<key>"` (optional): the asset to show. Without it: a COG with role `overview` or `visual`, then a COG with role `data`, then any other GeoTIFF; first in the item's own order within a group.
+- It writes `src`, and `band-scale` / `band-offset` whenever the item states a scale or offset for that asset (STAC 1.0 `raster:bands`, STAC 1.1 `bands` or asset-level `raster:scale`/`raster:offset`), removing ones a previous scene left. It sets `visible="true"`. All in one undo step.
+- Sentinel-2 L2A states scale 0.0001 and offset -0.1 ONLY in its STAC items, never in the files. Band math is wrong without them. If you set `src` yourself, add `band-scale="0.0001" band-offset="-0.1"`.
+- Never chosen: JPEG 2000 assets, and hrefs on cloud storage (`s3://`, `gs://`). An item with nothing drawable gives a warning that says which.
+- It opens the item that was clicked, also when two collections hold the same id. From a script, with no click, name the item: `map.emit("show-stac-asset", { layer: "scenes", collection: "sentinel-2-l2a", id: "…", target: "image" })` (`collection: null` for an item in no collection); it must match exactly one loaded item.
+- One asset per click. An index needing two files of one scene (Sentinel-2 red + nir) is not possible yet.
+
+**Large catalogs.** A catalog loads `max-features` items per page (default 2000, a whole number from 1 to 10000) and keeps its place. A validation warning says more remain.
+
+- `load-more` (payload `{ layer }`) or `await map.loadMore("scenes")` (→ `{ loaded, more }`, also on `MapController`) appends the next page. Collections whose extent covers the CURRENT view come first; the first page is always in catalog order.
+- Load as the reader moves the map:
+
+  ```js
+  let last = "";
+  map.addEventListener("om-view-changed", (e) => {
+    const here = [e.detail.longitude, e.detail.latitude, e.detail.zoom].join();
+    if (here === last) return;
+    last = here;
+    map.loadMore("scenes");
+  });
+  ```
+
+- A layer holds at most 20000 catalog items. Larger than that: one stac-geoparquet file, or `data` pointed at a sub-collection.
+- `ctx.stats`, legends and filters see the LOADED items, not the whole catalog.
+- `refresh=` is ignored on a catalog (a warning). Reload with `reload-layer`.
+- `map.ready` waits for the first page; `map.whenSettled()` waits for a page being loaded.
+
+**What is followed.** `child` and `item` links only, each resolved against the file it was fetched from (never the `self` link, so a copied catalog works where it is put). The one exception: an item inside an ItemCollection or a stac-geoparquet file resolves its asset links against its own `self` link when that is a full URL, else against the file. Links to another origin are NOT followed (a warning counts them), and linked files do not follow redirects. Asset links may point anywhere. Fixed limits on linked files: 30 s per file, 2 min per page, 20 MB per file, 2000 catalogs and collections per catalog; a file that fails is skipped and counted in one warning. The `data` URL itself loads like any other data URL, without these limits.
+
+**Serving a local catalog.**
+
+- A page opened from `file://` cannot fetch. Serve the folder over HTTP.
+- The server must honour Range requests for the images. `npx http-server --cors` does. Python's `python -m http.server` does NOT: any image over 1 MiB fails to open, while the catalog's JSON still loads.
+- Page and catalog on different origins need CORS. An HTTPS page cannot read an HTTP catalog on another machine.
+- `OmMap.configureData({ headers, credentials })` reaches the catalog's JSON and the image requests (every range request). The `data` URL follows redirects like any data URL; the files a catalog links to never do, and an image request carrying a header or credentials never does (an image whose URL redirects fails to open and says so). A plain `headers` object reaches images on the page's own origin only, and is NOT sent to the files of a catalog whose `data` URL redirected to another origin (a warning says so); to choose the hosts, use the function form, `headers: (url) => …`.
+
+**Editing.** A catalog layer may be `editable`; it saves as a copy (GeoJSON download) and is never written over the catalog. Loading another page keeps the edits and clears the layer's undo steps.
+
 ### Accessor Blocks
 
 Restricted expression block:
@@ -612,7 +776,7 @@ Built-ins:
 - `scale-bar` — `units="metric|imperial|nautical"` (default metric) picks the length system; snaps to a nice round distance.
 - `attribution`
 - `filter`
-- `draw` — sketch-capture toolbar: `modes="point line polygon"` (default all three; add `edit` for an Edit button that reshapes the features of `editable` layers — see "Editing loaded features"), `target="<name>"` (default `sketch`, bound via `data="draw:<target>"`), `save="both|download|file-system"`, `autosave="<localStorage key>"`. `export-3d` (bare = GLB default, `="b3dm"` wraps it for Cesium/3D-Tiles pipelines) adds an "Export 3D" button (spec: issue #34 — region export) — deliberately separate from `save` (that's the drawn shape's own GeoJSON; `export-3d` exports the 3D `Tile3DLayer`/`BIMLayer` content found INSIDE the drawn footprint). Outline a polygon over loaded 3D content, close it, click "Export 3D": clips every loaded tile's triangles to the footprint (a plain 2D clip — no elevation-picking involved), re-frames them to a local coordinate frame at the footprint's own centroid (portable — opens correctly in Blender/three.js/etc. without ECEF-scale support), and downloads it, each triangle carrying its own source color (baked as vertex colors). No textures — BIM/IFC materials are flat colors, not textured meshes. The export only pulls in currently-VISIBLE 3D Tiles/BIM layers — one hidden via `visible="false"` (or the `toggle-layer` action) is excluded, with a distinct console warning distinguishing "nothing has loaded yet" from "everything loaded is hidden." Validation warns on an unrecognized `export-3d` value.
+- `draw` — sketch-capture toolbar: `modes="point line polygon"` (default all three; add `edit` for an Edit button that reshapes the features of `editable` layers — see "Editing loaded features"), `target="<name>"` (default `sketch`, bound via `data="draw:<target>"`), `save="both|download|file-system"` (how the sketch's GeoJSON is written). With an `<om-state>` on the map, the toolbar's Save saves the session and an Export button writes the GeoJSON; without one, Save writes the GeoJSON. The widget has no `autosave` any more (removed in 0.16): keep sketches across reloads with `<om-state storage="browser">` — see "Session file". `export-formats="kml shapefile"` adds one download button per export format named; GeoJSON is built in, and KML and Shapefile are optional drivers the page registers once — `import { kmlFormat, shapefileFormat } from "@nika-js/onlymap/export-formats"; OmMap.registerExportFormat(kmlFormat); OmMap.registerExportFormat(shapefileFormat);` (an unregistered name warns with that import and downloads nothing; `OmMap.exportFeatures(features, "kml", { name })` exports from code; a Shapefile is a ZIP with one layer per geometry kind, 2D, attribute names cut to 10 characters). `export-3d` (bare = GLB default, `="b3dm"` wraps it for Cesium/3D-Tiles pipelines) adds an "Export 3D" button (spec: issue #34 — region export) — deliberately separate from `save` (that's the drawn shape's own GeoJSON; `export-3d` exports the 3D `Tile3DLayer`/`BIMLayer` content found INSIDE the drawn footprint). Outline a polygon over loaded 3D content, close it, click "Export 3D": clips every loaded tile's triangles to the footprint (a plain 2D clip — no elevation-picking involved), re-frames them to a local coordinate frame at the footprint's own centroid (portable — opens correctly in Blender/three.js/etc. without ECEF-scale support), and downloads it, each triangle carrying its own source color (baked as vertex colors). No textures — BIM/IFC materials are flat colors, not textured meshes. The export only pulls in currently-VISIBLE 3D Tiles/BIM layers — one hidden via `visible="false"` (or the `toggle-layer` action) is excluded, with a distinct console warning distinguishing "nothing has loaded yet" from "everything loaded is hidden." Validation warns on an unrecognized `export-3d` value.
 - `clip-box` — native UI over the map's `clip-box-*` scene-state attributes (see the `<om-map>` section above): six number inputs (min/max × lng/lat/elevation), invert/highlight checkboxes, and a clear button, all wired through `set-clip-box`. Manifest is the source of truth — the panel re-syncs from the attributes on every render, so undo/redo and story-scrub move the inputs too.
 - `measure` — geodesic ruler: `modes="distance area volume"` (space-separated; default `distance area`), `units="metric|imperial|nautical"`. Click the map to place points; live per-segment + total labels render on the map, and a totals panel + a `units` toggle sit in the widget. Distance is haversine on the WGS84 mean sphere (≤0.56% vs. the true geodesic); area is the spherical-excess integral. Nautical shows nmi for length and falls back to metric for area. Reuses the draw capture stack (measure and draw are mutually exclusive); the geometry is ephemeral (never saved, never an undo step). Consume the reading programmatically via the `om-measure` event on `<om-map>` (`detail = {mode, units, totalMeters, segments, areaMeters2, perimeterMeters, poleWarning, cutMeters3, fillMeters3, netMeters3, totalMeters3, cutAdjustedMeters3, fillAdjustedMeters3, swell, shrink, cutMassKg, fillMassKg, cellSizeM, gsdM, cutErrorM3, fillErrorM3, nodataFraction, baseSurface, stale, profileSeries}` — `profileSeries` points are `{x: metres from the first vertex, y: elevation m}`, with `vertexIndex` present only on samples that ARE a drawn corner (filter a chart on `isValid(datum.vertexIndex)`; vertex 0 is the leftmost point, and with `profile` on the map badges the first two vertices `1 · Start` and `2` in draw order — 1-based display, field stays 0-based — so clockwise vs counter-clockwise is stated, not inferred; two is the minimum that fixes a direction and stays constant however many corners there are, while the chart marks them all) — everything from `cutMeters3` on is volume-mode-only, populating once a footprint closes). `volume` mode outlines a polygon footprint the same way `area` does — double-click, touch double-tap, or Enter closes it, and it turns solid teal to signal it's ready — then a double-headed arrow gizmo (fixed screen-pixel size, unbounded drag distance) appears at the centroid: drag it up to fill, down to cut, panel reads Cut/Fill/Net (signed, fill−cut)/Total (unsigned, cut+fill) volume + Area/Perimeter live — always RAW geometric figures, never altered by `swell`/`shrink`. REQUIRES `terrain` on `<om-map>` (validation warns a `volume` mode with none): the math is a REAL per-cell grid integration (issue #35) — closing a footprint bulk-loads its covering DEM tiles and integrates terrain-vs-base per cell on a metric tangent-plane grid (cell size = the DEM's GSD at the ring's latitude, scanline point-in-polygon, bilinear tile-seam-correct sampling, worker-offloaded with a synchronous fallback), reporting mixed cut AND fill within one footprint on undulating ground plus `cellSizeM`/`gsdM`/`cutErrorM3`/`fillErrorM3` (± = per-cell cellArea × 1.5 × GSD, summed per side) and `nodataFraction` on the readout. `base-surface` picks the reference surface: `custom` (default — the gizmo's draggable target plane, re-summed live from the cached grid during a drag) or boundary-derived stockpile strategies with NO gizmo (`triangulated` boundary TIN — the drone-survey default, `plane` least-squares, `lowest`/`highest`/`average`). No terrain (or a failed tile fetch) falls back to the flat single-elevation approximation with no error figures rather than erroring. Five more volume-only attributes, all no-ops without `volume` in `modes` (validation warns): `base-surface` (above); `profile` — closing a footprint also samples elevation around its own perimeter, dispatched on `profileSeries` for a paired `dynamic-chart` widget to plot, updating live from the first vertex (debounced on hover, immediate on each new vertex) while sketching, not just on close; `deadband` (m³, default 0) — zeroes a Cut/Fill figure below the threshold; `density` (t/m³ metric, lb/yd³ imperial) and `swell`/`shrink` (multipliers, default 1×) populate a SEPARATE Material section instead of touching Cut/Fill/Net/Total — standard Bank/Loose/Compacted convention: `cutAdjustedMeters3` = raw cut × swell (loose/haul volume, bigger — excavating adds air voids), `fillAdjustedMeters3` = raw fill ÷ shrink (loose/borrow volume needed, also bigger — raw fill is already a compacted target void), `cutMassKg`/`fillMassKg` from the RAW volume (mass-conserving — swell/shrink change volume via air voids, not the mass of material). The widget only renders the Material section once at least one of `density`/`swell`/`shrink` is configured — no separate toggle. `stale` flags the brief window between a footprint committing and its elevation sample resolving.
 - `vega-lite`
@@ -786,6 +950,49 @@ Example:
 <om-behavior on="click" layer="quakes" action="show-overlay" target="detail"></om-behavior>
 ```
 
+### `<om-pin>` — text pins
+
+A short label at a point that must survive every output: `snapshot()`, the SVG export (real `<text>` and `<rect>`, never decluttered), print and cartograph sheets, and video. Pins are drawn on the map canvas; an `<om-overlay>` is DOM and is in none of those. Direct child of `<om-map>`.
+
+```html
+<om-map basemap="none" center="[103.851, 1.290]" zoom="16">
+  <om-pin id="gate" position="[103.8504, 1.2897]" text="Main gate"></om-pin>
+  <om-pin id="crane" position="[103.8521, 1.2903, 40]" text="Tower crane&#10;40 m"
+          size="9pt" color="#fff" background="#b42318" align="center-left"></om-pin>
+</om-map>
+```
+
+| Attribute | Values | Default |
+|---|---|---|
+| `position` | `[lng, lat]`, or `[lng, lat, h]` with `h` in metres above the ground | required |
+| `text` | the label; a newline (`&#10;`) breaks the line; long lines wrap at `max-width` | required (a warning when empty) |
+| `size` | `13`, `13px`, `9pt` (= 12 px), `3.4mm`; 6–72 px. A fixed size on screen and on paper (13 px prints at 3.44 mm at any dpi) | `13` |
+| `color` | CSS colour or `[r, g, b, a]`: the text and the dot | `#1f2933` |
+| `background` | colour, or `none` for bare text | 92% white |
+| `border-color` | colour, or `none` | `none` |
+| `font-family`, `font-weight` | a CSS family list; `normal`, `bold`, `100`–`900` | `system-ui, sans-serif`, `600` |
+| `align` | where the box sits on its point, `<om-overlay anchor-offset>`'s nine keywords | `bottom-center` (above the point) |
+| `offset` | `[x, y]` extra screen pixels | `[0, 0]` |
+| `marker` | `dot`, `none` | `dot` |
+| `max-width` | pixels | `240` |
+| `visible-zoom-range` | `[min, max]`: shows while min ≤ zoom < max, as on a layer | always |
+| `terrain` | `offset`: `h` is above the ground; `off`: above sea level | `offset` |
+| `visible` | `false` hides it | shown |
+| `editable` | readers may move, edit and delete it (needs an `id`) | absent; tool-made pins get it |
+
+**Readers annotate** with the draw widget's Text mode: `<om-widget type="draw" modes="text">` (or `modes="edit text"`, where Edit mode moves, edits and deletes pins beside features). Click the map, type, Enter: a pin with a fresh `id`, `editable`, and — unless the reader clears "Hide when zoomed out" — `visible-zoom-range` starting 3 zooms below where it was placed. Drag a pin (mouse, finger, or arrow keys on the focused pin) to move it; double-click or Enter edits; Delete removes; "Add here" places one at the map's centre (the keyboard path); "Move" then a tap moves the selected one without dragging. Each change is one undo step. Only pins carrying `editable` can be changed. A script adds one the same way with the `add-annotation` action: `ctx.emit("add-annotation", { position: [lng, lat], text: "Check drainage", color: "#b42318" })`.
+
+Rules:
+
+- **The text is the `text` attribute, never element content** (content is not part of undo, and shows as loose words where the library is not running).
+- Pins are notes, not data: past 1,000 the validator warns. Labels from data are `<om-layer type="TextLayer" get-text="$name">`, or `PopupLayer` for badges.
+- **Pin or overlay?** A pin for plain text that must be in exports and video; an `<om-overlay>` for rich, interactive HTML on screen (links, images, `{{field}}` templates).
+- On terrain a pin stands on the ground the CPU reads (the same height its SVG and hit box use), upright and always on top; `terrain="off"` with an absolute `h` puts one on a roof.
+- A web font named in `font-family` is waited for before the pin draws, and `whenSettled()` and `snapshot()` wait for it and for the pin's ground (bounded): recordings never show the fallback font.
+- Not drawn on `projection="globe"` (the validator warns); works on `crs=` maps.
+- Pins never appear in `map.getLayers()`, `ctx.layers`, the legend or the layer switcher, and never count toward the free plan's limits.
+- Test them headlessly with `OmMap.snapshotAnnotations(html)`: each pin's `position`, `text`, `lines`, `size` (px), style, `box` and `problems`.
+
 
 
 ### Cartographs (`@nika-js/onlymap/cartograph` — print layouts)
@@ -872,6 +1079,9 @@ Common built-in actions:
 - `set-effect` — payload `{ preset }` (a preset name, or `"none"` to remove it); optional `<op>-<param>` knob overrides, e.g. `{ preset: "vintage", "grain-amount": 0.02 }`. Writes one `<om-effect preset>` child, so it is undoable; NOT story-rewindable yet (rewind restores `<om-map>` attributes, this adds an element). A hand-composed op chain is left alone.
 - `set-pickable` — payload `{ layer, pickable: true|false|"3d" }`; writes/removes the layer's `pickable` attribute at runtime (turns popups/tooltips/hover behaviors on or off per layer — the viewer-facing popup toggle), story-capturable and undoable
 - `set-layer-attribute` — payload `{ layer, name, value }`; writes ANY `<om-layer>` attribute at runtime by its kebab-case name (`{ layer: "plants", name: "cluster", value: "true" }`, `{ name: "radius", value: 8 }`); `value: null` (or `remove: true`) removes it. The generic twin of a React prop change — live, story-capturable and undoable like `toggle-layer`. The one refusal is `name: "id"`.
+- `show-stac-asset` — `target="<COGLayer id>"`, optional `asset="<key>"`; opens the clicked STAC item's image in that COG layer and carries its scale/offset into `band-scale`/`band-offset` (see "STAC catalogs")
+- `set-time` — payload `{ time, layers? }`; moves the map's clock (writes `time` on `<om-map>`), or with `layers` (ids) gives those layers their own `time`. `time: null` clears. `map.setTime(time, { layers })` is the same from script (see "Time: one clock for several layers")
+- `load-more` — payload `{ layer }`; loads the next page of a STAC catalog layer (`map.loadMore(id)` is the awaitable form)
 - `expand-cluster` — payload: a cluster pick (`{ feature, layer }`) or `{ layer, clusterId }`, optional `duration`; flies to the zoom where the bubble splits (eased 600 ms by default). The default click on a bubble already does this (`cluster-click="expand"`); the action is for `cluster-click="none"` layers and hosts.
 - `highlight-feature` — sets the layer's `highlighted-id`; style the selection with `highlight-color="[220, 38, 38, 255]"` (or hex) on the `<om-layer>` — a constant color, not a `get-*` accessor
 - `zoom-to-feature`
@@ -882,7 +1092,7 @@ Common built-in actions:
 - `fly-to`
 - story actions: `story-play`, `story-pause`, `story-seek`
 - effect actions: `fade`, `pulse`, `trace`, `populate`
-- draw actions: `draw-mode` (`{mode: "point"|"line"|"polygon"|"edit"|"none"}`), `draw-commit`, `draw-cancel`, `draw-delete` (in Edit mode: the selected feature), `draw-clear`, `draw-config`, `draw-save`
+- draw actions: `draw-mode` (`{mode: "point"|"line"|"polygon"|"edit"|"none"}`), `draw-commit`, `draw-cancel`, `draw-delete` (in Edit mode: the selected feature), `draw-clear`, `draw-config`, `draw-save` (`{format?, as?}` — `as` names an export format: `geojson` (default), or a registered one such as `kml` / `shapefile`)
 - editing loaded features: `save-edits` (`{layer?, mode?: "ask"|"copy"|"overwrite"}` — what the draw widget's Save emits in Edit mode), `reload-layer` (`{layer, discardEdits?}`)
 - measure actions: `measure-mode` (`{mode: "distance"|"area"|"volume"|null}`), `measure-units` (`{units: "metric"|"imperial"}`), `measure-clear`, `measure-config` (`{profile?, baseSurface?, density?, swell?, shrink?, deadband?}`), `measure-flat-target-plane` (`{flat}` — volume mode's target-surface switch)
 - clip box: `set-clip-box` (`{min, max, invert?, highlight?}`, or `{clear: true}` to remove it), `clip-box-edit` (`{editing}` — shows/hides the draggable face gizmos)
@@ -956,13 +1166,13 @@ Use a normal GeoJSON layer bound to a draw store plus a draw widget:
             line-width-min-pixels="3"
             stroked filled pickable></om-layer>
 <om-widget type="draw" target="sketch" position="top-left"
-             modes="point line polygon" save="both"
-             autosave="my-sketch"></om-widget>
+             modes="point line polygon" save="both"></om-widget>
+<om-state storage="browser"></om-state>   <!-- keeps the sketch in this browser; needs the @nika-js/onlymap/state script -->
 ```
 
-The draw widget supports points, lines, polygons, delete-last, clear, save, and autosave. Lines/polygons close with double-click, touch double-tap (detected by the library — iOS WebViews never synthesize `dblclick`), Enter, or the toolbar's Finish button; Escape cancels the in-progress shape.
+The draw widget supports points, lines, polygons, delete-last, clear, save and export; `modes` adds `edit` (reshape editable layers, see below) and `text` (text pins, see "`<om-pin>`"). `<om-state storage="browser">` keeps the sketch (and the rest of the session) across reloads; the widget's own `autosave="key"` was removed in 0.16 and is now a validation error. Lines/polygons close with double-click, touch double-tap (detected by the library — iOS WebViews never synthesize `dblclick`), Enter, or the toolbar's Finish button; Escape cancels the in-progress shape.
 
-**Saving sketches yourself** (to your own server, a database, another tab) — use `map.state`, not `autosave` and not a custom widget reading the layer:
+**Saving sketches yourself** (to your own server, a database, another tab) — use `map.state`, not a custom widget reading the layer:
 
 ```js
 const map = document.querySelector("om-map");
@@ -974,10 +1184,11 @@ map.addEventListener("om-state-changed", (e) => {
 ```
 
 - `set` REPLACES: targets the saved value does not name are cleared. It is not an undo step (`{ undoable: true }` makes it one). A bad value never throws — each problem is a diagnostics warning, and an unreadable value changes nothing.
-- `origin` says why it changed: `"user"` (drawn, deleted, cleared), `"restore"` (`state.set` or `autosave` loading), `"history"` (undo/redo). Save on `"user"` and `"history"`; ignore `"restore"`, which is your own write coming back.
+- `origin` says why it changed: `"user"` (drawn, deleted, cleared), `"restore"` (`state.set`, or a session file loading), `"history"` (undo/redo). Save on `"user"` and `"history"`; ignore `"restore"`, which is your own write coming back.
 - Sketches belong to ONE map: two maps on a page that both use `draw:sketch` hold two sketches.
 - Feature ids are `draw-` plus 16 hex digits, unique across maps and saved files; a restored feature keeps the id it was saved with.
-- `MapController` has the same `state` (with `onStateChange` and `getStore("state:<key>")`), but holds no `"draw"` part: the draw widget is HTML-only.
+- `MapController` has the same `state` (with `onStateChange` and `getStore("state:<key>")`), but holds no `"draw"` part: the draw widget is HTML-only. It does hold `"view"` (the camera), and `load`/`save`.
+- To keep the WHOLE session (sketches, edits, camera, layer toggles, story position) in a file beside the page, use `<om-state>` — see "Session file" below.
 
 ### Editing loaded features
 
@@ -991,28 +1202,34 @@ Mark a layer `editable` and give the draw widget an `edit` mode: a reader can th
 ```
 
 - `editable` makes the layer pickable on its own. It works on rows a layer loads WHOLE as GeoJSON features — GeoJSON, shapefile, KML, GPX, FlatGeobuf, GeoParquet polygons. Validation refuses it (and the layer is then not editable at all) on tiles (`{z}/{x}/{y}`), live streams (`ws://`), `refresh` polling, view-filled requests, `draw:` stores and layers with `<om-transform>` children; rows that are not features (CSV points, columnar data) are a runtime warning.
-- The loaded file is never changed. Edits are a list kept beside the rows, keyed by each row's position, and last until the page reloads. Read them with `map.state.get("edits")` → `{ v: 1, layers: { parcels: { deleted: [rowIndex…], modified: { "rowIndex": Feature }, added: [Feature…] } } }`; `om-state-changed` fires with `key: "edits"` on each committed change.
+- The loaded file is never changed. Edits are a list kept beside the rows. Read them with `map.state.get("edits")` → `{ v: 2, layers: { parcels: { identity, deleted: [ref…], modified: [{ …ref, feature }…], added: [Feature…] } } }`, where a `ref` is `{ id?, row, fp }`: the feature's id (when the layer has one), where it was, and a fingerprint of it before the edit. `om-state-changed` fires with `key: "edits"` on each committed change.
+- **`id-field="parcel_id"`** names the property that identifies each feature, so a saved or reloaded edit finds its feature by id. Without it the features' own `id` is used when every feature has a distinct one, else a fingerprint (the edit still finds its feature if the file only moved it). Either way, if the file CHANGED that feature since the edit was made, the file wins: the edit is not applied and a diagnostics warning names it.
 - In Edit mode a click on a feature selects it and a press on a feature selects it AND starts dragging it — behaviors, tooltips and `ctx.selection` are not touched. Presses on widgets, overlays and dialogs over the map stay theirs. Escape deselects; Delete/Backspace delete only when pressed on the map or with nothing focused. A drag on empty map still pans.
 - On the free plan a drawn feature that would take the layer past 25,000 rows is refused with a diagnostics warning.
 - Heights (a third coordinate) are kept: moving a vertex changes only its longitude and latitude.
 - **Adding features.** Once Edit mode has been used, the widget's Point/Line/Polygon tools draw INTO the layer of the last feature selected in Edit mode (before any selection: into the map's only editable layer). Each new shape is one undo step, gets a unique `draw-…` id and empty properties, and is selected, reshaped, deleted and saved like a loaded feature. While drawing into a layer, "Delete last" and "Clear" act on the features drawn into it, never its loaded ones. A map that never enters Edit mode sketches into its `draw:` store as before.
 - `map.state.get("edits")` lists drawn features under `added` (`{ deleted, modified, added: [Feature…] }`).
-- Snapping does not apply to edit drags. On a map with no basemap, deck holds each click ~300 ms to rule out a double-click, so vertices clicked faster than that collapse into one — place them at a normal pace.
+- Large layers stay quick to edit: above about 250,000 vertices the layer keeps drawing its loaded features untouched and only the edited ones are redrawn, so an edit costs tens of milliseconds even at 100,000 detailed parcels. That needs one free GPU filter slot. `filter-fields` (up to four) and `min-zoom-field` share four slots, so a large layer that uses all four redraws the whole layer on each edit and warns.
+- Edit drags snap when the map has `snap="vertex edge midpoint"` (the same setting drawing and measuring use; hold Space to drag freely): a dragged vertex lands on a nearby vertex, edge or midpoint of another feature, and a moved shape snaps by its vertex nearest where you grabbed it. A shape never snaps to itself. On a map with no basemap, deck holds each click ~300 ms to rule out a double-click, so vertices clicked faster than that collapse into one — place them at a normal pace.
 
 **Saving.** The draw widget's Save button (in Edit mode) asks on the map: **Save a copy** downloads the edited layer as GeoJSON; **Overwrite the original** calls the app's handler, and is offered only when the page registered one. The library never writes to your storage itself and never holds its credentials:
 
 ```js
-OmMap.configureSave(async ({ map, layerId, sourceUrl, sourceFormat, etag, features, toBlob }) => {
-  const res = await fetch(`/api/layers/${layerId}`, {   // your own endpoint, or a signed upload URL it hands out
+OmMap.configureSave(async (req) => {
+  // req.kind === "layer": an edited layer (map, layerId, sourceUrl, sourceFormat, etag, features, toBlob)
+  // req.kind === "session": the session file (map, target, etag, session, toBlob) — see "Session file"
+  const url = req.kind === "layer" ? `/api/layers/${req.layerId}` : req.target; // your own endpoint, or a signed upload URL it hands out
+  const res = await fetch(url, {
     method: "PUT",
-    body: toBlob(),                                    // the edited layer as GeoJSON (lng/lat)
-    headers: { "If-Match": etag ?? "*" },              // refuse the write if someone else changed the file since it loaded
+    body: req.toBlob(),                                // GeoJSON (lng/lat) for a layer, JSON for a session
+    headers: req.etag ? { "If-Match": req.etag } : {}, // refuse the write if someone else changed the file since it loaded
   });
   if (!res.ok) throw new Error(`upload failed: ${res.status}`); // throwing keeps the edits and tells the reader
+  return { etag: res.headers.get("etag") };            // so the NEXT save's If-Match is the new version
 });
 ```
 
-- One page-wide handler, like `configureData`; it receives the map and layer, so one handler serves every map. Identify the file by `layerId`: `sourceUrl` may be a temporary signed link.
+- One page-wide handler, like `configureData`; it receives the map and layer, so one handler serves every map. Identify the file by `layerId`: `sourceUrl` may be a temporary signed link. Narrow on `req.kind` before reading `layerId` or `features` — the same handler writes session files.
 - A save the handler completes makes the saved data the layer's new rows and FORGETS its undo steps — undo does not cross a save. Only what the handler was given counts as saved: a change made while the upload ran stays an unsaved edit. Then `om-state-changed` fires with `origin: "save"` and `layerId` (edit events always name their layer). Saves of the same layer run one at a time.
 - From script: `await map.saveEdits({ layer?, mode? })` → `[{ layerId, outcome: "saved"|"downloaded"|"cancelled"|"failed"|"unchanged", error? }]`. `mode` defaults to `"ask"`; `"copy"` and `"overwrite"` skip the question.
 - The handler writes GeoJSON. Writing a shapefile, GeoParquet or another format back is the handler's job (convert `features`); `sourceFormat` says what the file was read as.
@@ -1026,8 +1243,106 @@ map.addEventListener("om-state-changed", (e) => {
 });
 ```
 
-- Resolves `"reloaded"`. With unsaved edits on that layer the reader is asked first and it resolves `"kept"` if they keep editing; `{ discardEdits: true }` skips the question. After a reload the layer's edits and undo steps are gone.
-- A failed fetch rejects and changes nothing — rows, edits and undo steps stay exactly as they were. Edits are dropped only when new rows actually arrive; if another map on the page reloads a file this layer shares, or the layer's `data` changes, its edits are dropped too, with a diagnostics warning — they are never re-applied to different rows. It works for every file format the library reads; there is nothing to reload for inline data, tiles, streams or sketches.
+- Resolves `"reloaded"`. Unsaved edits are re-applied to the new rows, each finding its feature by id or fingerprint; an edit whose feature the file changed or removed is not applied and is reported (the file wins). `{ discardEdits: true }` drops the layer's edits instead. The layer's undo steps go either way — they named the old rows.
+- A failed fetch rejects and changes nothing — rows, edits and undo steps stay exactly as they were. Edits move only when new rows actually arrive; if another map on the page reloads a file this layer shares, or the layer's `data` changes, the edits are re-applied the same way. It works for every file format the library reads; there is nothing to reload for inline data, tiles, streams or sketches.
+
+### Session file (`<om-state>`)
+
+Keep a reader's session in a file beside the page, so closing and reopening it brings everything back: sketches, edits to `editable` layers, the reader's text pins, the camera, layer toggles and filter values, and where each story was. The HTML stays as authored; the session lives in its own JSON file.
+
+```html
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
+<om-map …>
+  <om-layer id="parcels" … editable id-field="parcel_id"></om-layer>
+  <om-widget type="draw" modes="edit polygon"></om-widget>
+  <om-state autosave></om-state>   <!-- site-plan.html → site-plan.state.json -->
+</om-map>
+```
+
+- `storage="browser"` keeps the session in this browser's storage instead of a file — no server and no save handler. It saves a moment after each change on its own (`autosave="false"` turns that off) and restores on the next visit; the key is the session file's URL (or `src`), so two pages never share one. This is how a plain page keeps a reader's sketches.
+- `<om-state>` must be a direct child of `<om-map>`, one per map, and needs the extension script — without it the map warns that the markup does nothing.
+- On open it reads the file and restores it. A missing file (404) is a fresh session. `src="./sessions/today.json"` moves the file.
+- `autosave` (bare = 1.5 s after the last change, or `autosave="3s"`) writes the file through the page's `OmMap.configureSave` handler with a `kind: "session"` request whose `target` is the file's URL — the app does one PUT there. Without a handler, autosave reports once and stops. It never overwrites a session file that failed to load.
+- The `save-session` action (`{mode?: "ask"|"copy"|"overwrite"}`) — e.g. `<button data-emit="save-session">` in a widget — asks the reader: "Save next to the map" (the handler) or "Save a copy" (Chrome/Edge's save picker, else a download).
+- A session saved before the data file changed still applies: edits find their features by `id-field`, feature id or fingerprint. A display change applies only while the attribute still holds the value it had when the change was made, and so does a change to a pin; a pin the reader added comes back whole, and one they removed stays removed unless the author changed it since. Where the file changed the same thing, the file wins, and a diagnostics warning lists what was not restored.
+
+From script (also on `MapController`, minus the document parts):
+
+```js
+map.state.get();                         // { onlymap: "session", version: 1, parts: { draw, edits, annotations, view, overrides, story } }
+map.state.set(session);                  // restore the parts it names; others are left alone
+await map.state.load(url?);              // "loaded" | "none"; default URL is beside the page
+await map.state.save({ mode: "overwrite" }); // { outcome, target }
+const off = map.state.register({ key: "my-widget", snapshot, restore, subscribe }); // a custom part joins the session; throws on a taken key (the built-ins, "annotations" included) or a reserved one ("handles")
+```
+
+### Drag handles — build your own edit tools (`map.handles`)
+
+The built-in draw widget draws and reshapes. For anything else a reader should drag — a height, a rotation, a radius, a marker along a line, a level slider — put a handle on the map from script. `map.handles` exists once `await map.ready` resolves. A `MapController` (and so React) has the same engine as `controller.handles`, and React has `<OmHandle>` (references/react.md); there the application owns the data, so `target`, a returned feature, `commit()` and `record()` are `<om-map>` only.
+
+```html
+<om-map id="map" center="[13.4, 52.47]" zoom="17" pitch="50" double-click-zoom="false">
+  <!-- flat footprints; the layer extrudes by a property, so extruding is a property change -->
+  <om-layer id="buildings" type="GeoJsonLayer" data="./footprints.geojson" editable pickable
+            extruded filled get-elevation="$height" get-fill-color="[236, 196, 120]"></om-layer>
+</om-map>
+<script type="module">
+  const map = document.getElementById("map");
+  await map.ready;
+  const centre = (f) => { const r = f.geometry.coordinates[0].slice(0, -1); return [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]; };
+
+  map.addEventListener("om-map-point", (e) => {            // the trigger is yours: here, a click on a feature
+    if (e.detail.kind !== "click" || !e.detail.coordinate) return;
+    const pick = map.pickAt(map.project(e.detail.coordinate), { layers: ["buildings"] });
+    map.handles.clear("tool");
+    if (!pick) return;
+    map.handles.add({
+      group: "tool",
+      target: pick,                                         // a feature of an `editable` layer
+      axis: "up",                                           // moves on the vertical through it
+      step: 3,                                              // metres: the drag moves in steps, and so do arrow keys
+      at: ({ feature }) => [...centre(feature), feature.properties.height],   // on the roof: it follows the height it changes
+      look: { color: "#ffb020", label: ({ feature }) => `${feature.properties.height} m` },
+      drag: ({ start, value }) => ({ ...start, properties: { ...start.properties, height: Math.max(3, start.properties.height + value) } }),
+    });
+  });
+</script>
+```
+
+`map.handles.add(options)` → a handle `{ element, position, dragging, removed, remove(), refresh(), dragTo(pixel, { keys?, steps? }) }`:
+
+| Option | Meaning |
+|---|---|
+| `at` | `[lng, lat]`, `[lng, lat, height]`, or a function of `{ feature, position, dragging }` returning one (null hides the handle). A function is re-run after every drag frame of ANY handle, after each commit, undo and redo, and on `refresh()` — so a handle follows its data, and several handles on one shape follow each other. A plain position makes a handle that goes where the pointer takes it and stays where it is dropped. |
+| `axis` | `"ground"` (default; the horizontal plane at the handle's height), `"up"` (the vertical through it), or a direction `[east, north, up]`. A vertical handle seen from straight above still drags: up the screen is further along. |
+| `step` | Metres. `"up"` and direction axes move in whole steps; on every axis it is one arrow-key press. |
+| `snap` | `"ground"` only: follow the map's `snap` setting (default true; the handle's own target is never snapped to). |
+| `target` | A feature of an `<om-layer editable>`: what `map.pickAt()` returned, or `{ layer, index }`. Throws when the layer is not editable or has no such feature. |
+| `drag(e)` | Every move. Return the target as it should now be; or a list of changes `[{ layer, index, feature }, { layer, add: feature }, { layer, remove: index }]` across any editable layers (indices as the rows were when the drag began; an empty list puts every feature back); or nothing — `undefined` or `null` — and the features stay as last previewed. |
+| `start(e)`, `end(e)`, `cancel(e)` | The drag began / was released (`end` may return a final result) / was cancelled. A press that never moves is a click and calls none of them. `end` may remove the handle, clear the tool and add new handles: the drag is already over and is still committed. |
+| `look` | `{ shape: "circle"\|"square"\|"diamond", size, color, label, cursor, className }`; `label` is text or a function of the same context as `at`. |
+| `guide` | A function of that context returning GeoJSON feature(s) drawn with the handle — a ring, a box, a rubber band. `properties.color`/`.fill` (CSS colours), `.width`, `.radius` (pixels). Return nothing while `!dragging` for a drag-only guide. |
+| `name` | The button's accessible name (default: the label text). |
+| `history` | `false`: the attributes the drag writes and its `record()` calls never become an undo step (a scrubber, a compare slider). Feature changes are always one. |
+| `group` | A name shared by one tool's handles: `map.handles.clear(group)`, `.list(group)`. |
+
+The event `e` given to `start`/`drag`/`end`/`cancel`: `phase`, `handle`, `feature` (the target as currently previewed), `start` (the target when the drag began), `position` / `startPosition` (`[lng, lat, height]`, the pointer held to the axis), `delta` (`{ east, north, up }` in metres), `value` (metres along the axis since the start; for `"ground"` the horizontal distance), `pixel` / `startPixel`, `keys` (`{ shift, alt, ctrl, meta }`), `snapped`.
+
+Also on `map.handles`: `clear(group?)`, `refresh(group?)` (after the page changed something `at`, a label or a guide reads), `list(group?)`, `dragging`, `commit(changes)` (the same change list as one undo step without a drag — a typed value, a button), `record(undo, redo)` (the page's own undo pair; inside `drag`/`end` it joins the drag's single step).
+
+Rules:
+
+- **Compute from `e.start`, never from `e.feature`.** `start` is the feature when the drag began, so the result does not depend on how many frames the drag took. `start.properties.height + value` is right; `feature.properties.height + value` compounds every frame.
+- **The preview is real.** What `drag` returns is in the layer at once, drawn with the layer's own styling (extrusion, colour scale), and readable as `ctx.feature`. `map.getLayers()` and widget `ctx.data` follow on the next reconcile, a frame later.
+- **One drag is one undo step** — the feature changes, every attribute `drag` wrote (`layer.setAttribute(...)`), every `record()` call. Escape during a drag (or a pointer the browser cancels) puts all of it back. The result is saved with the layer and kept in the session file like any built-in edit.
+- **A handle is a `<button>`**: Tab reaches it, arrow keys move it one `step` (Shift ×10), each press one undo step (keyboard moves do not snap). `handle.element` takes `click`/`dblclick` listeners; a click on a handle never reaches a click listener on the map.
+- **The trigger is the page's.** Open handles from `om-map-point` + `map.pickAt` (click or tap), a widget button, or a `dblclick` listener with `<om-map double-click-zoom="false">` (otherwise double-click also zooms). Touch has no `dblclick`: use the click path there.
+- **A handle goes with its target**: when the feature is deleted or its layer's file reloads, the handle is removed (`handle.removed`). A save keeps it. A save or reload that lands DURING a drag on that layer cancels the drag.
+- **Constraints the axes do not name are the page's maths.** A rotation handle is a `"ground"` handle whose `at` holds it on a ring; a marker on a pipeline is a `"ground"` handle whose `drag` returns the nearest point on the line. Set `snap: false` on these.
+- **Without a `target`** a handle can drive anything: write layer or map attributes in `drag` (undoable as one step), move the camera, feed a chart. A function `at` then reads the page's own state.
+- **Testing**: `handle.dragTo(pixel)` is one whole gesture, synchronous, and works headless (`mountForTest`). In a browser test drag the button with the real mouse; read pixels only once the renderer has its real size (the camera centre projects to the middle of the map).
+- Handles and their labels are DOM, so `snapshot()` leaves them out; guide shapes are drawn on the map and are included (clear the handles first for a clean export).
+- Not available: handles kept in the session (re-add them from the page), a terrain height query for placing handles on terrain, screen-anchored handles (use a DOM element).
 
 ### 3D
 

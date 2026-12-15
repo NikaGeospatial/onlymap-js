@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<!--
+  Band math turns the bands of one image into a single value per pixel: a
+  vegetation index, a water index, a ratio. `index="vari"` picks a preset;
+  `expr="…"` writes the formula. Either way the result is coloured like any
+  single band, with min, max and colormap, and the legend names it.
+
+  The formula runs on the GPU over the tiles already in memory, so changing it
+  repaints without fetching anything again: fast enough to redraw as you
+  type, which the playground panel does. Clicking a pixel reports the
+  computed value as {{value}}, next to the bands it was made from.
+
+  The map: a small RGB test image — sixteen soft colour patches, greener at
+  the bottom, redder at the top — placed over the Grand Canyon. VARI, the
+  visible atmospherically resistant index, needs only red, green and blue,
+  which makes it the vegetation index you can compute from an ordinary RGB
+  image: here the green patches read high and the red ones low. With a
+  multispectral file, NDVI is one attribute: index="ndvi" plus band-names
+  naming its red and nir bands.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Compute a vegetation index</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12141a;
+      --om-widget-fg: #f2f4f8;
+      --om-widget-muted: #8a90a0;
+      --om-widget-border: #262a34;
+      --om-widget-hover-bg: #1b1f28;
+    }
+  </style>
+</head>
+<body>
+
+  <om-map center="[-112.15, 36.175]" zoom="9.6" basemap="dark-matter">
+
+    <!-- band-names names the file's bands IN FILE ORDER. Presets look their
+         bands up by these names (STAC common names: red, green, blue, nir,
+         swir16, swir22), and so does $red in a formula. $1, $2, $3 always
+         work too.
+
+         index="vari" is ($green - $red) / ($green + $red - $blue), shown from
+         -0.5 to 0.5 on rdylgn. Authored min, max or colormap override the
+         preset's.
+
+         Satellite reflectance often needs converting first. Sentinel-2 L2A
+         stores raw = 10000 × reflectance + 1000, and the +1000 does NOT
+         cancel in a ratio: add band-scale="0.0001" band-offset="-0.1", or
+         NDVI comes out wrong while still looking plausible. -->
+    <om-layer id="index" type="COGLayer" label="Vegetation (VARI)"
+              src="../../data/truecolor.tif"
+              band-names="red,green,blue" index="vari"></om-layer>
+
+    <!-- Click a pixel: {{value}} is what the map shows there, and each band is
+         available by name. -->
+    <om-overlay id="pixel" anchor-from="selection" selection-type="click" visible="false">
+      <div style="background: rgba(18,20,26,.92); color: #e8ebf2; padding: 6px 9px; border-radius: 6px; font: 12px/1.4 system-ui, sans-serif">
+        <strong>{{value}}</strong><br />
+        R {{band_red}} · G {{band_green}} · B {{band_blue}}
+      </div>
+    </om-overlay>
+    <om-behavior on="click" layer="index" action="show-overlay" target="pixel"></om-behavior>
+
+    <om-widget type="legend" title="Layers" position="top-right"></om-widget>
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+
+    <!-- A band-math playground. Type a formula and the map redraws it a
+         moment after you stop typing; a mistake is explained under the box,
+         and the map shows the image's own colours until it is fixed. A
+         formula is an attribute like any other, so each one goes into
+         history and Cmd/Ctrl-Z steps back through them. -->
+    <om-widget position="bottom-left">
+      <style>
+        .panel { background: rgba(18,20,26,.94); color: #e8ebf2; padding: 11px 13px; border-radius: 8px;
+                 font: 12px/1.5 system-ui, sans-serif; width: min(350px, calc(100vw - 48px)); box-sizing: border-box; }
+        .panel strong { color: #7ee0c2; }
+        code { color: #c8d0e0; font: 11.5px ui-monospace, Menlo, monospace; }
+        details { margin: 4px 0 8px; color: #b0b6c4; }
+        summary { cursor: pointer; color: #8a90a0; }
+        details ul { margin: 4px 0 0; padding-left: 18px; }
+        details li { margin: 2px 0; }
+        input { width: 100%; box-sizing: border-box; font: 13px ui-monospace, Menlo, monospace; padding: 6px 8px;
+                border: 1px solid #2f3542; border-radius: 6px; background: #0d0f14; color: #f2f4f8; outline: none; }
+        input:focus { border-color: #7ee0c2; }
+        input[aria-invalid="true"] { border-color: #ff7b72; }
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; }
+        .row span { color: #8a90a0; margin-right: 2px; }
+        button, select { font: 12px system-ui, sans-serif; padding: 3px 8px; border: 1px solid #2f3542;
+                         border-radius: 6px; background: #1b1f28; color: #e8ebf2; cursor: pointer; }
+        button:hover { background: #262c38; }
+        .status { margin-top: 7px; min-height: 1.5em; color: #8a90a0; }
+        .status.bad { color: #ff9a92; }
+        .status .fix { display: block; color: #8a90a0; }
+      </style>
+      <div class="panel">
+        <strong>Band math playground</strong>
+        <details open>
+          <summary>How to write a formula</summary>
+          <ul>
+            <li>Bands by name: <code>$red</code> <code>$green</code> <code>$blue</code>, or by number: <code>$1</code> <code>$2</code> <code>$3</code>.</li>
+            <li>Numbers, <code>+ - * /</code> and parentheses: <code>($green - $red) / ($green + $red)</code>.</li>
+            <li>Functions: <code>Math.abs</code> <code>Math.min</code> <code>Math.max</code> <code>Math.sqrt</code> <code>Math.pow</code> <code>Math.log</code> <code>Math.exp</code> and <code>clamp(x, lo, hi)</code>.</li>
+            <li>Where the result is invalid (dividing by zero, the root of a negative) the pixel is see-through.</li>
+            <li>Colours stretch over the values your formula produces. Click a pixel to read one.</li>
+          </ul>
+        </details>
+        <input data-formula aria-label="Band math formula" spellcheck="false" autocomplete="off" placeholder="Empty: the image's own colours" />
+        <div class="row">
+          <span>Try</span>
+          <button data-try="vari">VARI</button>
+          <button data-try="gli">Green leaf</button>
+          <button data-try="redness">Redness</button>
+          <button data-try="picture">The picture</button>
+          <select data-colormap aria-label="Colour ramp">
+            <option>rdylgn</option><option>viridis</option><option>magma</option><option>spectral</option><option>rdbu</option><option>gray</option>
+          </select>
+        </div>
+        <div class="status" data-status aria-live="polite"></div>
+      </div>
+      <script type="om/widget">
+        this.watch = [];
+        const map = this.closest("om-map");
+        const layer = map.querySelector("#index");
+        // VARI is the index="vari" preset, which brings its own -0.5..0.5
+        // window. The others are plain formulas; Green leaf names a window,
+        // Redness lets the colours stretch over what the image holds.
+        const examples = {
+          vari: { text: "($green - $red) / ($green + $red - $blue)", label: "Vegetation (VARI)", attrs: { index: "vari" } },
+          gli: { text: "(2 * $green - $red - $blue) / (2 * $green + $red + $blue)", label: "Green leaf index", attrs: { min: "-0.1", max: "0.2" } },
+          redness: { text: "$red / ($green + $blue + 1)", label: "Redness", attrs: {} },
+          picture: { text: "", label: "The picture", attrs: {} },
+        };
+        // The map reports problems with the formula through its diagnostics.
+        map.diagnostics = true;
+        let timer;
+
+        const apply = (text, ex) => {
+          const attrs = ex?.attrs ?? {};
+          const formula = text.trim();
+          for (const a of ["index", "expr", "min", "max"]) layer.removeAttribute(a);
+          if (attrs.index) layer.setAttribute("index", attrs.index);
+          else if (formula) layer.setAttribute("expr", formula);
+          for (const [k, v] of Object.entries(attrs)) if (k !== "index") layer.setAttribute(k, v);
+          if (formula || attrs.index) layer.setAttribute("colormap", this.$("[data-colormap]").value);
+          else layer.removeAttribute("colormap");
+          // The legend names what is on the map.
+          layer.setAttribute("label", ex?.label ?? (formula ? "Your formula" : "The picture"));
+          showStatus(map.getDiagnostics());
+        };
+
+        const showStatus = (report) => {
+          const status = this.$("[data-status]");
+          const input = this.$("[data-formula]");
+          const problem = (report?.errors ?? []).find((e) => e.element === "om-layer#index" && (e.attribute === "expr" || e.attribute === "index"));
+          input.setAttribute("aria-invalid", problem ? "true" : "false");
+          status.className = problem ? "status bad" : "status";
+          status.replaceChildren();
+          if (problem) {
+            status.append(problem.message);
+            const fix = document.createElement("span");
+            fix.className = "fix";
+            fix.textContent = problem.fix;
+            status.append(fix);
+          } else if (layer.hasAttribute("index")) {
+            status.textContent = `The index="${layer.getAttribute("index")}" preset. Edit the formula to write your own.`;
+          } else if (layer.hasAttribute("expr")) {
+            status.textContent = "Drawn. Click a pixel to read its value.";
+          } else {
+            status.textContent = "No formula: the image's own colours.";
+          }
+        };
+        map.addEventListener("om-validation-error", (e) => showStatus(e.detail));
+
+        this.render = () => {
+          const input = this.$("[data-formula]");
+          input.value = layer.getAttribute("expr") ?? (layer.getAttribute("index") === "vari" ? examples.vari.text : "");
+          input.oninput = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => apply(input.value), 350);
+          };
+          for (const b of this.$$("button[data-try]")) {
+            b.onclick = () => {
+              clearTimeout(timer);
+              const ex = examples[b.dataset.try];
+              input.value = ex.text;
+              apply(ex.text, ex);
+            };
+          }
+          this.$("[data-colormap]").onchange = () => {
+            if (layer.hasAttribute("expr") || layer.hasAttribute("index")) layer.setAttribute("colormap", this.$("[data-colormap]").value);
+          };
+          showStatus(map.getDiagnostics());
+        };
+      </script>
+    </om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+</body>
+</html>

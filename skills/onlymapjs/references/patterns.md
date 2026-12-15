@@ -125,6 +125,73 @@ For GeoJSON, `$rate` reads `feature.properties.rate`.
 </om-widget>
 ```
 
+## Keep the Map on One Area
+
+The view centre stays inside the box; `min-zoom` stops the reader zooming out to the whole world.
+
+```html
+<om-map center="[103.82, 1.35]" zoom="12" basemap="positron"
+        max-bounds="103.60,1.20,104.10,1.50" min-zoom="10" max-pitch="45">
+  ...
+</om-map>
+```
+
+`max-bounds` is `west,south,east,north` in degrees. Change the attribute to move the box, remove it to lift the limit. In React: `<OmMap maxBounds={[103.6, 1.2, 104.1, 1.5]} minZoom={10} maxPitch={45}>`.
+
+## Two Maps Side by Side (linked cameras)
+
+One attribute on the second map links the pair both ways. It opens on the first map's camera, so only the first needs `center` and `zoom`.
+
+```html
+<style>
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 100vh; }
+  .compare om-map { height: 100%; }
+</style>
+<div class="compare">
+  <om-map id="before" center="[103.82, 1.35]" zoom="12" basemap="positron">
+    <om-layer id="landuse-2015" type="GeoJsonLayer" data="./landuse-2015.geojson" get-fill-color="[90, 160, 90, 160]"></om-layer>
+  </om-map>
+  <om-map id="after" sync-camera="before" basemap="positron">
+    <om-layer id="landuse-2025" type="GeoJsonLayer" data="./landuse-2025.geojson" get-fill-color="[200, 110, 60, 160]"></om-layer>
+  </om-map>
+</div>
+```
+
+Each map is a full map of its own (its own layers, widgets, popups and limits). For a third map, add `sync-camera="after"` (or `"before"`) to it. In React:
+
+```tsx
+const [before, setBefore] = useState<MapController | null>(null);
+
+<OmMap ref={setBefore} center={[103.82, 1.35]} zoom={12} basemap="positron">…</OmMap>
+<OmMap syncCamera={before} basemap="positron">…</OmMap>
+```
+
+Hold the first controller in state (a callback ref), not in `useRef`: a ref object is still empty when the second map first renders.
+
+## Swipe Comparison (one map, a divider)
+
+Two layers over the same place, one tagged for each side. The divider appears by itself and the reader drags it.
+
+```html
+<om-map center="[-112.15, 36.18]" zoom="11" basemap="none">
+  <om-layer id="y2020" type="COGLayer" label="2020" src="./scene-2020.tif" swipe="left"></om-layer>
+  <om-layer id="y2024" type="COGLayer" label="2024" src="./scene-2024.tif" swipe="right"></om-layer>
+  <!-- No swipe: drawn on both sides. -->
+  <om-layer id="sites" type="GeoJsonLayer" data="./sites.geojson" get-line-color="[255, 220, 0]" line-width-min-pixels="2" filled="false"></om-layer>
+</om-map>
+```
+
+`swipe-position="0.3"` on `<om-map>` starts the divider 30% from the left (default: the middle). From code: `map.setSwipePosition(0.3)`, `map.getSwipePosition()`, and `om-swipe-changed` (`event.detail.position`, `event.detail.origin`). In React:
+
+```tsx
+<OmMap center={[-112.15, 36.18]} zoom={11} swipePosition={0.5} onSwipe={(position, origin) => setPosition(position)}>
+  <OmLayer id="y2020" type="COGLayer" geotiff="./scene-2020.tif" swipe="left" />
+  <OmLayer id="y2024" type="COGLayer" geotiff="./scene-2024.tif" swipe="right" />
+</OmMap>
+```
+
+Use two maps with `sync-camera` instead when each side needs its own basemap, widgets or legend.
+
 ## Dense Labels with PopupLayer
 
 ```html
@@ -176,6 +243,30 @@ Use `PopupLayer` instead of many `<om-overlay>` elements for labels/badges at sc
             pickable></om-layer>
 ```
 
+## Browse a STAC Catalog (footprints, click to open the image)
+
+```html
+<om-map center="[-112.17, 36.2]" zoom="9" basemap="none">
+  <!-- The image a click opens. Hidden, with no src yet; listed first so the footprints stay on top. -->
+  <om-layer id="image" type="COGLayer" visible="false"></om-layer>
+
+  <!-- catalog.json, a collection, an item, a saved search result or a stac-geoparquet file.
+       A STAC API works too: data="https://…/search?collections=…&bbox=…&limit=500" (always with limit=). -->
+  <om-layer id="scenes" type="GeoJsonLayer" data="./stac/catalog.json" pickable
+            get-fill-color="$eo_cloud_cover > 30 ? [200, 80, 80, 60] : [60, 140, 220, 60]"
+            get-line-color="[30, 60, 120]" line-width-min-pixels="2"></om-layer>
+
+  <om-behavior on="click" layer="scenes" action="show-stac-asset" target="image"></om-behavior>
+
+  <om-overlay id="name" anchor-from="selection" selection-type="hover" visible="false">
+    <div>{{id}} · {{collection}} · {{eo_cloud_cover}}% cloud</div>
+  </om-overlay>
+  <om-behavior on="hover" layer="scenes" action="show-overlay" target="name"></om-behavior>
+</om-map>
+```
+
+Colon property names are read through underscore copies (`$eo_cloud_cover`, never `$eo:cloud_cover`). A catalog loads 2,000 items; `map.loadMore("scenes")` or the `load-more` action loads the next page. Serve a local catalog with a server that honours Range requests (`npx http-server --cors`; not `python -m http.server`).
+
 ## Draw/Sketch Map
 
 ```html
@@ -188,8 +279,9 @@ Use `PopupLayer` instead of many `<om-overlay>` elements for labels/badges at sc
             stroked filled pickable></om-layer>
 
 <om-widget type="draw" target="sketch" position="top-left"
-             modes="point line polygon" save="both"
-             autosave="onlymapjs-sketch"></om-widget>
+             modes="point line polygon" save="both"></om-widget>
+<!-- Keeps the sketch across reloads, in this browser (load @nika-js/onlymap/state). -->
+<om-state storage="browser"></om-state>
 ```
 
 ## Capture Raw Map Clicks (measure tool, drop-a-pin, custom AOI)
