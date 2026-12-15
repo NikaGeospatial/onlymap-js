@@ -8,6 +8,40 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.14.0 — 2026-12-10
+
+### Added
+- **Readers can edit the features of a loaded file.** Add `editable` to an `<om-layer>` and `edit` to the draw widget's `modes`: click a feature to select it, drag a corner to reshape it, drag the shape to move it, press Delete to remove it. After that, the Polygon, Line and Point tools draw new features straight into the same layer. Every change is one undo step, heights are kept, and the file itself is never touched until you save. Works for anything loaded whole as features — GeoJSON, shapefile, KML, GPX, FlatGeobuf, GeoParquet — with or without a basemap, and on touch screens.
+- **Save edits back to your own storage.** The widget's Save button offers "Save a copy" (a GeoJSON download) and "Overwrite the original", which calls a handler you register once with `OmMap.configureSave`. It receives the edited features, the layer, the file's URL, its format and its ETag (for an `If-Match` upload); throw from it and the edits are kept. Once a save succeeds, undo stops there. Leaving the page with unsaved edits warns first. `map.saveEdits()` does the same from script.
+- **Reload a layer without reloading the page.** `map.reloadLayer(id)` (or the `reload-layer` action) fetches the file again, bypassing the browser cache, and shows the new rows with the camera, filters and styling unchanged — for when your app knows the file changed. It asks before throwing away unsaved edits, and a failed fetch changes nothing.
+- **Save and restore the user's sketches yourself.** `map.state.get("draw")` returns every sketch, `map.state.set("draw", saved)` puts them back (even before the map is ready), and the new `om-state-changed` event says when they changed and why — an edit, an undo, or your own restore. Bad data is reported, never thrown. Edits to loaded layers are readable the same way under `"edits"`. `MapController` has the same `state`, `onStateChange` option and `state:<key>` store, ready for parts that come to it later.
+
+### Changed
+- **Sketches belong to one map.** Two maps on a page that both use `draw:sketch` now hold two separate sketches; before, the second map saw the first one's shapes.
+- **Drawn features get ids that stay unique** (`draw-` plus 16 hex digits) instead of `draw-1`, `draw-2`…, so saved sketches can be combined without clashing. A restored feature keeps its id.
+
+## 0.13.7 — 2026-12-08
+
+### Fixed
+- **License keys now work for maps embedded in an `<iframe srcdoc>`** — how documentation sites, notebooks and CMS pages show a live map. A key for your domain previously never matched there, so the badge stayed on your own site; the map now counts as the site that embeds it. As a result, an unlicensed embed on a live site now gets the free-plan limits, like the page around it. Iframes sandboxed without `allow-same-origin` can't be licensed.
+
+## 0.13.6 — 2026-12-04
+
+### Added
+- **An expired license key now says so on the map.** Visitors see a dismissible notice — "Your API key has expired, please contact us if you wish to renew it." — instead of the map quietly returning to the free plan. One dismissal covers every map on the page. Keys that are malformed or for another domain still only warn in the console.
+
+## 0.13.5 — 2026-12-03
+
+### Added
+- **Show features only from a zoom level of their own.** `min-zoom-field="minzoom"` hides each row until the map is zoomed in to that row's value — big cities from the start, villages only up close. It runs on the GPU, so zooming never touches the document, undo history or `ctx.stats`. Rows with no value always show.
+- **Keep helper layers out of the legend.** `listed="false"` leaves a layer out of the legend and layer-switcher widgets.
+
+### Fixed
+- Labels that follow a line (`TextOnPathLayer`) now honour `filter-*`.
+- `populate` animates the right filter when an earlier `filter-fields` entry has no range.
+- A `MapController` layer that brings its own `DataFilterExtension` now gets one sized to its filters, instead of drawing wrongly.
+- SVG snapshots leave out layers outside their visible zoom range, as the map does.
+
 ## 0.13.4 — 2026-11-03
 
 ### Added

@@ -1001,6 +1001,18 @@
           "description": "Per-FEATURE minimum zoom: the property holding each feature's min zoom — a feature draws only while zoom ≥ its value (fractional, inclusive), smoothly during a zoom, never written to the document. Missing/non-numeric values always draw. Layers that draw one mark per row (not tiled, aggregation or clustered layers); uses one GPU filter slot (at most 3 filter-fields alongside). Not a data filter — ctx filter state and stats ignore it."
         },
         {
+          "name": "editable",
+          "description": "The draw widget's Edit mode may reshape, move and delete this layer's features (GeoJSON feature rows from a loaded file). Implies pickable. Edits are kept beside the loaded rows, are undoable, and last until the page reloads; read them with map.state.get(\"edits\"). Not on tiles, streams, refresh polling, view-filled requests, draw: stores or layers with <om-transform>.",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "listed",
           "description": "listed=\"false\" keeps a helper layer out of the legend and layer-switcher widgets. It stays in ctx.layers and toggle/filter actions still reach it.",
           "values": [
@@ -2640,6 +2652,12 @@
               "name": "draw-save"
             },
             {
+              "name": "save-edits"
+            },
+            {
+              "name": "reload-layer"
+            },
+            {
               "name": "export-region-3d"
             },
             {
@@ -2928,7 +2946,7 @@
         },
         {
           "name": "modes",
-          "description": "Draw widget: space-separated tools (point line polygon). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
+          "description": "Draw widget: space-separated tools (point line polygon, plus edit — select and reshape features of editable layers). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
           "values": [
             {
               "name": "point line polygon"
@@ -2941,6 +2959,12 @@
             },
             {
               "name": "polygon"
+            },
+            {
+              "name": "edit"
+            },
+            {
+              "name": "edit point line polygon"
             },
             {
               "name": "distance area volume"
@@ -3265,6 +3289,12 @@
             },
             {
               "name": "draw-save"
+            },
+            {
+              "name": "save-edits"
+            },
+            {
+              "name": "reload-layer"
             },
             {
               "name": "export-region-3d"

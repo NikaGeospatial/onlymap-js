@@ -22,6 +22,7 @@ Tokens and snapshot types:
 | `"selection"` | `Selection \| null` | hover/click picks |
 | `"layers"` | `LayerMetaSnapshot[]` (same shape as `ctx.layers`) | layer add/remove, visibility, filter, legend meta |
 | `"data:<layerId>"` | `{ version, rows }` | that layer's data load / stream tick / poll |
+| `"state:<key>"` | `{ version, origin }` — a change stamp; read the state with `controller.state.get(key)` | a committed change of that session-state part (`origin`: `"user"`, `"restore"`, `"history"`, `"save"`) |
 
 Three guarantees the recipes rely on:
 
@@ -128,7 +129,7 @@ Caveat, documented rather than solved: jotai deliberately avoids `useSyncExterna
 
 ## The HTML front-end
 
-`getStore` lives on `MapController` — the programmatic/React lane — by design. The HTML manifest lane's subscription surface is DOM events and widget `watch` tokens: listen for `om-view-changed` (its `detail.origin` carries the same burst-origin signal) and read state from widget `ctx`. If you're embedding `<om-map>` and need full store bridging, drive the map through `MapController` instead — the two front-ends share one core.
+`getStore` lives on `MapController` — the programmatic/React lane — by design. The HTML manifest lane's subscription surface is DOM events and widget `watch` tokens: listen for `om-view-changed` (its `detail.origin` carries the same burst-origin signal) and `om-state-changed` (session state such as sketches, read with `map.state.get(key)`), and read state from widget `ctx`. If you're embedding `<om-map>` and need full store bridging, drive the map through `MapController` instead — the two front-ends share one core.
 
 ## React without a store
 

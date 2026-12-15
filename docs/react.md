@@ -97,7 +97,7 @@ Anchored HTML at a projected coordinate, culled off-screen/behind-globe, tracked
 
 ### `useOmMap(watch?)`
 
-Returns the typed `RuntimeContext`: `layers`, `viewport` (bounds/zoom/center/project), `selection`, `emit`, `data()`, `dataInViewport()`, `stats()`. The watch list re-renders the component when a token fires: `"viewport"`, `"selection"`, `"layers"`, `"data:<layerId>"`. No list = read-once.
+Returns the typed `RuntimeContext`: `layers`, `viewport` (bounds/zoom/center/project), `selection`, `emit`, `data()`, `dataInViewport()`, `stats()`. The watch list re-renders the component when a token fires: `"viewport"`, `"selection"`, `"layers"`, `"data:<layerId>"`, `"state:<key>"`. No list = read-once.
 
 Reads ride React's `useSyncExternalStore` over the controller's per-token stores, so they are concurrent-rendering-safe: two components watching the same token can never observe different values in one committed frame, and the returned `ctx` keeps a stable identity until a watched token actually fires (safe to use in dependency arrays). The same stores are public — `controller.getStore(token)` — for syncing map state into Redux, MobX, Zustand, or Jotai: see [external-stores.md](external-stores.md).
 
@@ -126,7 +126,7 @@ React ≥ 18 is an optional peer dependency — it's only loaded if you import `
 ## Not in the adapter (yet)
 
 - **Stories** as React components (a `<Story>`/timeline hook is on the roadmap) — an HTML `<om-story>` needs the HTML front-end.
-- **The draw widget** — HTML front-end only for now.
+- **The draw widget** — HTML front-end only for now. The session-state contract it reports through is here already (`controller.state`, `onStateChange`, the `state:<key>` token), but no part is registered on this front-end until one exists for it.
 - **Undo/redo** — manifest history is a DOM-front-end feature; in React your state (and its undo) belongs to the app. `ctx.history` reads `{ canUndo: false, canRedo: false }` here.
 - Per-feature `trace` (it animates via runtime manifest elements) — whole-layer `trace` on a TripsLayer works.
 - A `scale()` helper mirroring the expression language — use `d3-scale` or plain functions.
