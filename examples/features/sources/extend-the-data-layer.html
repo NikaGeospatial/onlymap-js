@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <!--
-  Point `data` at an extension nothing claims and the error names the way out:
-  registerFormat. It takes a `match` test and a `parse` function, and from then
-  on that extension is a first-class format — the layer, the accessors, the
-  legend and the tooltips are written exactly as they would be for GeoJSON.
+  If `data` points to a file extension that no parser knows, the error
+  tells you to use registerFormat. It takes a `match` test and a `parse`
+  function. After you register it, that extension is a full format. You
+  write the layer, the accessors, the legend and the tooltips the same as
+  for GeoJSON.
 
-  Reach for it when your data already exists in a shape the library does not
-  ship: a warehouse export, an instrument's own file, an internal wire format.
-  The companion is registerSource, which does the same job for a live socket.
+  Use it when your data is in a format that the library does not include:
+  a data warehouse export, the file of an instrument, an internal format.
+  registerSource does the same job for a live socket.
 
-  The map: every country, drawn from a .wkt file — the plain-text geometry a
-  PostGIS, DuckDB or BigQuery export drops out as. Nothing in the manifest
-  below knows that; the twenty lines above it are what makes .wkt a format.
-  Hover a country, or drag the population slider — a built-in widget reading
-  fields a plugin produced is the proof that it produced ordinary rows.
+  The map shows all countries, from a .wkt file. WKT is the plain-text
+  geometry that a PostGIS, DuckDB or BigQuery export gives. The manifest
+  below does not know this. The twenty lines above it make .wkt a format.
+  Hover over a country, or drag the population slider. A built-in widget
+  reads the fields from the plugin, so the plugin gives usual rows.
 -->
 <html>
 <head>
@@ -38,21 +39,21 @@
   <script type="module">
     import { OmMap } from "https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js";
 
-    // A WKT ring is "x y, x y, …" — the same numbers GeoJSON holds, written
-    // as text. Split on whitespace and you have a coordinate pair.
+    // A WKT ring is "x y, x y, …": the same numbers as GeoJSON, written as
+    // text. Split each pair on whitespace to get a coordinate pair.
     const ring = (text) => text.trim().split(",").map((pair) => pair.trim().split(/\s+/).map(Number));
 
-    // Register BEFORE the manifest mounts — a type that arrives after the map
-    // has reconciled is not retried. Your formats are tested ahead of the
-    // built-ins, so a match test can also override a shipped parser.
+    // Register BEFORE the manifest mounts. The map does not retry a format
+    // that is registered later. The map tests your formats before the
+    // built-in formats, so a match test can also replace a built-in parser.
     OmMap.registerFormat({
-      // `match` sees the URL and the Content-Type. Claim narrowly: anything
-      // this returns true for stops reaching every other parser.
+      // `match` gets the URL and the Content-Type. Keep the test narrow: no
+      // other parser sees a file for which this returns true.
       match: (url) => url.split(/[?#]/)[0].endsWith(".wkt"),
 
-      // `parse` gets the raw Response and returns rows. GeoJSON features are
-      // rows the runtime already understands, so build those and $name,
-      // picking, filters and legends all work with no further wiring.
+      // `parse` gets the raw Response and returns rows. The runtime knows
+      // GeoJSON features, so return those. Then $name, picking, filters and
+      // legends work with no more code.
       parse: async (res) => {
         const [header, ...lines] = (await res.text()).trim().split("\n");
         const fields = header.split(";").slice(0, -1);
@@ -74,10 +75,11 @@
       },
     });
 
-    // The live-data twin. registerSource names a decoder for a wss:// feed —
-    // the transport, reconnect and upsert-by-key are handled for you, and the
-    // plugin only turns one message into one entity. Select it from the layer
-    // with source="fleet". `stream-live-positions` runs one against a feed.
+    // The same idea for live data. registerSource names a decoder for a
+    // wss:// feed. The library does the connection, the reconnect and the
+    // update by key. The plugin only changes one message into one entity.
+    // Select it on the layer with source="fleet". The
+    // `stream-live-positions` example uses one with a feed.
     //
     // OmMap.registerSource("fleet", {
     //   onOpen: (send) => send(JSON.stringify({ subscribe: "vehicles" })),
@@ -89,9 +91,8 @@
 
   <om-map center="[10, 26]" zoom="1.9" basemap="dark-matter">
 
-    <!-- Nothing here is WKT-aware. This is the same markup a .geojson file
-         would take, which is the point: a format plugs in underneath the
-         manifest, never into it. -->
+    <!-- Nothing here knows about WKT. This is the same markup as for a
+         .geojson file. A format connects below the manifest, not in it. -->
     <om-layer id="countries" type="GeoJsonLayer"
               data="../../data/world-countries.wkt"
               label="GDP per capita (US$)" color="#38bdf8"
@@ -112,17 +113,16 @@
         .panel code { color: #7dd3fc; font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
       </style>
       <div class="panel">
-        <b>A format the library does not ship.</b><br />
-        <code>.wkt</code> is plain text until <code>registerFormat</code> claims
-        it. After that it is data like any other.
+        <b>A format that the library does not include.</b><br />
+        <code>.wkt</code> is plain text until you register it with
+        <code>registerFormat</code>. Then it is data like any other data.
       </div>
     </om-widget>
 
-    <!-- A built-in filter widget sizes its sliders from ctx.stats, which reads
-         whatever `parse` returned. It working at all is the proof that a
-         registered format produces ORDINARY rows, not a special case: watch
-         the data as well as the layer, since the widget cannot know the
-         field's range until the file has parsed. -->
+    <!-- A built-in filter widget sets its slider range from ctx.stats, which
+         reads the rows from `parse`. Because it works, you know that a
+         registered format gives USUAL rows. Watch the data and the layer:
+         the widget cannot know the field's range until the file is parsed. -->
     <om-widget type="filter" layer="countries" field="population" title="Population"
                watch="layers data:countries" position="bottom-right"></om-widget>
 

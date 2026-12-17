@@ -251,8 +251,8 @@
                 box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13.5px/1.45 system-ui,sans-serif;
                 text-align:center; }
       </style>
-      <div class="card">75 years of significant U.S. tornadoes — 13,182 records,
-        one declarative HTML file, zero build.</div>
+      <div class="card">75 years of significant U.S. tornadoes: 13,182 records
+        in one HTML file. There is no build step.</div>
     </om-overlay>
 
     <om-overlay id="tour-layer-card" anchor="[-93.5, 37.8]" anchor-offset="center" visible="false">
@@ -267,8 +267,8 @@
         .key { color:#fbbf24; font-weight:700; }
       </style>
       <div class="card">
-        <div class="caption">All 13,182 dots come from one <code>om-layer</code> element — the EF
-          bands are a declarative <code>threshold</code> scale, filtered on the GPU.</div>
+        <div class="caption">One <code>om-layer</code> element draws all 13,182 dots. A
+          <code>threshold</code> scale sets the EF band colors. The GPU applies the filter.</div>
         <pre><code><span class="tag">&lt;om-layer</span> <span class="attr">id</span>=<span class="value">"tornadoes"</span> <span class="attr">type</span>=<span class="key">"ScatterplotLayer"</span>
   <span class="attr">data</span>=<span class="value">"tornadoes-ef2plus.csv"</span>
   <span class="attr">get-fill-color</span>=<span class="value">"scale($mag, threshold, …)"</span>
@@ -293,8 +293,8 @@
         .key { color:#fbbf24; font-weight:700; } .method { color:#f9a8d4; }
       </style>
       <div class="card">
-        <div class="caption">The casualty panel is a widget script — <code>ctx.stats()</code> is
-          filter-aware and viewport-scoped, so the numbers can never disagree with the dots.</div>
+        <div class="caption">A widget script makes the casualty panel. <code>ctx.stats()</code> counts
+          only the dots that pass the filter and are in view, so the numbers always match the dots.</div>
         <pre><code><span class="tag">&lt;script</span> <span class="attr">type</span>=<span class="value">"om/widget"</span><span class="tag">&gt;</span>
   <span class="key">this.render</span> = (ctx) =&gt; {
     const deaths = ctx.<span class="method">stats</span>(<span class="value">"tornadoes"</span>, <span class="value">"fat"</span>,
@@ -318,9 +318,9 @@
         @media (max-width:700px) { .card { transform:translate(0,35px); } }
       </style>
       <div class="card">
-        <div class="caption">One attribute drives everything. The slider, the preset buttons, and
-          the story you're watching all emit the same action — layer, stats, histogram, and undo
-          history follow.</div>
+        <div class="caption">One attribute controls everything. The slider, the preset buttons and
+          this story all send the same action. The layer, the stats, the histogram and the undo
+          history all update.</div>
         <pre><code><span class="tag">&lt;om-widget</span> <span class="attr">type</span>=<span class="key">"filter"</span> <span class="attr">layer</span>=<span class="value">"tornadoes"</span> <span class="attr">field</span>=<span class="value">"mag"</span><span class="tag">&gt;</span>
 
 ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>,
@@ -335,7 +335,7 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>,
                 box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13.5px/1.4 system-ui,sans-serif;
                 text-align:center; }
       </style>
-      <div class="card">Now watch it climb the Enhanced Fujita scale —</div>
+      <div class="card">Now the filter moves up the Enhanced Fujita scale.</div>
     </om-overlay>
 
     <om-overlay id="tour-joplin-card" anchor="[-94.5932, 37.0524]" anchor-offset="bottom-center" visible="false">
@@ -348,8 +348,8 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>,
       </style>
       <div class="card">
         <div class="ef5">EF5 — Joplin, Missouri · May 22, 2011</div>
-        158 killed, 1,150 injured along a 21.6-mile track — the deadliest U.S. tornado
-        since modern records began, one of only 59 EF5s in 75 years.
+        158 killed and 1,150 injured along a 21.6-mile track. It is the deadliest U.S. tornado
+        since modern records began, and one of only 59 EF5 tornadoes in 75 years.
       </div>
     </om-overlay>
 
@@ -367,7 +367,7 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>,
         @media (max-width:700px) { .card { grid-template-columns:1fr; width:min(340px,calc(100vw - 32px)); } }
       </style>
       <div class="card">
-        <div>Try it today: OnlyMapJS on npm at <span class="package">@nika-js/onlymap</span></div>
+        <div>Install OnlyMapJS from npm: <span class="package">@nika-js/onlymap</span></div>
         <pre><code><span class="command">npm install</span> <span class="package-code">@nika-js/onlymap</span></code></pre>
       </div>
     </om-overlay>

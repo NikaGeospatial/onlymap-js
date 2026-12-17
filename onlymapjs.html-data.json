@@ -3474,6 +3474,10 @@
           "description": "ifc-loader: skip the companion outline PathLayer for the models it loads."
         },
         {
+          "name": "label",
+          "description": "ifc-loader: the text of its file button (default \"Choose an .ifc file\", or \"Add model(s)\" with federate)."
+        },
+        {
           "name": "layers",
           "description": "ifc-clash: the two co-registered model layer ids to compare, e.g. \"arch mep\"."
         },

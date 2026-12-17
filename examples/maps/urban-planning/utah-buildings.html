@@ -122,7 +122,7 @@
           const view = ctx.stats('buildings', 'area', { scope: 'viewport' });
           this.$('#total').textContent = all.count.toLocaleString();
           this.$('#ctx').textContent = kept.count === all.count
-            ? 'every point drawn, one per building footprint'
+            ? 'all points shown, one for each building footprint'
             : `${kept.count.toLocaleString()} match the size filter`;
           this.$('#inview').textContent = view.count.toLocaleString();
           this.$('#median').textContent = kept.count ? `${Math.round(kept.p50).toLocaleString()} m²` : '—';

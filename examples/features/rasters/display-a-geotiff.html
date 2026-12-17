@@ -70,10 +70,11 @@
     <om-widget type="legend" title="Layers" position="top-right" interactive></om-widget>
     <om-widget type="zoom-controls" position="bottom-right"></om-widget>
 
-    <!-- Writing an attribute on the layer element IS the edit: the manifest is
-         the state, so a button that calls setAttribute goes into history and
-         undoes with Cmd/Ctrl-Z exactly like a hand edit. Build the control to
-         suit the page — the map still moves through the manifest. -->
+    <!-- To change the map, write an attribute on the layer element. The
+         manifest is the state. So a button that calls setAttribute goes into
+         the history, and Cmd/Ctrl-Z undoes it, the same as a hand edit. Make
+         the controls that your page needs. The map still changes through the
+         manifest. -->
     <om-widget position="bottom-left">
       <style>
         .panel { background: rgba(18,20,26,.92); color: #e8ebf2; padding: 10px 13px; border-radius: 8px;
@@ -85,7 +86,7 @@
         .panel button:hover { background: #262c38; }
       </style>
       <div class="panel">
-        <strong>Live restretch — uniforms, not refetches</strong>
+        <strong>Change the colours. No tiles load again.</strong>
         <div>
           <button data-cm="viridis">viridis</button>
           <button data-cm="terrain">terrain</button>
@@ -93,7 +94,7 @@
         </div>
         <div>
           <button data-range="550,2850">full range</button>
-          <button data-range="1400,2100">plateau stretch</button>
+          <button data-range="1400,2100">plateau range</button>
         </div>
       </div>
       <script type="om/widget">

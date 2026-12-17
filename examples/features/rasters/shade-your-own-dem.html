@@ -58,7 +58,7 @@
   <div class="map-wrap">
   <div class="panel">
     <h1>Shade your own DEM</h1>
-    <p>One <code>shading</code> attribute on the GeoTIFF you already have — no second layer, no blend mode.</p>
+    <p>Add one <code>shading</code> attribute to the GeoTIFF that you have. You do not need a second layer or a blend mode.</p>
 
     <div class="row">
       <button id="plain">Elevation</button>
@@ -73,9 +73,9 @@
 
     <pre id="markup"></pre>
     <p class="note">
-      This DEM is in degrees, not metres, so its pixel is not square on the
-      ground — 1.23&times; longer north&ndash;south here. That correction is
-      read from the file and applied for you.
+      This DEM is in degrees, not metres, so its pixels are not square on the
+      ground. Here, each pixel is 1.23&times; longer north&ndash;south. OnlyMapJS
+      reads this correction from the file and applies it for you.
     </p>
   </div>
 

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <!--
   Google Photorealistic 3D Tiles: every building, tree and bridge in one
-  photogrammetry mesh. `type="Tile3DLayer"` with the tileset URL is the
-  whole manifest — tiles stream in and refine by view distance on their own,
-  and the usual widgets sit over the scene unchanged.
+  photogrammetry mesh. One `type="Tile3DLayer"` with the tileset URL is the
+  whole manifest. The tiles load by themselves and get more detail as you
+  move closer. The usual widgets work over the scene with no changes.
 
-  Bring a browser-restricted Google API key with the Map Tiles API enabled,
-  paste it in the panel — or open the page as ?key=YOUR_API_KEY. The key
-  stays in your browser's localStorage: use a restricted key, and delete it
-  when you are done.
+  You need a browser-restricted Google API key with the Map Tiles API
+  turned on. Paste it in the panel, or open the page as ?key=YOUR_API_KEY.
+  The page keeps the key in your browser's localStorage. Use a restricted
+  key, and delete it when you are done.
 -->
 <html>
 <head>
@@ -65,19 +65,19 @@
   <om-map center="[-122.401, 37.795]" zoom="15.8" pitch="62" bearing="28" basemap="none">
     <om-widget type="zoom-controls" position="top-right"></om-widget>
     <om-widget type="attribution"
-                 text="3D tiles © Google. Requires Google Map Tiles API access."
+                 text="3D tiles © Google. You need access to the Google Map Tiles API."
                  position="bottom-right"></om-widget>
   </om-map>
 
   <div class="hud" id="hud" data-ready="false">
     <div class="setup">
       <strong>Google Photorealistic 3D Tiles</strong><br />
-      Add a browser-restricted Map Tiles API key as <code>?key=...</code>, or paste it here for local testing.
+      Add a browser-restricted Map Tiles API key to the URL as <code>?key=...</code>. To test on your own computer, paste the key here.
       <input id="key" autocomplete="off" spellcheck="false" placeholder="Google Map Tiles API key" />
       <button id="apply" type="button">Load tiles</button>
     </div>
     <div class="ready">
-      Rendering Google Photorealistic 3D Tiles through OnlyMapJS <code>Tile3DLayer</code>.
+      OnlyMapJS draws Google Photorealistic 3D Tiles with <code>Tile3DLayer</code>.
     </div>
   </div>
 

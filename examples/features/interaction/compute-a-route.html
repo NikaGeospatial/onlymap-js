@@ -1,29 +1,27 @@
 <!DOCTYPE html>
 <!--
-  The Route layer's ASYNC path: author only origin + destination, and a
-  registered RoutingProvider computes the street-following geometry. The
-  provider here is OSRM's keyless public demo server, registered from plain
-  page script through OmMap.registerRoutingProvider — the same seam any
-  other backend (a self-hosted OSRM, Mapbox Directions, a future NIKA
-  endpoint) plugs into. OSRM speaks GeoJSON natively (geometries=geojson),
-  so the adapter is ~15 lines with no polyline decoding.
+  A Route layer that computes its own path. You give only an origin and a
+  destination. A registered RoutingProvider returns the line that follows
+  the streets.
 
-  Click the map twice to re-route: the handler just WRITES the origin/
-  destination attributes, and everything downstream is the library's normal
-  machinery — the MutationObserver reconciles, RouteLayer sees its inputs
-  changed and calls the provider again (aborting any in-flight request),
-  and follow="fit-route" re-frames the camera when the new route lands.
-  The manifest stays the source of truth: there is no imperative "reroute"
-  API to call, only attributes to set.
+  The provider here is the free public OSRM demo server. The page registers
+  it with OmMap.registerRoutingProvider. Other backends (a self-hosted OSRM,
+  Mapbox Directions) register the same way. OSRM can return GeoJSON
+  (geometries=geojson), so the adapter is about 15 lines.
 
-  The readout card reads the map's own om-route-resolved event — whenever
-  a Route layer resolves (any provider, or direct geometry), the map hands
-  back the normalized route (geometry, distanceMeters, durationSec, legs,
-  bounds). No page-side plumbing between the adapter and the UI.
+  Click the map two times to get a new route. The click handler only sets
+  the origin and destination attributes. The library does the rest: the
+  Route layer calls the provider again (and cancels a request that is still
+  running), and follow="fit-route" moves the camera to the new route.
+  There is no "reroute" function to call. You only set attributes.
 
-  The OSRM demo server is fine for light interactive use like this page,
-  not production traffic — swap the base URL for a self-hosted instance or
-  a keyed provider when shipping.
+  The readout card listens for the map's om-route-resolved event. Each time
+  a Route layer resolves, the event gives the route: geometry,
+  distanceMeters, durationSec, legs and bounds.
+
+  The OSRM demo server is for light use, such as this page. Do not use it
+  for production traffic. Change the URL to a self-hosted server or a
+  provider with an API key before you ship.
 -->
 <html>
 <head>
@@ -72,8 +70,8 @@
 
   <om-map center="[-122.416, 37.778]" zoom="13.5" basemap="dark-matter">
 
-    <!-- Only the endpoints are authored — the street-following geometry
-         comes from the provider. Ferry Building → Golden Gate Park. -->
+    <!-- You write only the two endpoints. The provider computes the path
+         along the streets. Ferry Building → Golden Gate Park. -->
     <om-layer id="trip" type="Route" provider="osrm" follow="fit-route"
               origin="[-122.3937,37.7955]" destination="[-122.4862,37.7694]"></om-layer>
 
@@ -89,16 +87,14 @@
       </style>
       <section class="panel" aria-live="polite">
         <h3>Compute a Route</h3>
-        <p id="hint">Click anywhere for a new start, then click again for the destination — OSRM computes the drive.</p>
+        <p id="hint">Click the map to set a new start. Then click again to set the destination. OSRM computes the driving route.</p>
         <div class="row"><span>Distance</span><b id="dist">—</b></div>
         <div class="row"><span>Drive time</span><b id="dur">—</b></div>
       </section>
       <script type="om/widget">
-        // om-route-resolved is the library's own surface for a resolved
-        // route's metadata — the map hands back geometry/distance/duration
-        // whenever a Route layer resolves, so the readout needs no
-        // page-side plumbing at all. (route-hint stays page-internal: the
-        // click state machine is this page's own UI, not route data.)
+        // The map sends om-route-resolved each time a Route layer resolves.
+        // The event gives the distance and duration for the readout.
+        // route-hint is this page's own event: it changes the hint text.
         this.watch = [];
         document.querySelector("om-map").addEventListener("om-route-resolved", (e) => {
           const { distanceMeters, durationSec } = e.detail.route;
@@ -122,10 +118,8 @@
   </om-map>
 
   <script type="module">
-    // Click-to-route: two clicks = a new origin and destination. The handler
-    // ONLY writes attributes — reconcile, the provider round-trip (with
-    // in-flight abort), and the camera re-fit are all the library's own
-    // machinery reacting to the manifest change.
+    // Two clicks set a new origin and destination. The handler only writes
+    // attributes. The library then calls the provider and moves the camera.
     const mapEl = document.querySelector("om-map");
     const trip = document.getElementById("trip");
     const hint = (text) => document.dispatchEvent(new CustomEvent("route-hint", { detail: text }));
@@ -136,12 +130,12 @@
       const rounded = [Number(coordinate[0].toFixed(5)), Number(coordinate[1].toFixed(5))];
       if (pendingOrigin === null) {
         pendingOrigin = rounded;
-        hint("Start set — now click the destination.");
+        hint("Start is set — now click the destination.");
       } else {
         trip.setAttribute("origin", JSON.stringify(pendingOrigin));
         trip.setAttribute("destination", JSON.stringify(rounded));
         pendingOrigin = null;
-        hint("Click anywhere for a new start, then click again for the destination.");
+        hint("Click the map to set a new start. Then click again to set the destination.");
       }
     });
   </script>

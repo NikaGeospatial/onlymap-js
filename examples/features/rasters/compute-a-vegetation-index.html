@@ -72,11 +72,11 @@
     <om-widget type="legend" title="Layers" position="top-right"></om-widget>
     <om-widget type="zoom-controls" position="bottom-right"></om-widget>
 
-    <!-- A band-math playground. Type a formula and the map redraws it a
-         moment after you stop typing; a mistake is explained under the box,
-         and the map shows the image's own colours until it is fixed. A
-         formula is an attribute like any other, so each one goes into
-         history and Cmd/Ctrl-Z steps back through them. -->
+    <!-- A band-math playground. Type a formula. The map draws it a moment
+         after you stop typing. If the formula has a mistake, the text under
+         the box explains it, and the map shows the image's own colours until
+         you fix it. A formula is a normal attribute, so each one goes into
+         the history. Cmd/Ctrl-Z goes back through them. -->
     <om-widget position="bottom-left">
       <style>
         .panel { background: rgba(18,20,26,.94); color: #e8ebf2; padding: 11px 13px; border-radius: 8px;
@@ -108,8 +108,8 @@
             <li>Bands by name: <code>$red</code> <code>$green</code> <code>$blue</code>, or by number: <code>$1</code> <code>$2</code> <code>$3</code>.</li>
             <li>Numbers, <code>+ - * /</code> and parentheses: <code>($green - $red) / ($green + $red)</code>.</li>
             <li>Functions: <code>Math.abs</code> <code>Math.min</code> <code>Math.max</code> <code>Math.sqrt</code> <code>Math.pow</code> <code>Math.log</code> <code>Math.exp</code> and <code>clamp(x, lo, hi)</code>.</li>
-            <li>Where the result is invalid (dividing by zero, the root of a negative) the pixel is see-through.</li>
-            <li>Colours stretch over the values your formula produces. Click a pixel to read one.</li>
+            <li>If the result is not a valid number (for example, division by zero or the square root of a negative number), the pixel is transparent.</li>
+            <li>The colour ramp covers the range of values that your formula gives. Click a pixel to see its value.</li>
           </ul>
         </details>
         <input data-formula aria-label="Band math formula" spellcheck="false" autocomplete="off" placeholder="Empty: the image's own colours" />

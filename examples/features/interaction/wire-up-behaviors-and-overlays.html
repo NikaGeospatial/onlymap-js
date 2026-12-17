@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--
-  Behaviors wire an event on a layer to a named action, and overlays are
-  where the results land. Click a neighborhood for a rich popup, hover a
-  bike rack for a tooltip cloned from a <template>, and drag the filter
-  slider to change which racks are visible — all declarative, no custom
+  A behavior connects an event on a layer to a named action. An overlay
+  shows the result. Click a neighborhood to open a popup. Hover over a bike
+  rack to see a tooltip, made from a <template>. Drag the filter slider to
+  change which racks are visible. All of this is in markup, with no custom
   script.
 -->
 <html>
@@ -46,8 +46,9 @@
                 radius-units="pixels" pickable
                 filter-field="size" filter-range="[0, 100]"></om-layer>
 
-    <!-- Geo-anchored popup — tracks whatever was last clicked via
-         anchor-from="selection". {{name}} is HTML-escaped by default. -->
+    <!-- A popup that stays at a map position. anchor-from="selection"
+         puts it at the last clicked feature. {{name}} is HTML-escaped by
+         default. -->
     <om-overlay id="region-detail" anchor-from="selection" layer="regions" visible="false">
       <style>
         .popup { background: var(--om-widget-bg); color: var(--om-widget-fg);
@@ -61,15 +62,15 @@
       </div>
     </om-overlay>
 
-    <!-- Declarative event -> action wiring, one behavior per (event, layer) pair. -->
+    <!-- Each behavior connects one event on one layer to an action. -->
     <om-behavior on="click" layer="regions" action="show-overlay"
                    target="region-detail" anchor-offset="top-center"></om-behavior>
     <om-behavior on="hover" layer="bikes" action="show-tooltip"
                    template="#bike-tooltip"></om-behavior>
 
-    <!-- The built-in filter widget: a slider bound to bikes' `size` field.
-         It emits filter-layer live — a filter is a plain prop, not an
-         accessor, so dragging it never recompiles anything. -->
+    <!-- The built-in filter widget: a slider for the `size` field of the
+         bikes layer. It emits filter-layer while you drag. A filter is a
+         plain prop, not an accessor, so a drag compiles nothing again. -->
     <om-widget type="filter" layer="bikes" field="size" title="Rack size"
                  position="top-right"></om-widget>
 
@@ -83,9 +84,9 @@
       </style>
       <div class="panel">
         <strong>Try it</strong><br/>
-        Click a cyan neighborhood for a popup.<br/>
-        Hover an amber rack for a tooltip.<br/>
-        Drag the filter slider (top-right) by size.
+        Click a cyan neighborhood to open a popup.<br/>
+        Hover over an amber rack to see a tooltip.<br/>
+        Drag the size slider (top right) to filter the racks.
       </div>
     </om-widget>
 

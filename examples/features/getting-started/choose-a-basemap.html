@@ -47,15 +47,15 @@
 
     <om-layer id="bikes" type="ScatterplotLayer"
                 data="../../data/bikes.json"
-                label="Bike racks (radius ~ size)" color="#e6550d"
+                label="Bike racks (radius shows size)" color="#e6550d"
                 get-position="[$lon, $lat]"
                 get-radius="scale($size, sqrt, [3, 30], domain=[0, 100])"
                 radius-units="pixels" pickable></om-layer>
 
     <om-widget type="legend" title="Layers" interactive position="top-right"></om-widget>
 
-    <!-- The switcher just writes the basemap attribute, so a switch is an
-         ordinary manifest edit: undoable, and replayable from a story step. -->
+    <!-- The switcher only writes the basemap attribute. So a change is a normal
+         manifest edit: you can undo it, and a story step can replay it. -->
     <om-widget type="basemap-switcher" position="top-right"
                  options="positron liberty bright dark-matter voyager osm openfreemap-fiord none"
                  style="margin-top: 120px;"></om-widget>
@@ -69,10 +69,10 @@
         .panel code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
       </style>
       <div class="panel">
-        <strong>Pick a basemap on the right</strong><br />
-        Layers and the camera survive every switch.<br /><br />
-        <code>openfreemap-fiord</code> is registered in this page's script;
-        <code>none</code> drops to the standalone canvas.
+        <strong>Select a basemap on the right</strong><br />
+        The layers and the camera stay the same when you change the basemap.<br /><br />
+        This page's script registers <code>openfreemap-fiord</code>.
+        Select <code>none</code> to show the layers with no basemap.
       </div>
     </om-widget>
 

@@ -89,7 +89,7 @@
       <div class="card">
         <div>
           <h3>The districts</h3>
-          Three districts, drawn from plain GeoJSON. Watch each one trace itself on.
+          Three districts from a plain GeoJSON file. Each district draws its outline on the map.
         </div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">duration</span>=<span class="value">"3s"</span> <span class="key">trace</span>
@@ -167,7 +167,7 @@
       <div class="card">
         <div>
           <h3>Point layers too</h3>
-          A point layer can be populated in — each rack drops onto the map one by one.
+          A point layer can appear one point at a time. Each bike rack drops onto the map in turn.
         </div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">duration</span>=<span class="value">"3s"</span> <span class="key">populate</span>
@@ -195,7 +195,7 @@
       <div class="card">
         <div>
           <h3>Camera control</h3>
-          Name a feature and the camera frames it — no coordinates, no zoom maths.
+          Name a feature, and the camera moves to show it. You do not calculate coordinates or zoom.
         </div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">action</span>=<span class="key">"zoom-to-feature"</span>
@@ -222,7 +222,7 @@
       <div class="card">
         <div>
           <h3>Camera angles</h3>
-          Tilt with `pitch`, swivel with `bearing` — positive turns east, negative west.
+          Use `pitch` to tilt the camera and `bearing` to turn it. Positive turns east, negative turns west.
         </div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">action</span>=<span class="key">"fly-to"</span>
@@ -247,7 +247,7 @@
         .tag{color:var(--c-tag)} .attr{color:var(--c-attr)} .value{color:var(--c-val)} .key{color:var(--c-key);font-weight:700}
       </style>
       <div class="card">
-        <div>Easing is handled for you — `curve` arcs the move out and back in.</div>
+        <div>The move is smooth by default. With `curve`, the camera zooms out and then back in.</div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">duration</span>=<span class="value">"2500ms"</span>
   <span class="attr">action</span>=<span class="key">"zoom-to-feature"</span>
@@ -269,7 +269,7 @@
         .tag{color:var(--c-tag)} .attr{color:var(--c-attr)} .value{color:var(--c-val)} .key{color:var(--c-key);font-weight:700}
       </style>
       <div class="card">
-        <div>Easing is handled for you — `curve` arcs the move out and back in.</div>
+        <div>The move is smooth by default. With `curve`, the camera zooms out and then back in.</div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">duration</span>=<span class="value">"2500ms"</span>
   <span class="attr">action</span>=<span class="key">"zoom-to-feature"</span>
@@ -291,7 +291,7 @@
         @media (max-width:700px){ .card{grid-template-columns:1fr;width:min(340px,calc(100vw - 32px))} }
       </style>
       <div class="card">
-        <div>A step can hide a layer as easily as reveal one, to clear the view.</div>
+        <div>A step can also hide a layer. Use this to clear the view.</div>
         <pre><code><span class="tag">&lt;om-step</span>
   <span class="attr">action</span>=<span class="key">"toggle-layer"</span>
   <span class="attr">layer</span>=<span class="value">"regions"</span>
@@ -314,7 +314,7 @@
         @media (max-width:700px){ .card{grid-template-columns:1fr;width:min(340px,calc(100vw - 32px))} }
       </style>
       <div class="card">
-        <div>Try it today: check out OnlyMapJS on npm at <span class="package">@nika-js/onlymap</span></div>
+        <div>Install OnlyMapJS from npm: <span class="package">@nika-js/onlymap</span></div>
         <pre><code><span class="command">npm install</span> <span class="package-code">@nika-js/onlymap</span></code></pre>
       </div>
     </om-overlay>

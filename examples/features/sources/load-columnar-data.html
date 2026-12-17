@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <!--
-  Columnar is a LOADING shape, not a different authoring surface. Point `data`
-  at an .arrow file and the manifest is byte-for-byte what a JSON layer would
-  be: $magnitude and $geometry compile to direct column reads, so no row object
-  is ever built on the render path, and apache-arrow lazy-loads as its own
-  chunk the first time a page touches an .arrow URL.
+  Columnar data changes how the map LOADS data, not how you write the page.
+  Point `data` at an .arrow file. The manifest is the same as for a JSON
+  layer. $magnitude and $geometry read the columns directly, so the map
+  never builds a row object to render. The apache-arrow code loads as a
+  separate chunk the first time a page uses an .arrow URL.
 
-  Every other format here works the same way — the extension picks the parser
-  and nothing above it changes. Reach for Arrow once a file is big enough that
-  one JavaScript object per feature would cost you.
+  All other formats on this page work the same way. The file extension
+  selects the parser, and nothing else changes. Use Arrow when a file is so
+  large that one JavaScript object for each feature is too slow.
 
-  The map: a week of USGS earthquakes out of an Arrow file, over the same feed
-  saved as CSV, with GeoArrow polygons and KML placemarks in San Francisco and
-  Natural Earth country outlines underneath. Hover a quake, drag the magnitude
-  slider, or use the buttons at the bottom right to fly between formats.
+  The map shows one week of USGS earthquakes from an Arrow file. Below it
+  are the same earthquakes from a CSV file, GeoArrow polygons and KML
+  placemarks in San Francisco, and Natural Earth country outlines. Hover
+  over an earthquake, drag the magnitude slider, or use the buttons at the
+  bottom right to fly between formats.
 -->
 <html>
 <head>
@@ -40,20 +41,20 @@
   <om-map center="[-150, 35]" zoom="2.2" basemap="dark-matter"
           style="--om-widget-fold-breakpoint:768px">
 
-    <!-- A Shapefile is a set of sidecar files. Name the .shp and the loader
-         pulls the rest, joining the .dbf attributes onto each geometry, so
-         $NAME and friends work the way they would in GeoJSON. -->
+    <!-- A Shapefile is a set of files. Give the .shp, and the loader gets
+         the other files. It adds the .dbf attributes to each geometry, so
+         $NAME and the other fields work as they do in GeoJSON. -->
     <om-layer id="countries" type="GeoJsonLayer"
                 data="../../data/ne-countries/ne_110m_admin_0_countries.shp"
                 label="Countries (Shapefile)" color="#e2e8f0"
                 filled="false" stroked get-line-color="[226, 232, 240]"
                 line-width-min-pixels="1.6" opacity="0.9" visible="false"></om-layer>
 
-    <!-- KML placemarks — mixed points, lines and polygons in ONE file — parse
-         to GeoJSON features, so a single GeoJsonLayer draws all of them: five
-         landmarks, Market Street, and Golden Gate Park. Each geometry takes
-         its own accessor, so point radius, line width and fill are set
-         independently on the one layer. -->
+    <!-- This KML file has points, lines and polygons in ONE file. The
+         placemarks become GeoJSON features, so one GeoJsonLayer draws all of
+         them: five landmarks, Market Street and Golden Gate Park. Each
+         geometry type has its own accessor. So you set point radius, line
+         width and fill separately on the one layer. -->
     <om-layer id="kml-landmarks" type="GeoJsonLayer"
                 data="../../data/sf-landmarks.kml"
                 label="SF landmarks (KML)" color="#facc15"
@@ -63,23 +64,23 @@
                 get-point-radius="5" point-radius-units="pixels"
                 visible="false"></om-layer>
 
-    <!-- CSV loads columnar too: the parser transposes rows into typed arrays,
-         and every $field reads one of them. Give get-position the two columns
-         and no geometry column is needed. -->
+    <!-- CSV also loads as columns. The parser changes the rows into typed
+         arrays, and each $field reads one array. Give get-position the two
+         coordinate columns. You need no geometry column. -->
     <om-layer id="quakes-csv" type="ScatterplotLayer"
                 data="../../data/quakes-usgs.csv"
-                label="Quakes (CSV snapshot)" color="#4b5b74"
+                label="Earthquakes (CSV copy)" color="#4b5b74"
                 get-position="[$longitude, $latitude]"
                 get-radius="2.5"
                 radius-units="pixels"></om-layer>
 
-    <!-- A GeoArrow geometry column carrying the geoarrow.polygon extension
-         type parses to GeoJSON feature rows, so polygons, picking and per-
-         feature animation all behave as they would from a .geojson file.
+    <!-- A GeoArrow geometry column with the geoarrow.polygon extension type
+         becomes GeoJSON feature rows. So polygons, picking and animation work
+         as they do with a .geojson file.
 
-         Polygons ride in Arrow as List<List<Struct<x,y>>> — rings of points —
-         and the extension name on the COLUMN is what marks them as geometry.
-         Convert once upstream and the manifest never mentions it again. -->
+         Arrow stores polygons as List<List<Struct<x,y>>> (rings of points).
+         The extension name on the COLUMN marks them as geometry. Convert the
+         file one time, before you load it. The manifest needs no change. -->
     <om-layer id="regions-arrow" type="GeoJsonLayer"
                 data="../../data/sf-districts.arrow"
                 label="SF districts (GeoArrow)" color="#22d3ee"
@@ -87,12 +88,12 @@
                 get-line-color="[103, 232, 249]" line-width-min-pixels="1.6"
                 pickable></om-layer>
 
-    <!-- The same attributes any JSON layer takes. $geometry resolves to the
-         GeoArrow FixedSizeList<2> column and $magnitude to a Float64Array —
-         the .arrow extension is the only hint the manifest carries.
+    <!-- The same attributes as a JSON layer. $geometry reads the GeoArrow
+         FixedSizeList<2> column, and $magnitude reads a Float64Array. Only
+         the .arrow extension shows that this is Arrow data.
 
-         filter-field with filter-range hands the column to the GPU, so the
-         slider below filters without touching the data. -->
+         filter-field with filter-range sends the column to the GPU. So the
+         slider below filters with no change to the data. -->
     <om-layer id="quakes" type="ScatterplotLayer"
                 data="../../data/earthquakes.arrow"
                 label="Earthquakes, past week (USGS)" color="#f43f5e"
@@ -104,19 +105,18 @@
 
     <om-widget type="legend" title="Layers" position="top-right"></om-widget>
 
-    <!-- A filter widget sizes its sliders from the field's real range, which
-         it cannot know until the file has parsed — so watch the DATA as well
-         as the layer, keeping `layers` because `watch` REPLACES the widget's
-         own tokens. filter-range is the starting window and the widget clamps
-         it to the values present, so author it wide rather than tight. -->
+    <!-- A filter widget sets its slider from the real range of the field.
+         It cannot know the range until the file is parsed. So watch the DATA
+         and the layer. Keep `layers`, because `watch` REPLACES the widget's
+         own tokens. filter-range is the starting range. The widget fits it
+         to the values in the data, so make it wide. -->
     <om-widget type="filter" layer="quakes" field="magnitude" title="Magnitude"
                  watch="layers data:quakes"
                  position="top-right" style="margin-top: 215px;"></om-widget>
 
-    <!-- ctx.stats over a whole unfiltered layer reads the Float64Array column
-         straight through — no rows are materialized to count them. Pass
-         { filtered: false } when you want the totals to hold still while the
-         slider moves. -->
+    <!-- ctx.stats on a full, unfiltered layer reads the Float64Array column
+         directly. It builds no rows to count them. Pass { filtered: false }
+         to get totals that do not change when the slider moves. -->
     <om-widget position="top-left" watch="data:quakes">
       <style>
         .panel { background: rgba(18,21,29,.92); color: #eef1f6; padding: 10px 14px; border-radius: 8px;
@@ -126,10 +126,10 @@
         .row span { color: #878ea1; }
       </style>
       <div class="panel">
-        <strong>Week of quakes (Arrow columns)</strong>
-        <div class="row"><span>Events</span><b id="count">—</b></div>
-        <div class="row"><span>Max magnitude</span><b id="max">—</b></div>
-        <div class="row"><span>Mean magnitude</span><b id="mean">—</b></div>
+        <strong>Earthquakes, past week (Arrow columns)</strong>
+        <div class="row"><span>Earthquakes</span><b id="count">—</b></div>
+        <div class="row"><span>Largest magnitude</span><b id="max">—</b></div>
+        <div class="row"><span>Average magnitude</span><b id="mean">—</b></div>
         <div class="row"><span>Deepest</span><b id="depth">—</b></div>
       </div>
       <script type="om/widget">
@@ -146,10 +146,10 @@
       </script>
     </om-widget>
 
-    <!-- The San Francisco layers are subpixel at world zoom, so give the
-         reader a way there. `toggle-layer` FLIPS visibility rather than
-         setting it, so swapping one layer for another emits the action twice
-         and `this.state` remembers which one is up. -->
+    <!-- At world zoom, the San Francisco layers are too small to see. These
+         buttons take the reader there. `toggle-layer` REVERSES visibility.
+         It does not set it. So a change from one layer to the other emits
+         the action two times, and `this.state` records which one is on. -->
     <om-widget position="bottom-right">
       <style>
         .fmt-nav button { font: 12px system-ui, sans-serif; padding: 6px 10px; border: 1px solid #2b313d;
@@ -158,7 +158,7 @@
         .fmt-nav button:hover { background: #1e2430; }
       </style>
       <div class="fmt-nav">
-        <button id="go-world">World quakes</button>
+        <button id="go-world">World earthquakes</button>
         <button id="toggle-countries">Countries (SHP)</button>
         <button id="go-sf">SF districts (GeoArrow) →</button>
         <button id="go-kml">SF landmarks (KML) →</button>
@@ -182,9 +182,9 @@
       </script>
     </om-widget>
 
-    <!-- watch="viewport" rebuilds the chart from whatever is on screen, so
-         panning and zooming redraw the histogram. The spec is plain
-         Vega-Lite; `config` is where you theme it to match the page. -->
+    <!-- watch="viewport" makes the chart again from the data on the screen.
+         So a pan or a zoom draws the histogram again. The spec is plain
+         Vega-Lite. Use `config` to set its colors to match the page. -->
     <om-widget type="vega-lite" layer="quakes" watch="viewport data:quakes"
                  title="Magnitude (in view)" position="bottom-left">
       <script type="application/json">
@@ -204,9 +204,9 @@
       </script>
     </om-widget>
 
-    <!-- Picking on columnar data: deck.gl reports an INDEX and nothing else,
-         so the runtime reads {{place}} and {{magnitude}} out of the columns at
-         that index. A template works the same either way. -->
+    <!-- Picking on columnar data: deck.gl gives only an INDEX. The runtime
+         reads {{place}} and {{magnitude}} from the columns at that index.
+         A template works the same for rows and for columns. -->
     <om-behavior on="hover" layer="quakes" action="show-tooltip"
                    template="#quake-tooltip"></om-behavior>
 

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Widgets example — built-in legend, zoom-controls, scale-bar, and a
-  vega-lite chart, all zero-script (spec: "Widget System"). Pan/zoom the
-  map and watch the scale-bar and chart update live.
+  Widgets example: the built-in legend, zoom-controls, scale-bar and a
+  vega-lite chart, with no script. Pan or zoom the map. The scale bar and
+  the chart update at once.
 -->
 <html>
 <head>
@@ -35,7 +35,7 @@
 
     <om-layer id="bikes" type="ScatterplotLayer"
                 data="../../data/bikes.json"
-                label="Bike racks (radius ~ size)" color="#c084fc"
+                label="Bike racks (radius shows size)" color="#c084fc"
                 get-position="[$lon, $lat]"
                 get-radius="scale($size, sqrt, [3, 30], domain=[0, 100])"
                 radius-units="pixels" pickable></om-layer>
@@ -51,8 +51,8 @@
          then step back. Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z work too. -->
     <om-widget type="undo-redo" position="bottom-right"></om-widget>
 
-    <!-- Compact widgets sharing a slot auto-merge into one control group
-         (v0.4.2 clustering); the toggle hides all other chrome. -->
+    <!-- Small widgets in the same slot merge into one control group. This
+         toggle hides all the other widgets. -->
     <om-widget type="widgets-toggle" position="bottom-right"></om-widget>
 
     <!-- Recomputes its "nice" meter/km label on every pan/zoom. -->
@@ -63,9 +63,9 @@
     <om-widget type="attribution" text="OnlyMapJS widgets example" position="bottom-left"></om-widget>
 
 
-    <!-- ctx.dataInViewport("bikes") re-runs on every pan/zoom (Phase 4's
-         deliverable: "LLM can write a Vega-Lite histogram that updates on
-         pan/zoom") — try panning the racks in/out of view. -->
+    <!-- ctx.dataInViewport("bikes") runs again on every pan or zoom, so the
+         histogram counts only the racks in view. Pan some racks in or out
+         of view to try it. -->
     <om-widget type="vega-lite" layer="bikes" watch="viewport data:bikes" title="Bike rack size (in view)"
                  position="top-left">
       <script type="application/json">
@@ -90,8 +90,8 @@
          the map boots. Good practice on any page shared as a file. -->
     <om-fallback>
       <p><strong>This interactive map requires JavaScript.</strong><br />
-         If you are seeing this in a file preview, open the file in a web
-         browser such as Chrome, Safari, or Firefox.</p>
+         If you see this in a file preview, open the file in a web browser
+         such as Chrome, Safari, or Firefox.</p>
     </om-fallback>
 
   </om-map>

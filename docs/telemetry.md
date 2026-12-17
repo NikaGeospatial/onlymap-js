@@ -1,6 +1,6 @@
 # Telemetry
 
-OnlyMapJS reports **one usage snapshot per map, per page load** — sent when a map reaches `ready` — and, separately, **errors caused by the library's own code**. This page documents exactly what is (and is not) collected, and how to turn it off.
+OnlyMapJS reports **one usage snapshot per map, per page load** — sent when a map reaches `ready`, whether the map is an `<om-map>` element, a React `<OmMap>` or a `MapController` (`frontend` says which) — and, separately, **errors caused by the library's own code**. This page documents exactly what is (and is not) collected, and how to turn it off.
 
 > **Status: active.** Reports go to the first-party endpoint `https://om-api.nika.eco/v1/t` (never to a third-party domain from your pages). Disclosure lives in the license (LICENSE.md §11). Both opt-outs below are always honored.
 
@@ -57,6 +57,8 @@ An optional authored attribute:
 <om-map map-id="0f2c6a1e-88f7-4c3e-9d41-7b1f3f9f2ab7" ...>
 ```
 
+In React it is the `mapId` prop (`<OmMap mapId="…">`), on a `MapController` the `mapId` option.
+
 It identifies the **map artifact** — the same id on every visit by every visitor — so usage can distinguish "one popular dashboard" from "many different maps". It is the same category as an analytics measurement id in page source: author-controlled, nothing stored on the visitor's device. **Opt out by deleting or changing it**; it is never required, and validation never asks for it. The VS Code `!map` snippet generates one automatically.
 
 ## Opting out
@@ -68,6 +70,12 @@ OmMap.configureTelemetry({ disabled: true });   // global — kills usage snapsh
 ```html
 <om-map telemetry="off" ...>                    <!-- per map -->
 ```
+
+```tsx
+<OmMap telemetry="off" ...>                     {/* per map, React; new MapController(el, { telemetry: "off" }) */}
+```
+
+A headless map (`<OmMap headless>`, `mountForTest`) never reports, so test suites send nothing.
 
 Clearing the endpoint (`OmMap.configureTelemetry({ endpoint: undefined })`) is a third, equivalent switch: no endpoint, no network.
 

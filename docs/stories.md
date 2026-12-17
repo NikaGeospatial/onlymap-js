@@ -150,6 +150,21 @@ On very heavy tilesets, watch the per-frame hold in the progress line: each pace
 
 Building your own recorder instead? `storyEl.setPacedCapture(async (tick) => { … })` is the seam the CLI uses: called once per paced frame after the frame is fully refined, and the story **does not advance until your promise resolves** — so `await mapEl.snapshot()` or an out-of-band screenshot is race-free by construction. The frame's `om-paced-tick` fires after your capture completes; the tick that arrives in the `"ended"` state means every frame was captured. (`snapshot()` is canvas-only — remember to render provider attribution into exported frames yourself.)
 
+## In React (and `MapController`)
+
+The same stories run on the programmatic front-end, through the same engine: `<OmStory story={…}>`, `useOmStory()` and `<OmStoryPlayer>` in React, `controller.story(descriptor)` without it. A step is an `<om-step>`'s attributes as a camelCase object:
+
+```tsx
+<OmStory story={{ id: "tour", steps: [
+  { action: "fly-to", center: [-122.5, 37.8], zoom: 13, duration: "2s" },
+  { action: "show-overlay", target: "intro", duration: "1s" },
+  { trace: true, layer: "route", duration: 3000 },
+] }} />
+<OmStoryPlayer story="tour" />
+```
+
+Seeking, paced playback, the effect verbs and `warm-tiles` behave as they do here, and a seeked frame renders the same pixels as the `<om-story>` version. Steps that change a layer or the scene are laid over the application's props rather than written into its state; overlays are the application's to render, from `useOmStory().overlays`. Full reference: [react.md](react.md#stories-omstory-useomstory-omstoryplayer).
+
 ## Animation primitives (usable without stories)
 
 - **Camera:** `map.flyTo(coords, zoom, { duration, curve })`, or the `fly-to` action (`center`/`zoom`/`pitch`/`bearing`/`duration`/`curve`) from any behavior or button; `zoom-to-feature` accepts `duration` too. `prefers-reduced-motion` is honored in both renderer modes — moves become instant, final state identical.

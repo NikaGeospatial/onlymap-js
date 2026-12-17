@@ -58,7 +58,7 @@
   <div class="map-wrap">
   <div class="panel">
     <h1>Shaded relief</h1>
-    <p>Keyless global DEM tiles, shaded on the GPU at pitch 0 — no terrain mesh, no data of your own.</p>
+    <p>Global DEM tiles that need no key. The GPU shades them at pitch 0. You do not need a terrain mesh or data of your own.</p>
 
     <div class="row">
       <button id="one" aria-pressed="true">One sun</button>
@@ -75,9 +75,9 @@
 
     <pre id="markup"></pre>
     <p class="note">
-      Tile edges are seamless because each tile is decoded with a one-pixel
-      apron from its eight neighbours — a hillshade is a derivative, and
-      clamping at a tile border draws a pale grid instead.
+      You cannot see the tile edges. Each tile is decoded with a one-pixel
+      border from its eight neighbours. A hillshade uses the slope between
+      pixels, so a hard stop at each tile edge would draw a pale grid.
     </p>
   </div>
 
@@ -103,8 +103,8 @@
       document.getElementById(offId).setAttribute("aria-pressed", "false");
     };
 
-    // Everything below is an ATTRIBUTE write. Moving the sun rebuilds no tile
-    // and refetches nothing — the illumination is uniforms all the way down.
+    // Each button below only writes an ATTRIBUTE. When the sun moves, no tile
+    // is built or fetched again. Only the lighting values in the shader change.
     const show = () => {
       markup.textContent = relief.outerHTML
         .replace(/ style="[^"]*"/g, "")

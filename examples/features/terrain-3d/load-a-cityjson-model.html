@@ -48,7 +48,7 @@
          a wall is measured flat, where its area is nearly zero, and the face
          disappears. Faces keep their CityJSON semantics, so `$surface_type` is
          there to colour by. -->
-    <om-layer id="surfaces" type="SolidPolygonLayer" label="Real LoD 2.2 surfaces"
+    <om-layer id="surfaces" type="SolidPolygonLayer" label="LoD 2.2 surfaces"
               data="../../data/3dbag-tile.city.json?om-surfaces=1"
               get-polygon="$polygon" full3d
               get-fill-color="$surface_type == 'RoofSurface' ? '#ff7a2f' : $surface_type == 'WallSurface' ? '#6f7d90' : $surface_type == 'GroundSurface' ? '#2b323b' : '#55606e'"

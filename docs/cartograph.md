@@ -22,8 +22,8 @@ to PDF at true page size via CSS `@page` and exports PNG/JPEG at print DPI throu
 <html>
 <head>
   <meta charset="utf-8">
-  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/cartograph.standalone.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/cartograph.css">
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/cartograph.standalone.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/cartograph.css">
 </head>
 <body>
 <om-cartograph cartograph-id="cg-lot-12" format="cartograph/2" size="A4" theme="minimal"
@@ -384,6 +384,59 @@ in node — happy-dom or jsdom, exactly like the core's `validateManifestString`
 load the whole map runtime just to check a document. Hosts that already have the core loaded
 use `await validateCartographDeep(root)`, which adds the inline manifests' own entries
 prefixed with their frame (`om-frame#main > om-layer#roads: …`).
+
+## React
+
+`@nika-js/onlymap/react/cartograph` builds the same sheet from React maps (do not
+render the `om-*` elements from JSX yourself). Each component
+renders the element of the same name, with its attributes as camelCase props (`overviewOf`,
+`atlasFit`, `fontSize`, `cropMarks` …). A live frame takes an `<OmMap>` child in place of
+an inline `<om-map>`, so the layers come from your components and your state:
+
+```tsx
+import { OmMap, OmLayer } from "@nika-js/onlymap/react";
+import { OmCartograph, OmFrame, OmText, OmLegend, OmScalebar, OmAtlas } from "@nika-js/onlymap/react/cartograph";
+
+<OmCartograph ref={sheet} size="A5" theme="minimal" title="Parcel {{atlas.name}}">
+  <OmText kind="title" x={8} y={6} w={130} h={10}>{"{{title}}"}</OmText>
+  <OmFrame id="main" x={8} y={20} w={132} h={120} center={[103.81, 1.31]} zoom={13} atlasFit="feature">
+    <OmMap basemap="none">
+      <OmLayer id="parcels" type="GeoJsonLayer" label="Parcels" color="#eba941" data={parcels} />
+    </OmMap>
+  </OmFrame>
+  <OmAtlas for="main" layer="parcels" sort="lot" filename="lot-{{atlas.lot}}" onPage={(p) => setPage(p)} />
+  <OmLegend for="main" x={8} y={144} w={60} h={20} />
+  <OmScalebar for="main" x={80} y={144} w={60} h={8} />
+</OmCartograph>
+
+await sheet.current.export({ dpi: 300 });  // renderCartograph(), after every frame is ready
+await sheet.current.exportAtlas({ dpi: 300 });  // renderCartographAtlas(): one ZIP
+```
+
+- **One engine.** The frame drives the React map through its `MapController`
+  (`OmFrameElement.attachController(controller, element)`, which any host holding a
+  controller can call): the frame's camera, its millimetre box, the print-resolution
+  capture and the derived legend all work as they do for an inline `<om-map>`. The same
+  layers give the same legend rows, scale, tokens and exported pixels; the e2e suite
+  compares a React sheet against its HTML twin pixel for pixel.
+- **The legend follows state.** A layer your state adds, removes or restyles re-derives
+  the legend and the credit line. An `<om-map>` has no such event: its layers change through
+  the document, which re-renders the sheet anyway.
+- **Refs.** `<OmCartograph>`'s ref is a handle: `ready()`, `export(options)`,
+  `exportAtlas(options)`, `print({ dpi })`, `validate()`, `frame(id)`, `atlas`, and
+  `element` (the `<om-cartograph>`). The furniture's refs are the elements themselves, so
+  `<OmFrame>`'s ref has `georef`, `ready`, `captureAt(scale)` and `snapshot({ format })`.
+  `snapshot` is new on `<om-frame>` and works for both front-ends: the frame's map at its
+  camera, through the core's serializer (`format: "svg"` for vector linework).
+- **A frame waits for its map.** `<OmFrame>` marks itself `data-om-carto-controller`
+  until its `<OmMap>` has mounted, so `ready` does not settle on "no source" first, and the
+  validator accepts the frame without a `src=`.
+- Static frames, `<OmSource>` fallbacks, locator insets (`overviewOf`), graticules, shapes,
+  images, CVD, bleed and crop marks are props like any other.
+- The entry is separate from `@nika-js/onlymap/react`, so a React map that never prints
+  does not load the cartograph. React, the adapter, the cartograph entry and the core are
+  external to it (one copy of each, shared with your app; CI-enforced by
+  `dev/assert-bundle-cdn-safe.mjs`).
 
 ## Tokens
 

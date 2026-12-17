@@ -46,9 +46,9 @@
 
 <div class="panel">
   <h1>Apply a print finish</h1>
-  <p>Pick a finish in the switcher (top right). Each look is a <code>preset</code> on one <code>&lt;om-effect&gt;</code>, and a preset is only a saved op list — the markup below is what the current one expands to.</p>
+  <p>Select a finish in the switcher at the top right. Each finish is a <code>preset</code> on one <code>&lt;om-effect&gt;</code>. A preset is only a saved list of operations. The markup below shows the operations in the current preset.</p>
   <pre id="expansion">…</pre>
-  <div class="note">The widget doesn't hold the look — it writes the document through <code>set-effect</code>, so your choice is undoable, story-capturable and saved with the map. Spatial knobs are millimetres, so a look keeps its physical size at print DPI.</div>
+  <div class="note">The widget does not keep the finish. It writes the document through <code>set-effect</code>. So you can undo your choice, a story can record it, and the map saves it. Sizes are in millimetres, so a finish keeps its physical size at print DPI.</div>
 </div>
 
 <om-map center="[-98.5, 39.5]" zoom="3.6" basemap="none" validate>

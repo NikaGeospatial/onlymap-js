@@ -102,7 +102,7 @@
                             letter-spacing: .08em; text-transform: uppercase; color: var(--om-widget-accent); }
       </style>
       <div class="style-card">
-        <span>Now shifting to</span>
+        <span>Now showing</span>
         <div data-style-name>Waiting for a key…</div>
       </div>
     </om-widget>
@@ -114,8 +114,8 @@
                 border: 1px solid rgba(44, 48, 64, .8); box-shadow: 0 12px 38px rgba(0, 0, 0, .5);
                 font: 650 15px/1.5 system-ui, sans-serif; text-align: center; backdrop-filter: blur(10px); }
       </style>
-      <div class="card">OnlyMapJS lets you register your own basemap styles and switch
-        between them using React or the built-in widget for basemaps.</div>
+      <div class="card">You can register your own basemap styles in OnlyMapJS.
+        Switch between them from React or with the built-in basemap widget.</div>
     </om-overlay>
 
     <om-overlay id="tour-cta-card" anchor="[-122.435, 37.775]" anchor-offset="center" visible="false">
@@ -134,7 +134,7 @@
         @media (max-width: 700px) { .card { grid-template-columns: 1fr; width: min(340px, calc(100vw - 32px)); } }
       </style>
       <div class="card">
-        <div>Try it today: OnlyMapJS on npm at <span class="package">@nika-js/onlymap</span></div>
+        <div>Install OnlyMapJS from npm: <span class="package">@nika-js/onlymap</span></div>
         <pre><code><span class="command">npm install</span> <span class="package-code">@nika-js/onlymap</span></code></pre>
       </div>
     </om-overlay>
@@ -174,14 +174,14 @@
   <div class="hud" id="hud" data-ready="false">
     <div class="setup">
       <strong>Custom MapTiler basemaps</strong><br />
-      Add a free MapTiler key (<a href="https://www.maptiler.com" target="_blank" rel="noopener" style="color:#b9d4ff">maptiler.com</a>)
-      as <code>?key=...</code>, or paste it here for local testing.
+      This page needs a free MapTiler key (<a href="https://www.maptiler.com" target="_blank" rel="noopener" style="color:#b9d4ff">maptiler.com</a>).
+      Add it to the URL as <code>?key=...</code>. Or paste it here to test locally.
       <input id="key" autocomplete="off" spellcheck="false" placeholder="MapTiler API key" />
-      <button id="apply" type="button">Fetch &amp; patch four looks</button>
+      <button id="apply" type="button">Load the four basemap styles</button>
       <div class="error" id="error" hidden></div>
     </div>
     <div class="ready">
-      Four looks from two fetched MapTiler bases (<code>dataviz-dark</code> + <code>streets-v2</code>), patched four different ways in plain JS.
+      Four basemap styles, made from two MapTiler styles (<code>dataviz-dark</code> and <code>streets-v2</code>). Plain JS changes the colors of each copy.
     </div>
   </div>
 
@@ -266,7 +266,7 @@
       const fetchBase = async (styleId) => {
         if (baseCache.has(styleId)) return baseCache.get(styleId);
         const resp = await fetch(`https://api.maptiler.com/maps/${styleId}/style.json?key=${encodeURIComponent(trimmed)}`);
-        if (!resp.ok) throw new Error(`MapTiler returned HTTP ${resp.status} for "${styleId}" — check the key.`);
+        if (!resp.ok) throw new Error(`MapTiler returned HTTP ${resp.status} for "${styleId}" Check the key.`);
         const json = await resp.json();
         baseCache.set(styleId, json);
         return json;

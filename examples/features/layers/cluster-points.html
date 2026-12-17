@@ -125,11 +125,11 @@
       <div class="about">
         <h4>What this page shows</h4>
         <ul>
-          <li><strong>Clustering as a toggle:</strong> <code>cluster="true"</code> on the layer merges overlapping plants into count bubbles. Switch it off above to see all 21,000 points.</li>
-          <li><strong>Aggregates:</strong> <code>cluster-properties="sum:capacity_mw,mode:fuel"</code> — each bubble is coloured by the fuel most of its plants use.</li>
-          <li><strong>Sizes that survive zoom:</strong> the biggest bubble is always 36 px, the rest scale by share (<code>$count / $count_max</code>).</li>
-          <li><strong>Picks:</strong> hover a bubble for its summary, click it to zoom to where it splits; click a single plant for its card.</li>
-          <li><strong>Zoom bands:</strong> past z12 an icon layer over the same file takes over (<code>visible-zoom-range</code>).</li>
+          <li><strong>Clustering on or off:</strong> <code>cluster="true"</code> on the layer merges overlapping plants into bubbles with a count. Use the button above to turn it off and see all 21,000 points.</li>
+          <li><strong>Totals per bubble:</strong> <code>cluster-properties="sum:capacity_mw,mode:fuel"</code> adds values to each bubble. Each bubble gets the colour of the fuel that most of its plants use.</li>
+          <li><strong>Sizes that stay the same at every zoom:</strong> The largest bubble is always 36 px. The other bubbles scale by their share of the largest count (<code>$count / $count_max</code>).</li>
+          <li><strong>Hover and click:</strong> Hover over a bubble to see a summary. Click a bubble to zoom in until it splits. Click a single plant to see its card.</li>
+          <li><strong>Zoom bands:</strong> From z12, an icon layer shows the same file instead (<code>visible-zoom-range</code>).</li>
         </ul>
       </div>
     </om-widget>

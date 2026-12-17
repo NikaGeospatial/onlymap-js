@@ -1,30 +1,28 @@
 <!DOCTYPE html>
 <!--
-  `filter-field` names a numeric column and `filter-range` is the window kept.
-  Rows outside it are dropped in the shader — the data is never re-parsed, no
-  array is rebuilt, and nothing is uploaded again. That is why a slider over
-  twenty thousand points stays smooth where a JavaScript filter would not.
+  `filter-field` names a numeric column. `filter-range` is the range of
+  values to keep. The shader removes the rows outside the range. The data
+  is not parsed again, no array is built again, and nothing is uploaded
+  again. Thus a slider over twenty thousand points stays smooth. A
+  JavaScript filter would not.
 
-  A filter is a plain prop rather than an accessor, so moving it never
-  triggers deck.gl's updateTriggers path. Reach for it whenever the reader's
-  question is "show me only the ones where…".
+  A filter is a plain prop, not an accessor, so a change to it does not
+  start deck.gl's updateTriggers path. Use a filter when the question is
+  "show me only the ones where…".
 
-  Three independent questions at once, two kinds of filter: `filter-fields`
-  (plural) is a JSON array of up to 4 numeric {field, range} dimensions,
-  AND'd together — a station has to be inside every window to stay on
-  screen. `filter-category` is a SEPARATE mechanism (a discrete keep-list
-  test, not a range) and combines with the numeric ones the same way — a
-  station also has to be an unchecked-off fuel type. One `<om-widget
-  type="filter">` per dimension either way, each dragging/checking its own
-  slot without touching the others' current value (the filter-layer action
-  merges, it doesn't replace).
+  This page uses two kinds of filter. `filter-fields` (plural) is a JSON
+  array of up to 4 numeric {field, range} entries. A station must be inside
+  each range to stay on the map. `filter-category` is a SEPARATE filter: it
+  keeps a list of values, not a range. A station must also have a fuel type
+  that is still checked. Each dimension has one `<om-widget type="filter">`.
+  Each widget changes only its own dimension. (The filter-layer action
+  merges the new value. It does not replace the other values.)
 
-  The map: 21,337 power stations worldwide, every one rated 10 MW or more.
-  Drag the capacity slider to watch the small stations fall away and the
-  fleet's real backbone appear; drag the commissioning-year slider to watch
-  it age backward; uncheck a fuel to make that color vanish everywhere at
-  once — and watch the panel agree with all three at once, because it reads
-  the same filters the shader is applying.
+  The map shows 21,337 power stations in the world. Each one is rated at
+  10 MW or more. Drag the capacity slider to hide the small stations. Drag
+  the year slider to go back in time. Clear a fuel check box to hide that
+  color everywhere. The panel always agrees with all three filters, because
+  it reads the same filters as the shader.
 -->
 <html>
 <head>
@@ -50,16 +48,15 @@
 
   <om-map center="[8, 34]" zoom="2.1" basemap="dark-matter">
 
-    <!-- Each dimension's range/keep-list is a STARTING window, not a hard
-         limit — author it wide and let each widget clamp/seed from the
-         values actually present. filter-category-fields is the multi-
-         dimension categorical surface (mirrors filter-fields' shape, one
-         {field, categories} entry per dimension) — here just one dimension,
-         so the single filter-category/filter-categories pair works the same
-         way filter-field/filter-range does for one numeric dimension.
+    <!-- Each range and keep-list is a STARTING value, not a hard limit.
+         Make it wide. Each widget then fits it to the values in the data.
+         For more than one category dimension, use filter-category-fields
+         (one {field, categories} entry per dimension, like filter-fields).
+         This page has only one, so it uses filter-category and
+         filter-categories.
 
-         A ternary chain on get-fill-color is what the legend reads back to
-         build its key, so the palette is written once, here. -->
+         The legend reads the ternary chain in get-fill-color to make its
+         key. So you write the colors only one time, here. -->
     <om-layer id="stations" type="ScatterplotLayer"
               data="../../data/global-power-plants.csv"
               label="Power stations" color="#fbbf24"
@@ -76,18 +73,17 @@
               filter-fields='[{"field":"capacity_mw","range":[10,22500]},{"field":"year","range":[1900,2020]}]'
               filter-category="fuel" filter-categories='["Nuclear","Coal","Gas","Hydro","Wind","Solar"]'></om-layer>
 
-    <!-- Each widget emits filter-layer with its OWN field — the action merges
-         the value into that one slot of the layer's filter-fields/
-         filter-category-fields, leaving every other dimension exactly where
-         it was, so the MANIFEST stays the source of truth and an undo, a
-         story step or a behavior moving any one filter re-syncs the
-         matching widget. Keep every filter on a map the same kind: a filter
-         here and a hand-rolled control elsewhere will disagree.
+    <!-- Each widget emits filter-layer with its OWN field. The action
+         changes only that field in the layer's filter-fields or
+         filter-category-fields. The other dimensions do not change. The
+         MANIFEST keeps the true state. So when an undo, a story step or a
+         behavior moves a filter, the widget for that filter updates too.
+         Use the same kind of filter for all filters on a map. A filter
+         widget and a custom control will not agree.
 
-         Same widget type either way — "filter" auto-renders sliders for a
-         numeric field, checkboxes for a categorical one (the layer's own
-         filter-category says which "fuel" is), so nothing here declares the
-         UI mode explicitly. -->
+         All three use the same widget type. "filter" shows sliders for a
+         numeric field and check boxes for a category field. (The layer's
+         filter-category tells it that "fuel" is a category.) -->
     <om-widget type="filter" layer="stations" field="capacity_mw" title="Capacity (MW)"
                watch="layers data:stations" position="top-right"></om-widget>
     <om-widget type="filter" layer="stations" field="year" title="Commissioned"
@@ -95,17 +91,15 @@
     <om-widget type="filter" layer="stations" field="fuel" title="Fuel"
                watch="layers data:stations" position="top-right"></om-widget>
 
-    <!-- The legend is a separate concern from the fuel filter above — it's
-         the COLOR key (which color renders which fuel), not a control; the
-         filter checkboxes don't show swatches, so both together tell the
-         full story. -->
+    <!-- The legend is not a control. It is the COLOR key: it shows the
+         color of each fuel. The filter check boxes show no colors, so the
+         page needs both. -->
     <om-widget type="legend" title="Fuel colors" position="top-right"></om-widget>
 
-    <!-- ctx.stats reads the SAME declarative filter the shader is applying, so
-         a count here can never drift from what is drawn. Pass
-         { filtered: false } for a total that holds still while the slider
-         moves — this panel shows both, side by side. Watch `layers`: moving
-         the window changes filter-range, not the underlying data. -->
+    <!-- ctx.stats reads the SAME filter as the shader, so this count always
+         agrees with the map. Pass { filtered: false } to get a total that
+         does not change when the slider moves. This panel shows both.
+         Watch `layers`: a slider changes the filter, not the data. -->
     <om-widget position="top-left" watch="layers data:stations">
       <style>
         .panel { width: 232px; box-sizing: border-box; background: rgba(17,20,27,.92); color: #eef2f8;
@@ -116,7 +110,7 @@
         .row b { color: #f4f7fc; font-variant-numeric: tabular-nums; }
       </style>
       <section class="panel" aria-live="polite">
-        <h3>Inside the window</h3>
+        <h3>Inside the filters</h3>
         <div class="row"><span>Stations shown</span><b id="shown">—</b></div>
         <div class="row"><span>Of all stations</span><b id="total">—</b></div>
         <div class="row"><span>Capacity shown</span><b id="gw">—</b></div>

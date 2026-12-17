@@ -66,14 +66,16 @@
         .card code.inline { display: inline; padding: 1px 5px; margin: 0; }
       </style>
       <div class="card">
-        <h2>Already works with your AI agent.</h2>
-        <p>No plugin, no config, no setup. Hit <b>Copy for your agent</b> on any
-           example, paste it into Claude Code, Codex, Cursor or zcode, and start
-           chatting. You will have the map you want in five minutes.</p>
-        <p>The button hands over a brief pointing at <code class="inline">llms.txt</code>
-           — the delta from what your agent already assumes — plus the full
-           attribute schema, so it stops guessing.</p>
-        <p>Something bigger? Install the skill once:
+        <h2>It works with your AI agent now.</h2>
+        <p>You need no plugin, no configuration and no setup. Click
+           <b>Copy for your agent</b> on an example. Paste the text into Claude Code,
+           Codex, Cursor or zcode, and start the chat. You can have the map that
+           you want in five minutes.</p>
+        <p>The button gives your agent a brief. The brief points to
+           <code class="inline">llms.txt</code>, which tells the agent where OnlyMapJS
+           is different from what it expects. The brief also points to the full
+           attribute schema, so the agent does not guess.</p>
+        <p>For a larger job, install the skill one time:
            <code>npx -y skills add NikaGeospatial/onlymap-js --skill onlymapjs \
   --agent claude-code --agent codex --agent cursor --agent zcode</code></p>
       </div>
@@ -96,12 +98,12 @@
         .card code.inline { display: inline; padding: 1px 5px; margin: 0; }
       </style>
       <div class="card">
-        <h2>And it checks its own work.</h2>
-        <p><code class="inline">OmMap.validate(html)</code> hands the agent
-           structured errors, each carrying the fix.
-           <code class="inline">OmMap.snapshotIR(html)</code> shows what the
-           manifest really resolves to, with no GPU involved.</p>
-        <p>Agents guess with other map libraries. Here they can verify.</p>
+        <h2>The agent can also check its work.</h2>
+        <p><code class="inline">OmMap.validate(html)</code> gives the agent
+           structured errors. Each error includes its fix.
+           <code class="inline">OmMap.snapshotIR(html)</code> shows the manifest
+           that the page really makes. It does not need a GPU.</p>
+        <p>With other map libraries, agents guess. With OnlyMapJS, they can check.</p>
       </div>
     </om-widget>
 

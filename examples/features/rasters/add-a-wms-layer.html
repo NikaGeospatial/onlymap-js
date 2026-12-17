@@ -78,12 +78,12 @@
         .panel .err { color: #fca5a5; margin-top: 6px; }
       </style>
       <div class="panel">
-        <b>A week of weather, from a WMS.</b> Press play to step the days;
-        toggle either layer in the legend.
+        <b>A week of weather, from a WMS.</b> Press play to show the days one
+        by one. Use the legend to show or hide each layer.
         <div class="err" hidden></div>
       </div>
-      <!-- om-layer-error fires when a layer's tiles fail (a service down,
-           a request it refuses), validating or not: tell the reader, once. -->
+      <!-- om-layer-error fires when a layer's tiles fail to load (for example,
+           the service is down or refuses a request). The script tells the reader. -->
       <script type="om/widget">
         this.watch = [];
         const map = this.closest("om-map");

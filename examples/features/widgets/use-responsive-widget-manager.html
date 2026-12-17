@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <!--
-  Widgets that get out of the way. Under a width breakpoint every managed
-  widget folds into a drawer on its own side of the map — a dashboard that
-  is generous on a desktop stays usable in a phone-width embed, with
-  nothing to author per widget. `fold="never"` opts one widget out, and a
-  single attribute hides every widget at once.
+  Widgets that move out of the way. When the map is narrower than a
+  breakpoint, every managed widget folds into a drawer on its own side of
+  the map. So a dashboard with many widgets on a desktop stays usable in an
+  embed as narrow as a phone. You write nothing for each widget.
+  `fold="never"` keeps one widget out of the drawers. One attribute hides
+  all widgets at once.
 
   The map: San Francisco with widgets on all four sides. Drag the width
-  slider in the bar above and watch them fold into drawers at the
-  breakpoint; edit the breakpoint, then toggle auto-fold, hide-all and RTL
-  to try each rule on its own.
+  slider in the bar above. At the breakpoint, the widgets fold into drawers.
+  Change the breakpoint. Then turn auto-fold, hide-all and right-to-left on
+  and off, to try each rule alone.
 -->
 <html>
 <head>
@@ -99,7 +100,7 @@
 
   <main class="lab">
     <form class="lab-controls">
-      <strong>v0.4.4 test bench</strong>
+      <strong>Test controls</strong>
       <label>
         Map width
         <input id="map-width" type="range" min="320" max="1180" value="1180" />
@@ -112,7 +113,7 @@
       </label>
       <label><input id="auto-fold" type="checkbox" checked /> Auto-fold</label>
       <label><input id="hide-widgets" type="checkbox" /> Hide widgets</label>
-      <label><input id="rtl-layout" type="checkbox" /> RTL layout</label>
+      <label><input id="rtl-layout" type="checkbox" /> Right-to-left layout</label>
     </form>
 
     <section class="map-stage">
@@ -135,8 +136,8 @@
                     get-radius="scale($size, sqrt, [4, 18], domain=[0, 100])"
                     radius-units="pixels"></om-layer>
 
-          <!-- This compact title remains on the map while every other
-               managed widget folds into a side drawer. -->
+          <!-- This small title stays on the map while every other managed
+               widget folds into a side drawer. -->
           <om-widget id="persistent-title" position="top-start" fold="never">
             <style>
               .title {
@@ -154,7 +155,7 @@
             </style>
             <div class="title">
               <strong>Widget Manager</strong>
-              v0.4.4 · persistent
+              Never folds
             </div>
           </om-widget>
 
@@ -166,8 +167,8 @@
           <om-widget type="layer-switcher" title="Start drawer"
                      position="center-start"></om-widget>
 
-          <!-- Logical end-side drawer. Opening a drawer moves focus to its
-               first control — the button here is where it lands. -->
+          <!-- Logical end-side drawer. When a drawer opens, focus moves to
+               its first control: this button. -->
           <om-widget id="focus-demo" position="center-end">
             <style>
               .focus-card {
@@ -193,23 +194,23 @@
             </style>
             <div class="focus-card">
               <strong>End drawer</strong><br />
-              Opening a drawer moves focus to its first control.
+              When a drawer opens, focus moves to its first control.
               <button type="button">Focus lands here</button>
             </div>
           </om-widget>
 
-          <!-- Bottom-side drawer. Compact controls stay clustered as they
-               move into and back out of it. -->
+          <!-- Bottom-side drawer. Small controls stay in one group as they
+               move into the drawer and back out. -->
           <om-widget type="zoom-controls" position="bottom-center"></om-widget>
           <om-widget type="undo-redo" position="bottom-center"></om-widget>
           <om-widget type="scale-bar" position="bottom-center"></om-widget>
 
-          <!-- The toggle never folds or hides — it has to stay reachable
-               to reverse hide-all. -->
+          <!-- The toggle never folds or hides. It must stay on the map, so
+               that you can turn hide-all off again. -->
           <om-widget type="widgets-toggle" position="bottom-end"></om-widget>
 
           <om-fallback>
-            <p><strong>This responsive widget demo requires JavaScript.</strong></p>
+            <p><strong>This responsive widget example requires JavaScript.</strong></p>
           </om-fallback>
         </om-map>
       </div>

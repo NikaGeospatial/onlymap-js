@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <!--
-  BIM — load, browse, coordinate. Load a model to pick, browse and isolate parts
-  of it; load a second and the clash panel wakes up to compare any two. Nothing
-  is uploaded and nothing is written to disk.
+  BIM: load, browse, coordinate. Load a model to pick, browse and isolate its
+  parts. Load a second model and the clash panel starts. It compares any two
+  models. The page uploads nothing and writes nothing to disk.
 
-  ONE drop zone, not one per discipline: `federate` accepts several models into a
-  single scene, co-registered as they load — the FIRST sets the shared origin and
-  every later one reuses it, because discipline exports of one building routinely
-  declare IfcSite coordinates kilometres apart. An unrelated building dropped on
-  top of a sample therefore lands at the sample's origin; remove the sample first
-  (×) and the next model resolves its own.
+  There is ONE drop zone, not one for each discipline. With `federate`, the
+  loader puts several models in one scene and aligns them as they load. The
+  FIRST model sets the shared origin, and every later model uses it. This is
+  necessary because the discipline exports of one building often give IfcSite
+  coordinates that are kilometres apart. So if you drop an unrelated building,
+  it goes to the sample's origin. Remove the sample first (×), and the next
+  model uses its own origin.
 
   OFFLINE: `npm run vendor:web-ifc public/vendor/web-ifc`, then
   wasm-path="/vendor/web-ifc/" on the loader, basemap="none" and telemetry="off"
@@ -103,7 +104,7 @@
         <h4>Samples</h4>
         <select id="pick">
           <option value="../../data/ifc-clinic/Clinic_Architectural.ifc" data-name="Clinic_Architectural.ifc">Medical-Dental Clinic — 2,626 elements</option>
-          <option value="../../data/ifc-duplex/Duplex_A_20110907.ifc" data-name="Duplex_A_20110907.ifc">Duplex Apartment — a second model to clash</option>
+          <option value="../../data/ifc-duplex/Duplex_A_20110907.ifc" data-name="Duplex_A_20110907.ifc">Duplex Apartment — a second model to check for clashes</option>
         </select>
         <button id="load" type="button">Load sample</button>
         <div id="notes"></div>
@@ -192,7 +193,7 @@
     <om-widget type="zoom-controls" position="bottom-end"></om-widget>
 
     <om-widget type="attribution"
-               text="Sample models: buildingSMART Community Sample-Test-Files (CC BY 4.0). Models are parsed locally with web-ifc (MPL-2.0)."
+               text="Sample models: buildingSMART Community Sample-Test-Files (CC BY 4.0). web-ifc (MPL-2.0) reads the models in your browser."
                position="bottom-center"></om-widget>
 
     <om-fallback>

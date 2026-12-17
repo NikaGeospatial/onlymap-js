@@ -28,7 +28,7 @@
       <option value="achromatopsia">achromatopsia</option>
     </select>
   </label>
-  <span class="hint">The sheet below is laid out in millimetres — print produces a true-size A3 page.</span>
+  <span class="hint">The sheet below is laid out in millimetres. Print makes an A3 page at true size.</span>
 </div>
 
 <om-cartograph id="sheet" cartograph-id="cg-demo" format="cartograph/2" size="A3" orientation="landscape"
@@ -38,7 +38,7 @@
   <om-text id="title" kind="title" x="10" y="8" w="250" h="12">{{title}}</om-text>
   <om-text id="sub" x="10" y="20" w="250" h="6" font-size="9">Sheet 1 of 1 · surveyed {{date}} · {{frame.main.crs}}</om-text>
 
-  <!-- LIVE frame: the map runtime, with the FRAME's own camera. -->
+  <!-- LIVE frame: a live map. The FRAME sets its camera. -->
   <om-frame id="main" x="24" y="28" w="236" h="196"
             center="[103.8106, 1.3110]" zoom="14.4" bearing="0" pitch="0"
             style="left:24mm;top:28mm;width:236mm;height:196mm">
@@ -67,7 +67,7 @@
                 interval="0.005" kind="solid" labels="outside" format="dms"
                 style="left:24mm;top:28mm;width:236mm;height:196mm"></om-graticule>
 
-  <!-- LOCATOR INSET: same map, wider extent, drawing the main frame's footprint. -->
+  <!-- LOCATOR INSET: the same data at a wider extent. It draws the outline of the main frame. -->
   <om-frame id="locator" x="270" y="28" w="60" h="48"
             center="[103.8106, 1.3110]" zoom="10.6" overview-of="main" overview-stroke="#c1121f"
             style="left:270mm;top:28mm;width:60mm;height:48mm">
@@ -82,9 +82,9 @@
       </om-layer>
     </om-map>
   </om-frame>
-  <om-text id="locator-cap" x="270" y="77" w="60" h="5" font-size="6.5">Locator — footprint in red</om-text>
+  <om-text id="locator-cap" x="270" y="77" w="60" h="5" font-size="6.5">Locator. The red box shows the main map.</om-text>
 
-  <!-- DERIVED legend: rows computed from the map's own layers. -->
+  <!-- DERIVED legend: the rows come from the map's own layers. -->
   <om-legend id="legend" for="main" x="270" y="84" w="60" h="62" title="Legend"></om-legend>
 
   <!-- STATIC frame: a georeferenced raster, placed by its corners. No map runtime. -->
@@ -93,7 +93,7 @@
             style="left:270mm;top:150mm;width:60mm;height:46mm">
     <img alt="Aerial imagery" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAFiklEQVR4nO3cPXLbQAwFYJ3TTW7g2o2b1GrS5Diq1ehOKZRh6F3g4eEBpChHM1tkYmp/Pi33j4ROt+vllUA63a6Xj/MPOf3+9XFPt+tl+Xclmfl8fv40LwYVY9q1zt9LJaC5YUPuXUBeqgANX0A/0Nwwr4ztgIARbhfWeXs/v72fS0DzLQCAUkwDUJiDAAR07jTrpACZBYRAJNMaiPx4CsjTmWlEIK+A2/Uy5y4YmWNZmAMJlNX5C4RHO7IAE0hgknsiBprHhJDmCxBjhAsAQDwTf6uGt9sC5NEwOl+AgBHDHwJ5RkPigcKeOP9nVmcEMo3IzskAMUZZIM9oBhJ0DKCFySwVFPBAIJMJzIa8jguU1TkC0GC0tKuikwAKyzgCEJPP5kBeRk8BlNVhgZgytFnMHFxfQK4OuZL+nkAhDR5cW4COO0iTOng33wK01TRfAQI686IUL/DIFI5lIpC3emaMPCCSZr2HwkWHNHNP1Izul6HdfB3I1MFb4vsmUzDCt2qKaX1BcB7EGw1AXtXDM4N1fXimcCyT71YdCOzmZZ0QiH8uAMbW1N16eviDp4On+MiV5J9njWzfYU4C19XA064wO5tdMg3kGQ1Amg4JFN5fjQ8ynw+oPgY9HkjW4Q/bQ6MWoI/zj+DQHvfwrYGYclPTfAmITMwg3QLE65hGnbfYwYHIZYt35LofEK5c7yANCjWXo3PRnUDhlMl8jY1AXqHMacFSej+Q2Ty+e7csFL0DM3LnPdRHHjdiID4t9cNA/KPt+ciVPLjRgMJBTQead/OgJ2Kj9TXrfFJHf4NR9ijZS6dlF17RWXbzoZF5imgCZXWGVtzzKep8AeKZzJp50KkRcWmYpjMDeRXgu8IIxBilgHijdcP+LyDGaN0wWecoQPhMWgBaX9kLJAxAQ24i0JyXN0g/EEibwoYMlUHaTHi5sA/QkI82zSMgWQcDpSoqAw0lVtZBNhDTMAGIn78qQHOJLSvpf2NQsVUeEJPPkJsAZJbIvEjOGI1bDb5Jc8NknTmfog4Ayp7GvZ6LEc/Fsjtvswu0nL8MPVHoOObZdqUfxe9Jk7k3BtR5E4o5mXiVJ2NQckCpo7+hAAaI7InhzBLqaECmUSJWgznoSgGZRlqsxpxzM5CsUwTybtWizvcHSj0m3ByoopMCmttj3mIpIK9WnYN0XWeLsPBK9xGmebRQfAGB3rpt3Lywd9kNiNEpDdJD/+wNC09lJQB5OvO6VASa797GsHAhkxSQqePtadJA3sA2PM/SmGRoHiilk4t6xsN+NizcS5WoZwzkVR4fpyT2YrgALSy8AoSNyDfVwvMmFigs4CnCwlM/KWAApcLChbj5x4aF98TNr5lSBfBnye1AzEucw/VkVcWw8ErcvAbEfBYAyTpPAySsHvaOm+/6YYGNbrHZyFuRbwUUlnGcuPknBgoHjnrc/CY96JWC52LmOqh3kA47Djk9k90HH5uIt5i8RAyBSBoTiGTC+VSMgt08bxSGhfPnOOEgyPTHMOqZnFJy8WJZIK8ZoDgv2sesQ70nhr2+FLOKgcyWhCcqYdQzmbI90ZtnqTNppqOCN9V4HT6oVwbKxlelgTyj8E17Ric86GoBIo3uVzYA3RN+w4zU2Q0oZFqu2RBo/ZFjAvXEzdeBeJ39gcJ09Lj5owOROrv9sAAeL7YCMpvhfWBPILJok+kxYeGgfu1jEE9jGh09LLw4iwk6Q7lyuxQgryrDVqMLCBRNnsMVg3pHIO/P+IsyN6t1I+2wXQAie6IS9WxW0QyKGerErCfksPA5HMqsg7IXq+vwQb3heiJ8kZw08n5LJNsbcmHhoGbMj7yZRsNfK3Hz69K7fjQ3EXGIq8UcdzBDZjFufnMgYLQnkKyzB5BnJAOlIvSOBvQHQTbS9p1NEYYAAAAASUVORK5CYII=">
   </om-frame>
-  <om-text id="aerial-cap" x="270" y="197" w="60" h="5" font-size="6.5">Static frame — georeferenced raster</om-text>
+  <om-text id="aerial-cap" x="270" y="197" w="60" h="5" font-size="6.5">Static frame: a georeferenced raster</om-text>
 
   <om-legend id="aerial-legend" for="aerial" derived="false" x="270" y="203" w="60" h="21" title="Land cover">
     <om-legend-row label="Vegetation" color="#788c5f" shape="polygon"></om-legend-row>

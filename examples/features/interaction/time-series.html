@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <!--
-  A time filter is an ordinary filter whose field holds a date. The built-in
-  widget covers the still case with no script — type="filter" with
-  format="date" labels its handles as dates — and date labels elsewhere come
-  from get-text="formatDate($time, 'datetime', 'UTC')". Write a widget
-  script only when the control has to MOVE: the playback controller here
-  sweeps a two-handle window across the month, emitting the same public
-  filter-layer action. deck.gl applies the window on the GPU and ctx.stats
-  reads the same declarative filter, so the map and the statistics cannot
-  disagree.
+  A time filter is a usual filter on a field that holds a date. For a
+  filter that does not move, use the built-in widget with no script:
+  type="filter" with format="date" shows its handles as dates. For date
+  labels in other places, use get-text="formatDate($time, 'datetime', 'UTC')".
+  Write a widget script only when the control must MOVE. Here, the playback
+  controller moves a two-handle window across the month. It emits the same
+  public filter-layer action. deck.gl applies the window on the GPU, and
+  ctx.stats reads the same filter. So the map and the statistics always
+  agree.
 
-  The map: a month of USGS M2.5+ earthquakes — a fixed snapshot of the
-  official feed, taken 2026-07-24. Press play on the timeline to sweep the
-  window through the month, or drag it by hand.
+  The map shows one month of USGS M2.5+ earthquakes. The data is a fixed
+  copy of the official feed from 2026-07-24. Press Play on the timeline to
+  move the window through the month. You can also drag it.
 -->
 <html>
 <head>
@@ -56,8 +56,8 @@
       <div class="series-title">Time Series Visualization on OnlyMapJS</div>
     </om-widget>
 
-    <!-- A separate statistics widget watches `layers` because moving the
-         temporal window changes filter-range, not the underlying data. -->
+    <!-- This statistics widget watches `layers`, because a move of the time
+         window changes filter-range, not the data. -->
     <om-widget id="time-series-stats" position="top-left" watch="data:earthquakes layers"
                style="display:none;" aria-hidden="true">
       <style>
@@ -77,7 +77,7 @@
       </style>
       <section class="stats" aria-live="polite">
         <h3>Active date range</h3>
-        <div class="row"><span>Timespan</span><b id="timespan">—</b></div>
+        <div class="row"><span>Time span</span><b id="timespan">—</b></div>
         <div class="row"><span>Earthquakes</span><b id="event-count">—</b></div>
         <div class="row"><span>Maximum</span><b id="max-mag">—</b></div>
         <div class="row"><span>Average</span><b id="mean-mag">—</b></div>
@@ -112,9 +112,9 @@
       </script>
     </om-widget>
 
-    <!-- Time axis + playback. The margin lifts this managed bottom-center
-         widget above the story player, provider attribution, and license
-         badge at both desktop and narrow widths. -->
+    <!-- The time axis and playback. The margin puts this bottom-center
+         widget above the story player, the attribution and the license
+         badge, on wide and narrow screens. -->
     <om-widget id="time-series-controls" position="bottom-center"
                style="display:none; margin-bottom:82px;" aria-hidden="true"
                watch="data:earthquakes">
@@ -147,7 +147,7 @@
       <section class="timeline">
         <div class="headline">
           <strong>Earthquakes through time</strong>
-          <span id="window-label">Loading monthly series…</span>
+          <span id="window-label">Loading the month of data…</span>
         </div>
         <div class="controls">
           <button id="play" type="button" aria-label="Play earthquake timeline">▶ Play</button>
@@ -277,9 +277,9 @@
       </script>
     </om-widget>
 
-    <!-- Capability tour. Each card contains a small, highlighted excerpt
-         from the real markup/script above; the tour explains the page by
-         showing the code that actually powers it. -->
+    <!-- The tour. Each card shows a short, highlighted part of the real
+         markup or script above. The tour explains the page with the code
+         that runs it. -->
     <om-overlay id="time-series-intro" anchor="[12, 18]" anchor-offset="center" visible="false">
       <style>
         .card { width:min(390px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
@@ -287,7 +287,7 @@
                 box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13px/1.4 system-ui,sans-serif;
                 text-align:center; }
       </style>
-      <div class="card">OnlyMapJS makes time series visualizations easy and flexible.</div>
+      <div class="card">OnlyMapJS shows data that changes over time.</div>
     </om-overlay>
 
     <om-overlay id="time-series-layer-card" anchor="[12, 18]" anchor-offset="center" visible="false">
@@ -304,7 +304,7 @@
         @media (max-width:700px) { .card { transform:translate(0,35px); } }
       </style>
       <div class="card">
-        <div class="caption">This layer was constructed using the <code>om-layer</code> component.</div>
+        <div class="caption">The <code>om-layer</code> element makes this layer.</div>
         <pre><code><span class="tag">&lt;om-layer</span> <span class="attr">id</span>=<span class="value">"earthquakes"</span>
   <span class="attr">type</span>=<span class="key">"GeoJsonLayer"</span>
   <span class="attr">data</span>=<span class="value">"usgs-earthquakes.geojson"</span>
@@ -376,7 +376,7 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>, 
                 box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13px/1.4 system-ui,sans-serif;
                 text-align:center; }
       </style>
-      <div class="card">Let's see it in action now:</div>
+      <div class="card">Now see it work:</div>
     </om-overlay>
 
     <om-overlay id="time-series-cta-card" anchor="[12, 18]" anchor-offset="center" visible="false">
@@ -393,7 +393,7 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>, 
         @media (max-width:700px) { .card { grid-template-columns:1fr; width:min(340px,calc(100vw - 32px)); } }
       </style>
       <div class="card">
-        <div>Try it today: Check out OnlyMapJS on npm at <span class="package">@nika-js/onlymap</span></div>
+        <div>Install OnlyMapJS from npm: <span class="package">@nika-js/onlymap</span></div>
         <pre><code><span class="command">npm install</span> <span class="package-code">@nika-js/onlymap</span></code></pre>
       </div>
     </om-overlay>
@@ -427,8 +427,9 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>, 
   </template>
 
   <script type="module">
-    // The story player is the one persistent control. Everything it explains
-    // starts hidden, then appears at the same timestamp as its code card.
+    // The story player is the only control that is always visible. Each
+    // part that the tour explains starts hidden. It appears at the same time
+    // as its code card.
     await customElements.whenDefined("om-story");
     const tour = document.querySelector("#time-series-tour");
     const callToAction = document.querySelector("#time-series-cta-card");
@@ -452,8 +453,9 @@ ctx.<span class="method">emit</span>(<span class="value">"filter-layer"</span>, 
       const { t, state } = event.detail;
       revealStage(t);
 
-      // Crossing into the final beat presses the real temporal controller.
-      // Rewinding the story stops only a scrub that the story itself began.
+      // At the last step, the story presses Play on the real timeline.
+      // If you rewind the story, it stops the timeline only if the story
+      // started it.
       if (t < 17000 && storyStartedScrub) {
         const button = timelineButton();
         if (button?.getAttribute("aria-label") === "Pause earthquake timeline") button.click();

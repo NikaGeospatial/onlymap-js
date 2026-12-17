@@ -121,8 +121,8 @@
         <div class="row"><span>Fastest</span><b id="fast">—</b></div>
         <div class="ramp"></div>
         <div class="ticks"><span>ground</span><span>15k</span><span>30k</span><span>40k ft</span></div>
-        <div class="tip">Drag with the right mouse button, or hold <kbd>Ctrl</kbd> and
-          drag, to tilt and rotate. Press ▶ for the tour.</div>
+        <div class="tip">To tilt and rotate, drag with the right mouse button. You
+          can also hold <kbd>Ctrl</kbd> and drag. Press ▶ to start the tour.</div>
       </section>
       <script type="om/widget">
         this.watch = ["data:flights", "layers"];
@@ -154,7 +154,7 @@
     <om-behavior on="hover" layer="flights" action="show-tooltip" template="#plane-tip"></om-behavior>
 
     <om-widget type="attribution"
-               text="Live ADS-B © airplanes.live contributors · aircraft positions are broadcast by the aircraft themselves"
+               text="Live ADS-B © airplanes.live contributors · the aircraft broadcast their own positions"
                position="bottom-start"></om-widget>
 
     <om-fallback>

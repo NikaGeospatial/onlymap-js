@@ -1,6 +1,6 @@
 # React
 
-OnlyMapJS ships a first-party React adapter: **`@nika-js/onlymap/react`**. It gives you real components and a typed hook — no HTML strings, no `<om-*>` elements, no expression language:
+OnlyMapJS ships a first-party React adapter: **`@nika-js/onlymap/react`**. It gives you real components and a typed hook — no HTML strings, no `<om-*>` elements. Accessors are plain functions (the same expression strings as the HTML attributes are accepted too, for porting a map written in HTML):
 
 ```tsx
 import { OmMap, OmLayer, OmWidget, OmOverlay, useOmMap } from "@nika-js/onlymap/react";
@@ -40,7 +40,8 @@ The same architecture means the two authoring surfaces share every contract: lay
 | Accessors | `get-fill-color="scale($mag, …)"` | `getFillColor={d => …}` — plain functions, no trust step |
 | Interactions | `<om-behavior on="click" …>` | `onClick={…}` on `<OmLayer>` |
 | Toggle / filter a layer | `toggle-layer` / `filter-layer` actions | state → `visible` / `filterRange` props |
-| Widgets | `<om-widget type="legend">` / `<script type="om/widget">` | `<OmWidget>` + your JSX + `useOmMap()` |
+| Built-in widgets | `<om-widget type="legend" interactive>` | `<OmWidget type="legend" interactive onToggleLayer={…} />` — the same widget; what it changes comes back as a callback |
+| Your own widgets | `<script type="om/widget">` | `<OmWidget>` + your JSX + `useOmMap()` |
 | Popups/tooltips | `<om-overlay>` + `show-overlay` | `<OmOverlay>` (projection, rAF tracking, culling managed) |
 | Highlight a feature | `highlight-feature` action | `highlightedObjectIndex` prop (deck.gl-idiomatic) |
 | Your own edit tools (drag handles) | `map.handles.add({ at, drag })` | `<OmHandle at={…} onDrag={…} />`, or `ref.current.handles` |
@@ -48,9 +49,15 @@ The same architecture means the two authoring surfaces share every contract: lay
 | A swipe between two layers in one map | `swipe="left"` / `swipe="right"` on two `<om-layer>`s | `<OmLayer swipe="left" />` + `<OmMap swipePosition={…} onSwipe={…} />` |
 | Snapping for a drawing tool | `snap="vertex edge midpoint"` on `<om-map>` | `<OmMap snap="vertex edge midpoint" onMapPoint={…} onSnap={…} />`, or `controller.setSnap()` / `snapAt(pixel)` |
 | Draw widget | `<om-widget type="draw">` | `<OmDrawToolbar />` with `<OmDraw />`, or `useOmDraw()` / `controller.draw` |
-| Stories | `<om-story>` | HTML-manifest only for now |
+| Text pins | `<om-pin>` children; the reader's edits change the document (one undo step each) | `<OmPin>` children, controlled: the reader's edits come back through `onChange` / `onDelete` / `<OmMap onPinAdd>` and your state draws them |
+| Placing pins (Text tool) | `<om-widget type="draw" modes="… text">` | `<OmDrawToolbar modes={[…, "text"]} />`, or `controller.draw.setMode("text")` |
+| Edit a layer's loaded features | `<om-layer editable id-field="…">` + the draw widget's Edit and Save | `<OmLayer editable idField="…" onEdit={(next) => setFeatures(next)} />` + `useOmEdit()` (your own Edit / Undo / Save buttons), or `controller.edit` |
+| Save edited layers | the draw widget's Save, `map.saveEdits()` | `useOmEdit().saveEdits()` / `controller.saveEdits()` — or, with `onEdit`, your own state is the edited data |
+| Measure widget (distance, area, volume, profile) | `<om-widget type="measure">` + the `om-measure` event | `<OmMeasureToolbar onMeasure={…} />`, `<OmMeasure mode units onMeasure />`, or `useOmMeasure()` / `controller.measure` |
+| Stories | `<om-story>` + `<om-step>`s, `<om-widget type="player">` | `<OmStory story={{ id, steps: [...] }} />` + `useOmStory()` + `<OmStoryPlayer />`, or `controller.story(descriptor)` — a step is an `<om-step>`'s attributes as a camelCase object |
+| Print layouts | `<om-cartograph>` with an inline `<om-map>` in each `<om-frame>` | `<OmCartograph>` with an `<OmMap>` in each `<OmFrame>` (`@nika-js/onlymap/react/cartograph`) |
 
-Actions that mutate manifest attributes (`toggle-layer`, `show-overlay`, `fade`, story actions…) are deliberately **not dispatched** on the React path — you'll get a console warning pointing you at props/state instead. The draw actions (`draw-mode`, `draw-commit`, `draw-delete`, `draw-clear`, `draw-save`) and `undo` / `redo` do work: `controller.draw` answers them. Camera actions (`fly-to`, `zoom-in`/`-out`, `zoom-to-feature`), channel effects (`pulse`, `populate`), and your own `OmMap.registerAction` handlers all work.
+Actions that mutate manifest attributes (`toggle-layer`, `show-overlay`, `fade`, `set-crs`…), are deliberately **not dispatched** on the React path: each logs a console warning that names what to do instead, usually a prop. The draw actions (`draw-mode`, `draw-commit`, `draw-delete`, `draw-clear`, `draw-save`) and `undo` / `redo` work: `controller.draw` answers them, and on a map with an `editable` layer `draw-mode` `{ mode: "edit" }`, `draw-delete` and `save-edits` mean what they mean on `<om-map>` — Edit mode for the editable layers, delete the selected feature, save the edits (`controller.edit`, `controller.saveEdits()`); `undo` / `redo` walk the one history the sketch and the edits share. `add-annotation` works too: the new pin reaches `<OmMap onPinAdd>` (`onAnnotationChange` on a bare `MapController`). The measure actions (`measure-mode`, `measure-clear`, `measure-units`, `measure-config`, `measure-flat-target-plane`) work too: `controller.measure` answers them. `save-session` saves through `controller.state`, `reload-layer` calls `controller.reloadLayer()`, `set-time` and `load-more` work, `story-play` / `story-pause` / `story-seek` / `warm-tiles` reach the controller's stories (`controller.story()`), as do camera actions (`fly-to`, `zoom-in`/`-out`, `zoom-to-feature`), `pulse`, `trace` (a whole layer, or one feature drawn on with its outline, as on `<om-map>`) and your own `OmMap.registerAction` handlers.
 
 ## Component reference
 
@@ -72,7 +79,19 @@ Actions that mutate manifest attributes (`toggle-layer`, `show-overlay`, `fade`,
 | `onReady` | Renderer up + first commit + no data URL still loading. |
 | `onViewStateChange` | Every camera change, with the current `CameraState`. |
 | `onRuntimeError` | deck.gl-level failures in the structured validation shape. |
-| `ref` | The imperative handle — a `MapController`: `flyTo`, `setView`, `emit`, `getLayers`, `injectPick`, `ready` (a promise) and `isReady()`, `setMinZoom`/`setMaxPitch`/`setMaxBounds`/`setDoubleClickZoom`, `handles`, `suspend`/`resume`. |
+| `onViewChange` | The camera came to rest or was moved by code: `(view, origin)`, `origin` `"user"` or `"programmatic"`. The `om-view-changed` event's twin; unlike `onViewStateChange` it does not fire on every frame of a gesture. |
+| `onStateChange` `onTilesetLoad` `onLayerError` `onRouteResolved` `onGeoreference` | The `om-state-changed`, `om-tileset-load`, `om-layer-error`, `om-route-resolved` and `om-georeference` events' twins, with the same details. |
+| `terrain` | The `terrain` / `terrain-*` attributes' and `<om-terrain>` children's twin: a preset or DEM URL (`"mapterrain"`), or `{ source, decoder, exaggeration, tint, sources: [{ id, src, extent, minZoom, … }] }` — the `terrain-*` names without the prefix, camelCased. Resolved by the same parser as the attributes. Compared by value; omit it for no terrain. `ref.current.setTerrain(…)` takes the same. |
+| `lighting` | The `lighting` / `lighting-*` attributes' twin: `{ preset, ambient, sun, sunAzimuth, sunElevation, camera, sunDate }`. Compared by value. |
+| `effects` | The `<om-effect>` children's twin: `[{ preset: "night" }]`, `[{ preset: "riso", "grain-amount": 0.4 }, { op: "vignette", amount: 0.6 }]` (overrides keep their `"<op>-<param>"` names), or `{ module, uniforms }`. Compared by value. `ref.current.setEffectChain(…)` takes the same and `getEffectChain()` reads it back (a story's `set-effect` step replaces only the preset entry); `setEffects()` takes raw deck.gl Effects. |
+| `clipBox` `clipBoxEditing` `onClipBoxChange` | The 3D clip box, the `clip-box-min` / `clip-box-max` / `clip-box-invert` / `clip-box-highlight` attributes' twin: `{ min: [lng, lat, elevation], max: […], invert?, highlight? }` cuts every layer to what is inside (a layer opts out with `clip="off"`). `clipBoxEditing` shows its six face handles; a drag applies at once and calls `onClipBoxChange(box)` — keep the box in your state. Compared by value. `ref.current.setClipBox` / `getClipBox` / `setClipBoxEditing` / `watchClipBox`, and the `set-clip-box` / `clip-box-edit` actions, do the same. |
+| `cameraTarget` `cameraClearance` `seaSurface` | The `camera-target`, `camera-clearance` and `sea-surface` attributes' twins: orbit the ground instead of sea level, the least height above the ground in metres, and a water surface colour over terrain below sea level. Live. |
+| `onPinAdd` | `(pin, change)`: the reader placed a text pin (Text mode, Add here, `emit("add-annotation")`, or an undo bringing a deleted one back). Add it to your pins state; see [`<OmPin>`](#text-pins-ompin). |
+| `validate` `onValidation` | Live validation, the `validate` attribute's twin: `true` shows the same error panel `<om-map validate>` shows (a badge that opens the problems, each with its fix); `"silent"` only reports. Your `<OmLayer>` props are checked as `OmMap.validate` checks a manifest — `OmMap.validateDescriptors(descriptors)` runs the same validator on them — and merged with what the map reported while running; each run reaches `onValidation({ valid, errors, warnings })`. `ref.current.validate()` returns the report on demand. A function accessor is not checked (it is what draws); an expression string is, and one that does not compile is reported and left out, as on `<om-layer>`. |
+| `mapId` `telemetry` | The `map-id` and `telemetry` attributes' twins. A React map sends the same anonymous map-ready usage beacon an `<om-map>` sends (marked `frontend: "react"`; a headless map never does); `telemetry="off"` stops it for this map, `OmMap.configureTelemetry({ disabled: true })` everywhere. What it contains: docs/telemetry.md. |
+| `hoverPick` `pickCursor` `widgetsDim` | The `hover-pick`, `pick-cursor` and `widgets-dim` attributes' twins: hover-pick cadence (`"rest"` default, `"continuous"`, `"off"`, or a throttle in ms), the cursor over a pickable feature (default `"pointer"`), and `"off"` to stop a widget slot dimming while an open `<OmOverlay>` covers it. Live. |
+| `referenceScale` | The `reference-scale` attribute's twin: the scale millimetre-authored geometry transforms resolve against, `"1:50000"` or `50` (ground metres per paper millimetre). Read when the map mounts. |
+| `ref` | The imperative handle — a `MapController`: `flyTo`, `setView`, `emit`, `getLayers`, `injectPick`, `injectMapPoint`, `injectDragPick`, `getDiagnostics()`, `renderInfo()` (how the map draws right now: the renderer and each layer's path — Mercator, GPU or CPU on a projected map — as on `<om-map>`), `getBasemap()` (what the map draws as its basemap, a story step's included), `watchState`, `exportRegion3D`, `inspectTerrain()` (the terrain tiles' steps and no-data heights, as on `<om-map>`), `validate()`, `reloadLayer`, `attributions()`, `ready` (a promise) and `isReady()`, `setMinZoom`/`setMaxPitch`/`setMaxBounds`/`setDoubleClickZoom`, `handles`, `suspend`/`resume`. |
 
 `suspend()` releases the map's live fetch/poll/socket handles without discarding
 its layers or camera — the app-background hook for a WebView or native shell.
@@ -152,16 +171,63 @@ To use a control of your own instead of the built-in divider, hide it with CSS (
 - Any deck.gl prop in camelCase — accessors as plain functions. deck.gl ignores accessor *identity*, so pass `updateTriggers={{ getFillColor: theme }}` when an accessor's output changes.
 - `label` / `color` — legend metadata (`ctx.layers`).
 - `swipe` — `"left"` or `"right"`: draw this layer on that side of the map's swipe divider only. See [Swipe comparison](#swipe-comparison).
+- `maxFeatures`, `transforms`, `anchor` — the `max-features` attribute, the `<om-transform>` children (in order) and `anchor="surface"`.
+- `highlightedId` — highlight the row with this feature id, the `highlighted-id` attribute's twin (what `highlight-feature` sets); `highlightedObjectIndex` is the index form.
+- Where deck names a prop differently from the attribute, either name works: COGLayer `src` or `geotiff`, `min`/`max` or `rescaleMin`/`rescaleMax`, `nodata` or `nodataOverride`, `maxCacheBytes` or `maxCacheByteSize`; ImageOverlay `depthTest`; Tile3DLayer `tileset` or `data` (the root URL goes to deck unfetched), `maximumScreenSpaceError`. Deck's name wins if both are given.
 - `filterField` / `filterRange` (+ soft range, category) — GPU filtering, same wiring as the HTML attributes.
 - `onClick` / `onHover` — picks on this layer, object already flattened/materialized. `onHover(null)` = pointer left.
+- `onDrag` — continuous picks on this layer while the pointer drags across it (`<om-behavior on="drag">`); the selection does not change.
+- `color` — the layer's colour: fills it (`getFillColor`, or `getColor` on line and icon types) unless you set that accessor, and is its legend swatch, as on `<om-layer>`; `radius` likewise sizes a ScatterplotLayer.
 
 ### `<OmWidget>`
 
-A positioning shell: one of the eight logical, RTL-aware managed slots (`top-start`, `top-center`, `top-end`, `center-start`, `center-end`, `bottom-start`, `bottom-center`, `bottom-end`), a legacy corner alias, or `manual`, plus your JSX. Same-slot widgets stack with flush edges and a shared gap. At map widths ≤640px, managed widgets move into accessible per-side drawers; set `fold="never"` on essential controls, `widgetsFold={false}` on `<OmMap>` to opt out, or customize `--om-widget-fold-breakpoint`. Provider attribution is an in-flow member of `bottom-end`; the license badge is an in-flow member of `bottom-start`, so required chrome and your JSX never cover each other. The shell re-enables pointer events over the map.
+With a `type`, a built-in widget (next section). Without one, a positioning shell: one of the eight logical, RTL-aware managed slots (`top-start`, `top-center`, `top-end`, `center-start`, `center-end`, `bottom-start`, `bottom-center`, `bottom-end`), a legacy corner alias, or `manual`, plus your JSX. Same-slot widgets stack with flush edges and a shared gap. At map widths ≤640px, managed widgets move into accessible per-side drawers; set `fold="never"` on essential controls, `widgetsFold={false}` on `<OmMap>` to opt out, or customize `--om-widget-fold-breakpoint`. Provider attribution is an in-flow member of `bottom-end`; the license badge is an in-flow member of `bottom-start`, so required chrome and your JSX never cover each other. The shell re-enables pointer events over the map.
+
+### Built-in widgets: `<OmWidget type="…">`
+
+The widgets `<om-widget type="…">` offers, in React: give `<OmWidget>` a `type` and it renders that widget — the same implementation, so the same DOM, look and theming (`--om-widget-*`) as the HTML page. Its attributes are props, camelCase (`dateStyle`, `seriesField`) or in their HTML spelling (`date-style="date"`); `true` is a bare attribute, a list is space-separated. Placement is the shell's: slots, `order`, `fold`, hide-all, and the button clustering `<om-map>` does (adjacent `zoom-controls`, `undo-redo` and `widgets-toggle` in one slot share one control group; `cluster={false}` opts one out). `attribution` and `widgets-toggle` stay visible under `widgetsHidden`.
+
+```tsx
+const [visible, setVisible] = useState({ quakes: true, faults: true });
+const [basemap, setBasemap] = useState("positron");
+
+<OmMap basemap={basemap}>
+  <OmLayer id="quakes" type="ScatterplotLayer" data={quakes} label="Quakes" color="#e74c3c" visible={visible.quakes} />
+  <OmLayer id="faults" type="GeoJsonLayer" data={faults} label="Faults" visible={visible.faults} />
+  <OmWidget type="legend" title="Layers" interactive position="top-start"
+            onToggleLayer={(id, next) => setVisible((v) => ({ ...v, [id]: next }))} />
+  <OmWidget type="zoom-controls" position="top-end" />
+  <OmWidget type="basemap-switcher" options={["positron", "dark-matter"]} position="top-end" onBasemapChange={setBasemap} />
+  <OmWidget type="scale-bar" units="imperial" position="bottom-start" />
+</OmMap>
+```
+
+**What a widget changes is your state.** On `<om-map>` the interactive legend writes `visible="false"` onto the `<om-layer>`; a React map has no such element — the layer's visibility is your prop. So the actions that edit the document come back to you, each as a typed callback handed the next value to render:
+
+| Widget | Callback | Render it with |
+|---|---|---|
+| `legend` (`interactive`), `layer-switcher` | `onToggleLayer(layerId, visible)` | `<OmLayer visible>` |
+| `filter`, `time-slider` (with `layer` + `field`) | `onFilterChange(layerId, { field, range?, categories? })` | `<OmLayer filterRange>` / `filterCategories` |
+| `basemap-switcher` | `onBasemapChange(basemap)` | `<OmMap basemap>` |
+| `lighting` | `onLightingChange(lighting \| null)` — merged as `set-lighting` merges attributes | `<OmMap lighting>` |
+| `effects` | `onEffectsChange(effects)` — the one preset entry swapped, the rest of the chain kept | `<OmMap effects>` |
+| `widgets-toggle` | `onWidgetsHiddenChange(hidden)` | `<OmMap widgetsHidden>` |
+
+`onAction(event, payload)` hears every action a widget emits (the `data-emit` / `ctx.emit` name and payload), before anything else. A state action with neither its callback nor `onAction` logs one console warning naming the prop to add, and changes nothing. The other actions the map performs itself, as `controller.emit` does: `zoom-in`/`zoom-out`, `undo`/`redo` (on the sketch, which `ctx.history` reports), `set-time`, camera actions, your registered actions.
+
+Each widget reads the map's current state as on `<om-map>`: layers, legends and visibility from your `<OmLayer>`s, the basemap, lighting and effects from `<OmMap>`'s props (it re-renders when they change), the selection, the viewport, the clock.
+
+- **Widgets that come with a child element in HTML:** `vega-lite` takes its spec as `spec={{ mark: "bar", … }}` (the `<script type="application/json">`); `dynamic-chart` takes `spec` and plots `data={series}` on every change (or listens for `on="<event>"` dispatched on the `<OmMap>` element, reading `detail[seriesField]`). Vega loads from its CDN on first use, as in HTML.
+- **`feature-inspector`** shows `selection.properties` — what a `pick-features` 3D-tiles layer (a BIM model, CityJSON, photogrammetry) resolves on pick; on other layers it keeps its placeholder, as in HTML.
+- **`time-slider`** works through `type`, all three modes; `<OmTimeSlider>` below is the React-native clock control.
+- **Your own registered widgets** (`registerWidget("my-panel", impl)`) render through `<OmWidget type="my-panel">` too, as long as they read `ctx` and their own attributes — `host.closest("om-map")` reaches a stand-in that answers `basemap`, `lighting*`, `widgets-hidden` and `:scope > om-effect[preset]`, not a live `<om-map>`.
+- `clip-box` shows `<OmMap clipBox>` and reports through `onClipBoxChange(box | null)` (Clear is `null`) and `onClipBoxEditingChange(editing)` — feed them to `clipBox` / `clipBoxEditing`.
+- **The BIM panels** `ifc-browser` / `ifc-legend`, `ifc-loader` and `ifc-clash` work through `<OmWidget type>` too. They read and write `<om-layer>` elements (isolate, hide and ghost are attributes; a loaded model is new elements), so on a React map they run on the controller's layer stage — stand-ins of your `<OmLayer>`s, the same stage a story's steps write to: what they change is laid over your props (your state is never written), and a model the loader adds is drawn after your layers. `feature-inspector` / `ifc-inspector` work as they are.
+- **Not available through `type`** (a console warning names the route): `draw` (use `<OmDrawToolbar>`), `measure` (use `<OmMeasureToolbar>`), `player` (use `<OmStoryPlayer>`).
 
 ### Time: `<OmMap time>`, `<OmTimeSlider>`
 
-One clock for several layers (full reference: [time.md](time.md)). `<OmWidget>` places your own JSX and cannot host the HTML `time-slider` widget, so React has its own pieces:
+One clock for several layers (full reference: [time.md](time.md)). `<OmWidget type="time-slider">` hosts the HTML widget; React also has its own pieces:
 
 ```tsx
 import { OmMap, OmLayer, OmWidget, OmTimeSlider } from "@nika-js/onlymap/react";
@@ -181,6 +247,7 @@ const SCENES = [
 ```
 
 - `<OmMap time>` — the clock: an ISO 8601 date or datetime string, a `Date`, or epoch milliseconds. Applied when its value changes, as `swipePosition` is: the slider or `controller.setTime` can move the clock away from it, and a re-render with the same value does not pull it back, so keep it in state from `onTimeChange` if you render from it. Leave it out and `<OmTimeSlider>` or `controller.setTime` owns the clock.
+- `<OmMap onBasemapChange={(basemap) => …}>` — fires when what the map draws as its basemap changes: your `basemap` prop, or a story's `set-basemap` step laying its own over yours (and the rewind back). Read what a story shows from here; `<om-map>`'s `basemap` attribute is the HTML twin.
 - `<OmMap onTimeChange={(time, timeline) => …}>` — fires when the clock moves or a layer is given its own time, once the layers have been resolved against it. `time` is an ISO string or `null`.
 - On `<OmLayer>`: `timeField` (+ `timeWindow`, `timeUnit`) for rows with a timestamp; `scenes={[{ time, src }]}` or `src` with `{time}` plus `times` for a COG series; `times` (+ `timeDimension`) for a Zarr cube; `time` to pin one layer.
 - `<OmTimeSlider>` — play, pause and scrub. Props: `layers` (ids to move instead of the map's clock), `step` (an ISO duration, `"P1D"`), `duration` (milliseconds for one play-through), `loop`, `title`, `formatTime(time)`, `className`, `style`. It renders nothing until a layer is on the clock.
@@ -193,18 +260,19 @@ A stepped layer shows its latest instant at or before the clock and nothing befo
 
 Anchored HTML at a projected coordinate, culled off-screen/behind-globe, tracked per frame outside React renders:
 
-- `anchor={[lng, lat]}` — static, or `anchorFrom="selection"` (+ `layer="id"` to scope which picks move it).
+- `anchor={[lng, lat]}` — static, or `anchorFrom="selection"` (+ `layer="id"` to scope which picks move it; an empty pick — the pointer leaving, a click on empty map — closes it whatever its layer), or `anchorLayer="regions"` + `anchorFeatureId="mission"` to sit on a feature (a polygon's box centre, a point itself) and follow the data — a function child then gets that feature as `selection.object` (the `anchor-layer` / `anchor-feature-id` attributes).
+- `clipToMap` — hide when the overlay's own box would spill past the map, not only when its anchor leaves it (the `clip-to-map` attribute).
 - Children: static JSX, or `(selection) => JSX` to render the picked feature.
 - `anchorOffset` — attachment point (default `bottom-center`).
 - `interactive={false}` for hover-following tooltips (lets the pointer reach the canvas underneath).
 
 ### `useOmMap(watch?)`
 
-Returns the typed `RuntimeContext`: `layers`, `viewport` (bounds/zoom/center/project), `selection`, `emit`, `data()`, `dataInViewport()`, `stats()`. The watch list re-renders the component when a token fires: `"viewport"`, `"selection"`, `"layers"`, `"time"`, `"data:<layerId>"`, `"state:<key>"`. No list = read-once.
+Returns the typed `RuntimeContext`: `layers`, `viewport` (bounds/zoom/center/project), `selection`, `emit`, `data()`, `dataInViewport()`, `stats()`. The watch list re-renders the component when a token fires: `"viewport"`, `"selection"`, `"layers"`, `"time"`, `"features"`, `"data:<layerId>"`, `"state:<key>"`. No list = read-once.
 
-**Sessions.** `controller.state` is the same object as an `<om-map>`'s `map.state`: `get()` returns the whole session (on this front-end, the camera and any parts you `register`), `set(session)` restores one, and `load(url?)` / `save({ mode? })` read and write it as a file through `OmMap.configureData` / `OmMap.configureSave` (`kind: "session"` requests). The `<om-state>` element and the document parts (`overrides`, `story`) are HTML-only — in React, your own state already owns layer visibility and filters.
+**Sessions.** `controller.state` is the same object as an `<om-map>`'s `map.state`: `get()` returns the whole session (on this front-end, the camera, the sketch once the draw tools are used, the edits the library holds for `editable` layers without `onEdit`, and any parts you `register`), `set(session)` restores one, and `load(url?)` / `save({ mode? })` read and write it as a file through `OmMap.configureData` / `OmMap.configureSave` (`kind: "session"` requests). Once a story with an `id` is added, the `story` part (each story's position; restore seeks there, paused) is in the session too. `<OmSession>` is the `<om-state>` element's twin, running the same code: `<OmSession storage="browser" />` keeps the session in this browser and saves it a moment after each change; `<OmSession src="./today.json" autosave />` reads a file on mount and saves through `configureSave`; `onLoad`, `onSave`, and `ref.current.save()` / `load()` for a Save button. `controller.watchState(fn)` hears every part change. The `overrides` document part are HTML-only — in React, your own state already owns layer visibility and filters.
 
-**Exporting features.** `<OmDrawToolbar exportFormats={[…]}>` and `draw.export()` download the sketch. For features your own state holds: `OmMap.exportFeatures(features, "geojson", { name: "sketch" })` downloads it, and `OmMap.encodeFeatures(...)` returns `{ blob, filename }` for your own upload or save dialog (`OmMap` here is the object from `@nika-js/onlymap`, not the component). KML and Shapefile are optional drivers, registered once at startup: `import { kmlFormat, shapefileFormat } from "@nika-js/onlymap/export-formats"`, then `OmMap.registerExportFormat(kmlFormat)` and `OmMap.registerExportFormat(shapefileFormat)`. After that `"kml"` and `"shapefile"` work as the second argument. A Shapefile download is a ZIP with one layer per kind of geometry.
+**Exporting features.** `<OmDrawToolbar exportFormats={[…]}>` and `draw.export()` download the sketch; `<OmDrawToolbar save>` and `draw.save(mode)` save it as the draw widget's Save does (a save dialog where the browser has one). `<OmDrawToolbar export3d>` (or `"b3dm"`) adds "Export 3D": the 3D Tiles content inside the last drawn polygon, as GLB — `ref.current.exportRegion3D({ format, ring? })` without the button. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) undo and redo the sketch while focus is on the map. For features your own state holds: `OmMap.exportFeatures(features, "geojson", { name: "sketch" })` downloads it, and `OmMap.encodeFeatures(...)` returns `{ blob, filename }` for your own upload or save dialog (`OmMap` here is the object from `@nika-js/onlymap`, not the component). KML and Shapefile are optional drivers, registered once at startup: `import { kmlFormat, shapefileFormat } from "@nika-js/onlymap/export-formats"`, then `OmMap.registerExportFormat(kmlFormat)` and `OmMap.registerExportFormat(shapefileFormat)`. After that `"kml"` and `"shapefile"` work as the second argument. A Shapefile download is a ZIP with one layer per kind of geometry.
 
 **Drag handles.** `<OmHandle>` puts a handle on the map that a reader drags: move a marker, resize a radius, lift a height. It is controlled, like an input: `at` says where it sits, `onDrag` says where it was dragged, and you move it by updating your own state. The same state usually feeds an `<OmLayer>`, so the shape follows the handle.
 
@@ -223,13 +291,13 @@ const site = useMemo(() => [{ at: centre }], [centre]);
 </OmMap>
 ```
 
-- Props: `at` (`[lng, lat]` or `[lng, lat, height]`; `null` hides it), `axis` (`"ground"`, `"up"`, or a direction `[east, north, up]`), `step` (metres), `snap`, `look` (`shape`, `size`, `color`, `label`, `cursor`, `className`), `name` (its accessible name), `guide` (shapes drawn with it: a ring, a stem), `group`, and `onStart` / `onDrag` / `onEnd` / `onCancel`.
+- Props: `at` (`[lng, lat]` or `[lng, lat, height]`; `null` hides it; or a function `({ feature }) => position`, re-run on every drag frame, commit, undo and redo — with a `target`, `feature` is the shape as the drag previews it, so a corner handle stays on its corner), `axis` (`"ground"`, `"up"`, or a direction `[east, north, up]`), `step` (metres), `snap`, `look` (`shape`, `size`, `color`, `label`, `cursor`, `className`), `name` (its accessible name), `guide` (shapes drawn with it: a ring, a stem), `group`, and `onStart` / `onDrag` / `onEnd` / `onCancel`.
 - The event carries `position` and `startPosition` (`[lng, lat, height]`), `delta` in metres, `value` (metres along the axis), `pixel`, `keys` and `snapped`.
 - The map does not pan while a handle is dragged. Handles are real buttons: Tab reaches them and the arrow keys move them.
 - **Escape cancels a drag** and calls `onCancel`. Put your state back there (the event's `startPosition` is where the drag began): the application owns the data, so the library cannot undo it for you.
 - A `label` may change on every render (it usually shows the value being dragged). Changing `axis`, `step`, `snap`, `name`, `group` or the rest of `look` replaces the handle, which ends a drag in progress, so keep those constant during one.
 - Without JSX, the `ref` has the same engine an `<om-map>` has: `ref.current.handles.add({ at: () => position, drag: (e) => … })`, with `clear()`, `refresh()` and `list()`.
-- Not available on this front-end, because they belong to `<om-map>`'s editable layers and its undo history: `target`, returning a feature from `drag`, `handles.commit()` and `handles.record()`.
+- **A handle that changes a feature.** With an `<OmLayer editable>` on the map, `target={{ layer, index }}` points a handle at one of its features, and `onDrag` returns the feature as it should now be (`e.start` is the feature when the drag began): the drag previews on the layer, is one undo step on release, and an `onEdit` layer is handed the result. A handle mounted before the layer's rows arrive waits for them. On the ref, `handles.commit([{ layer, index, feature }])` makes one change without a drag, and `handles.record(undo, redo)` puts a step of your own on the map's history.
 
 ### Drawing: `<OmDraw>`, `<OmDrawToolbar>`, `useOmDraw()`
 
@@ -244,16 +312,81 @@ const [features, setFeatures] = useState<readonly DrawFeature[]>([]);
 </OmMap>
 ```
 
+- **Several sketches.** `target` on `<OmDraw>` and `<OmDrawToolbar>` (and `useOmDraw(target)`, `controller.drawFor(target)`) names a sketch, as the draw widget's `target` does: its own shapes (layer data at `draw:<target>`), Edit mode and selection. The map has one active tool — picking one in a sketch puts the others' down — and one undo history.
 - The library holds the sketch, one per map. `onChange` hands you the shapes as GeoJSON Features (`{ type, id, geometry, properties }`; Point, LineString or Polygon) whenever the reader draws, edits, deletes or undoes. Pass them back as `features`, or pass a different array to load a saved sketch. Without `features` you read the sketch from `onChange` or `useOmDraw()`.
 - **Tools.** `"point"` places one per click. `"line"` and `"polygon"` add a vertex per click and finish on a double-click, a double-tap, Enter or the Finish button; Escape discards the shape being drawn. `"edit"`: click a shape to select it, drag a round handle to move a vertex or the square handle to move the whole shape, press Delete to remove it, Escape to deselect. Handles are buttons, so Tab and the arrow keys work. Set `doubleClickZoom={false}` so a closing double-click does not also zoom.
 - While a tool is active, clicks belong to it: `<OmLayer onClick>` handlers and the selection do not fire.
 - **Snapping.** With `snap` on `<OmMap>`, a new vertex and a dragged vertex land on nearby corners, edges and midpoints of `pickable` layers and of the sketch's own shapes. Hold Space to place one point without snapping.
 - **Undo.** Each shape drawn, each drag, each delete and a Clear is one step (`undo()`, `redo()`, `canUndo`, `canRedo`). The history covers the sketch only; the rest of your state is yours.
-- **`<OmDrawToolbar>`** props: `modes` (default `["point", "line", "polygon", "edit"]`), `position` (a widget slot, default `top-start`), `exportFormats` (`["geojson"]`, or with the optional drivers registered `["geojson", "kml", "shapefile"]`), `exportName`, `history` (`false` hides Undo and Redo), `labels` (replace any button's text), `className`, `style`.
+- **`<OmDrawToolbar>`** props: `modes` (default `["point", "line", "polygon", "edit"]`), `position` (a widget slot, default `top-start`), `exportFormats` (`["geojson"]`, or with the optional drivers registered `["geojson", "kml", "shapefile"]`), `exportName`, `save` (a Save button, the draw widget's: `true` saves the sketch as GeoJSON through the browser's save dialog where it has one, else a download; `"download"` or `"file-system"` for one only; while editing it saves the layer's edits, and beside an `<OmSession>` the session, with an Export button for the sketch), `history` (`false` hides Undo and Redo), `labels` (replace any button's text), `className`, `style`.
 - **`<OmDraw>`** props: `mode` and `onModeChange` (control the tool yourself instead of using the toolbar), `features`, `onChange`, `onSelect`, `fillColor`, `lineColor`, and `show={false}` to draw the shapes yourself with `<OmLayer data="draw:sketch" … />`.
 - **`useOmDraw()`** returns the sketch as state (`mode`, `features`, `pending`, `selected`, `canUndo`, `canRedo`) and the controls (`setMode`, `finish`, `cancel`, `deleteLast`, `clear`, `select`, `deleteSelected`, `undo`, `redo`, and `draw` for the rest), for a toolbar of your own. It re-renders when those values change, not on pointer moves.
 - Outside React the same thing is `controller.draw` (`draw.setMode("polygon")`, `draw.features`, `draw.setFeatures(list)`, `draw.watch(fn)`, `draw.export("kml")`). The `draw-mode`, `draw-commit`, `draw-cancel`, `draw-delete`, `draw-clear`, `draw-save`, `undo` and `redo` actions are answered by it, and the sketch is the `"draw"` part of `controller.state`.
-- Not available in React: text pins placed by the reader (the HTML draw widget's Text mode), edits to an `editable` layer's loaded features, and inserting a vertex on an edge. A shape with more than 200 vertices gets the move handle only.
+- **Text mode** (`modes={[…, "text"]}`, off by default as on the HTML widget) places and edits text pins: see [`<OmPin>`](#text-pins-ompin). While it is on, the toolbar adds Add here, Edit text and Move, and Delete removes the selected pin. Edit mode also moves, edits and deletes `editable` pins. `useOmDraw()` adds `selectedPin`, `addPinHere()`, `editPinText()` and `movePin()`.
+- Not available in React: nothing the HTML draw widget has: text pins are `<OmPin>`, and a layer's own features are edited through `<OmLayer editable>`. A shape with more than 200 vertices gets handles on the vertices in view (up to 200, nearest the centre), chosen again when the camera settles: zoom in on the part to reshape. Neither front-end inserts a vertex on an edge yet. To edit a layer's own features (not the sketch), see the next section.
+
+### Editing a layer's features: `<OmLayer editable>`, `useOmEdit()`
+
+What `<om-layer editable>` and the draw widget's Edit mode give an HTML page: the reader presses a feature of the layer to select it, drags a vertex to reshape it, drags the shape to move it, and presses Delete to remove it, with undo and redo. In React the application usually owns its data, so the layer is **controlled**: `onEdit` hands you every feature of the layer after each change, and you pass them back as `data`.
+
+```tsx
+import { useState } from "react";
+import { OmMap, OmLayer, OmWidget, useOmEdit, type FeatureRow } from "@nika-js/onlymap/react";
+
+function EditButtons() {
+  const edit = useOmEdit();
+  return (
+    <OmWidget position="top-end">
+      <button aria-pressed={edit.active} onClick={() => edit.setActive(!edit.active)}>Edit</button>
+      <button disabled={!edit.selected} onClick={edit.deleteSelected}>Delete</button>
+      <button disabled={!edit.canUndo} onClick={edit.undo}>Undo</button>
+      <button disabled={!edit.canRedo} onClick={edit.redo}>Redo</button>
+    </OmWidget>
+  );
+}
+
+const [parcels, setParcels] = useState<FeatureRow[]>(initialParcels);
+
+<OmMap center={[103.82, 1.35]} zoom={15} snap="vertex edge">
+  <OmLayer id="parcels" type="GeoJsonLayer" data={parcels} editable idField="parcel_id"
+           onEdit={(next, change) => setParcels(next)} getFillColor={[30, 90, 220, 120]} />
+  <EditButtons />
+</OmMap>
+```
+
+- **Edit mode** is a switch: `useOmEdit().setActive(true)` (or `controller.edit.setActive(true)`). While it is on, a press on a feature of an `editable` layer selects it and is not an `onClick`; one handle per vertex appears; a drag on a handle reshapes the feature, a drag on the shape moves it, and the map does not pan. Delete or Backspace removes the selected feature, Escape deselects, a click on open map deselects. Mouse, touch and pen. Drags follow `<OmMap snap>`. Turning Edit mode on puts a sketch tool (`<OmDraw>`) down, and picking a sketch tool turns it off: a press is either a vertex or a selection.
+- **`onEdit(next, change)`** runs once per committed change — a drag when it is released, a delete, an undo, a redo. `next` is every feature of the layer as it should now be; untouched features are the same objects you passed. `change` is `{ layer, cause: "edit" | "undo" | "redo", modified: [{ index, feature, before }], added: [{ index, feature }], removed: [{ index, feature }] }` — enough to send one feature to a server instead of the whole layer. Treat `next` as immutable.
+- **What the map shows** is `data`. Between an edit and the render that passes `next` back, the map keeps showing `next`, so nothing flickers; whatever `data` you pass next wins (to refuse an edit, pass a different array). The selection follows its feature through the round trip.
+- **Undo and redo** are the map's: `useOmEdit()` → `undo`, `redo`, `canUndo`, `canRedo`, one history with the sketch's steps. A step is replayed onto your rows as they are when it runs, finding each feature by `idField`, else its own `id`, else its content — so a feature your app added meanwhile stays. Give the layer an `idField` (or feature ids) when your app also changes the features itself.
+- **`useOmEdit()`** returns `{ active, selected, dirty, canUndo, canRedo, setActive, select, deleteSelected, undo, redo, saveEdits, reloadLayer, edit }` and re-renders when those change, not on pointer moves. `selected` is `{ layer, index, feature }`; `select(layer, index)` selects from code (a list beside the map).
+- **Without `onEdit`** the library keeps the layer's edits, exactly as `<om-layer editable>` does: the map shows them, `dirty` lists the layer, `useOmEdit().saveEdits({ mode })` saves them — `"overwrite"` calls the handler you registered with `OmMap.configureSave` (the `LayerSaveRequest` has the edited `features`, `sourceUrl`, `etag`, `toBlob()`), `"copy"` downloads GeoJSON, `"ask"` (default) offers both in a dialog on the map. A successful save folds the edits in and ends their undo. `reloadLayer(id)` fetches a URL layer again and re-applies unsaved edits to the new rows (an edit whose feature the file changed is dropped and reported: the file wins); `reloadLayer(id, { discardEdits: true })` drops them. While there are edits neither saved nor downloaded, leaving the page asks first. The edits are the `"edits"` part of `controller.state`, so a saved session restores them. Use this form when the library should write the file; use `onEdit` when your state is the data.
+- **Large layers.** Without `onEdit`, a layer above about 250,000 vertices is drawn as its loaded rows plus a small layer of the edited features, so an edit does not rebuild the whole layer on the GPU (companion mode, as on `<om-map>`). A controlled layer hands you a new array per edit, which deck.gl draws afresh; for a very large layer, leave `onEdit` off and save with `saveEdits()`.
+- **What can be editable:** GeoJSON features loaded whole — inline, or a file URL (GeoJSON, shapefile, KML, FlatGeobuf, GeoParquet…). Not tiles, a `ws://` stream, `refresh` polling, a URL filled with the view's extent, `draw:` data or `transforms`; such a layer is reported once and drawn as it is. Coordinates handed over are longitude/latitude, so a controlled layer's `data` should be too (no `crs`).
+- Outside React: `controller.edit` (`setActive`, `select`, `deleteSelected`, `undo`, `redo`, `watch`, `getSnapshot`), `controller.saveEdits()`, `controller.reloadLayer(id, { discardEdits })`, and `editable` / `idField` / `onEdit` on a layer descriptor.
+- **New features.** Once Edit mode has been used, the draw tools (`<OmDrawToolbar>`, `useOmDraw()`, `controller.draw`) draw INTO the editable layer — the layer of the last feature selected, or the map's only editable one — as the HTML draw widget does: each shape becomes a feature of that layer (one undo step, reported through `onEdit` when you pass it), and Delete / Clear remove only what was drawn. `draw.drawingInto` names the layer. A map that never entered Edit mode keeps sketching.
+
+### Measuring: `<OmMeasureToolbar>`, `<OmMeasure>`, `useOmMeasure()`
+
+The tools `<om-widget type="measure">` has, for `<OmMap>`: geodesic distance and area, cut/fill volume against the terrain, and the elevation profile, with the same badges on the map and the same numbers.
+
+```tsx
+const [result, setResult] = useState<MeasureReadout | null>(null);
+
+<OmMap snap="vertex edge midpoint" doubleClickZoom={false}>
+  <OmMeasureToolbar modes={["distance", "area"]} onMeasure={setResult} />
+</OmMap>
+// result?.totalMeters, result?.areaMeters2, result?.perimeterMeters …
+```
+
+- **Tools.** `"distance"` adds a vertex per click along a line; `"area"` and `"volume"` outline a polygon. A double-click, a double-tap, Enter or `finish()` closes the shape; Escape discards it. The shape and its badges stay on the map until Clear or another tool. Pressing the active tool's button again puts it down.
+- **Results.** `onMeasure` gets the same object `<om-map>` dispatches as the `om-measure` event: `mode`, `units`, `totalMeters` and `segments` (distance), `areaMeters2` and `perimeterMeters` (area and volume), `cutMeters3` / `fillMeters3` / `netMeters3` and `profileSeries` (volume). It fires as the pointer moves while a shape is drawn, once when it closes, on a units switch and on a clear.
+- **Units.** `"metric"`, `"imperial"` or `"nautical"`; the badges and the result switch at once.
+- **Volume and profile** need terrain: set it with `ref.current.setTerrain(…)`. Outline a footprint, close it, then drag the arrow on the map up or down to set the target level. `profile` adds the elevation profile chart under the result (Vega-Lite, loaded from the CDN the first time). `density`, `swell`, `shrink`, `deadband` and `baseSurface` are the widget's attributes as props. Without terrain heights are 0 m.
+- While a tool is active, clicks belong to it: `<OmLayer onClick>` and the selection do not fire. Vertices follow `<OmMap snap>`. The map has one active tool: picking a measure tool puts a draw tool down, and the other way round.
+- **`<OmMeasureToolbar>`** props: `modes` (default `["distance", "area"]`; add `"volume"` on a map with terrain), `unitSystems` (default metric and imperial, `[]` hides the switch), `units` (the starting system), `position` (default `top-start`), `onMeasure`, `profile` and the volume settings, `labels`, `className`, `style`.
+- **`<OmMeasure>`** renders nothing: `mode` and `onModeChange` (control the tool from your own UI), `units`, `onMeasure`, and the volume settings as props. The tool goes down when it unmounts.
+- **`useOmMeasure()`** returns `{ mode, units, readout, profile }` and the controls `setMode`, `setUnits`, `finish`, `cancel`, `clear`, `configure`, `setFlatTargetPlane`, and `measure` for the rest. It re-renders on every pointer move while a shape is drawn, so keep the component that calls it small. For the result text and the volume grid as the widget words them: `measureReadoutText(readout)` and `measureVolumeSummary(readout)` from `@nika-js/onlymap`.
+- Outside React the same thing is `controller.measure` (`setMode`, `setUnits`, `clear`, `configure`, `readout`, `watch(fn)`, `getSnapshot()`), and the `measure-*` actions land on it.
 
 **Snapping for your own drawing tool.** `<OmDraw>` follows the map's `snap` on its own. An application that draws with a tool of its own instead reads clicks from `onMapPoint`, keeps the shapes in its own state and shows them in an `<OmLayer>`; `snap` makes the points it reads land exactly on existing geometry.
 
@@ -282,9 +415,138 @@ const [marker, setMarker] = useState<SnapPoint | null>(null);
 - From code: `controller.setSnap("vertex edge", { tolerance: 16 })` and `setSnap(null)`, `getSnap()`, and `controller.snapAt([x, y])`, which answers for a screen pixel without firing `onSnap` (for a drag or a pointer handler of your own). `controller.watchMapPoints(fn)` and `watchSnaps(fn)` are the same streams for a component under the map (`useOmMap()`); each returns its unsubscribe.
 - `<om-map>` lets the reader hold Space to place one point without snapping. The controller binds no keys: call `controller.setSnapSuspended(true)` and `(false)` from your own key handler.
 
-**Text pins.** The `ref` is the `MapController`, so `ref.current.setAnnotations(list)` draws text pins: each entry is an `<om-pin>`'s attributes as a camelCase object (`{ position: [lng, lat], text: "Main gate", size: "9pt", background: "#fff", align: "center-left" }`). They look exactly as `<om-pin>` pins do, appear in `snapshot()` and the SVG export, stand on terrain and wait for web fonts. Display only: reading and editing pins with the Text tool is the HTML front-end's. Memoize the list (unchanged entries are not re-read).
+**Text pins** have their own component: [`<OmPin>`](#text-pins-ompin).
 
 Reads ride React's `useSyncExternalStore` over the controller's per-token stores, so they are concurrent-rendering-safe: two components watching the same token can never observe different values in one committed frame, and the returned `ctx` keeps a stable identity until a watched token actually fires (safe to use in dependency arrays). The same stores are public — `controller.getStore(token)` — for syncing map state into Redux, MobX, Zustand, or Jotai: see [external-stores.md](external-stores.md).
+
+### Text pins: `<OmPin>`
+
+`<OmPin>` is the `<om-pin>` element as a component: a short label at a point, drawn on the map canvas, so it is in `snapshot()`, the SVG export and print, stands on terrain and waits for web fonts. Its props are the element's attributes in camelCase (`position`, `text`, `size`, `color`, `background`, `borderColor`, `fontFamily`, `fontWeight`, `align`, `offset`, `marker`, `maxWidth`, `visibleZoomRange`, `terrain`, `visible`, `editable`, `id`).
+
+It is CONTROLLED, like `<OmHandle>`: your state says where each pin is and what it says. With `editable` and an `id`, the reader can change it, and each change comes back to you to apply:
+
+```tsx
+import { OmMap, OmPin, OmDrawToolbar, type AnnotationDescriptor } from "@nika-js/onlymap/react";
+
+const [pins, setPins] = useState<AnnotationDescriptor[]>([
+  { id: "gate", position: [103.85, 1.29], text: "Main gate", editable: true },
+]);
+
+<OmMap center={[103.85, 1.29]} zoom={16} onPinAdd={(pin) => setPins((all) => [...all, pin])}>
+  {pins.map((p) => (
+    <OmPin key={p.id} {...p}
+      onChange={(next) => setPins((all) => all.map((q) => (q.id === next.id ? next : q)))}
+      onDelete={() => setPins((all) => all.filter((q) => q.id !== p.id))} />
+  ))}
+  <OmDrawToolbar modes={["text", "edit"]} />
+</OmMap>
+```
+
+- **Placing.** In the toolbar's Text mode (or `controller.draw.setMode("text")`), a click on the map opens a dialog for the text; Enter adds the pin. It reaches `<OmMap onPinAdd>` with a fresh `id`, `editable: true` and a `visibleZoomRange` from three zooms below the placing zoom, unless the reader clears "Hide when zoomed out". "Add here" places one at the map's centre (the keyboard way). `emit("add-annotation", { position, text, … })` adds one from code, through the same callback.
+- **Editing.** In Text or Edit mode, an editable pin is a button sized to its label: drag it (mouse or finger), or focus it and use the arrow keys; double-click it or press Enter to edit its text; press Delete to remove it. "Move" then a click moves the selected pin without dragging (WCAG 2.5.7). A drag is one `onChange`, at the drop; Escape during a drag puts it back and reports nothing.
+- **Callbacks.** `onChange(next, change)` gets the pin as it should now be (`change.type` is `"move"` or `"edit"`); `onDelete(pin, change)`; `onPinAdd(pin, change)`. `change.origin` is `"user"`, `"action"`, `"undo"` or `"redo"`, `change.previous` is the pin before a move or edit, and `change.annotations` is the whole list after the change.
+- **A change shows at once.** If your state does not take it, the pin goes back half a second later, as a controlled input does. Update your state in the callback itself, not after a request.
+- **Undo.** Each change is one step of the toolbar's Undo and Redo (the draw tools' history), shared with the sketch. Undoing reports the inverse through the same callbacks: an undone move is an `onChange` with the old position, an undone delete an `onPinAdd`.
+- Pins draw in mount order, above your layers and the sketch. A pin without an `id` is drawn but cannot be edited; two pins with one id: only the first can be.
+- Without JSX it is `controller.setAnnotations(list)` (camelCase entries, as above) and the `onAnnotationChange(change)` option or `controller.watchAnnotationChanges(fn)`; pass `change.annotations` back to `setAnnotations`. `controller.getAnnotations()` is the list as drawn now.
+
+### Stories: `<OmStory>`, `useOmStory()`, `<OmStoryPlayer>`
+
+What `<om-story>`, `<om-step>` and the `player` widget are on `<om-map>`, run by the same story engine — the same clock, scrub model, paced playback and story-time effects, so the same story renders the same frame through either front-end.
+
+```tsx
+const tour: StoryDescriptor = {
+  id: "tour",
+  steps: [
+    { action: "fly-to", center: [-122.5, 37.8], zoom: 13, duration: "2s" },
+    { action: "show-overlay", target: "intro", duration: "1s" },
+    { fade: true, layer: "glow", to: 0.6, duration: "800ms" },
+    { action: "filter-layer", layer: "quakes", range: [4, 10], parallel: true },
+    { action: "toggle-layer", layer: "quakes", delay: "500ms" },
+  ],
+};
+
+function Intro() {
+  const story = useOmStory("tour"); // { t, total, state, step, playing, overlays, widgetsHidden, play, pause, seek, story }
+  return <OmOverlay anchor={[-122.42, 37.77]} visible={story.overlays.intro ?? false}>Welcome</OmOverlay>;
+}
+
+<OmMap center={[-122.42, 37.77]} zoom={11}>
+  <OmLayer id="quakes" type="ScatterplotLayer" data={rows} getPosition={p} filterField="mag" filterRange={[0, 10]} />
+  <OmLayer id="glow" type="ScatterplotLayer" data={rows} getPosition={p} opacity={0} />
+  <OmStory story={tour} />
+  <Intro />
+  <OmStoryPlayer story="tour" />
+</OmMap>
+```
+
+- **A step** is an `<om-step>`'s attributes as a camelCase object: `action` (or a verb key, `{ trace: true, layer }`), `duration` / `delay` (`2000`, `"2s"`, `"800ms"`), `parallel`, and the action's payload (`layer`, `target`, `center`, `zoom`, `to`, `range`, `basemap`, `lighting`, …). Values can be typed (`center: [1, 2]`) or the attribute's text (`"[1, 2]"`). The story's own keys mirror `<om-story>`'s attributes: `id`, `loop`, `paced` (`true` or a frame rate), `pacedMaxHold`, `interrupt: "ignore"`, `autoplay`, `warmTiles`.
+- **Your props stay yours.** A step that toggles, fades, filters or highlights a layer, sets a layer attribute, or changes the basemap, clock, projection, CRS, lighting or terrain is laid over what you render while the story says so; your state is never written. `seek(0)` gives the map back exactly as you render it, and a layer prop you change meanwhile is what a rewind returns to.
+- **What you render yourself**: overlays and widgets. `useOmStory().overlays` says which overlays the `show-overlay` / `hide-overlay` steps have shown, by `target` (absent until a step says); `widgetsHidden` is true while a `set-widgets-visible` step hides them — pass it to `<OmMap widgetsHidden>` (read it from `onTick` in the component that renders `<OmMap>`).
+- **`<OmStory>`** props: `story`, `playing` (play while true, pause when it turns false; `true` on mount is autoplay), `onTick` (every tick, the `om-story-tick` twin), `onPacedTick`, `onTilesWarmed`, `onStory` (the `MapStory` handle). A new descriptor with the same `id` updates the story at its next play or seek; unmounting removes it.
+- **`controller.story(descriptor)`** returns that handle: `play()`, `pause()`, `seek(ms, { interpolateCamera })`, `advance(ms)`, `state`, `currentTime`, `duration`, `step`, `getTimeline()`, `watch(tick => …)`, `watchPacedTicks`, `setPacedCapture(cb)` (the paced recorder seam), `warmTiles()` (pre-load 3D tiles along the camera route), `update(descriptor)`, `remove()`, and `subscribe` / `getSnapshot` for any external store. `controller.getStory(id)`, `getStories()` and `watchStories()` find them; `emit("story-play" | "story-pause" | "story-seek" | "warm-tiles", { story })` reaches them as the actions reach `<om-story>`.
+- **One story plays at a time** per map, and a pointer or wheel gesture on the map pauses it (not with `interrupt: "ignore"`, a paced story, or `setDeterministic(true)`); presses on `<OmStoryPlayer>` are commands, not gestures — give your own controls `data-om-story-control` for the same.
+- **Frame by frame** (a video renderer such as onlymap-remotion): `controller.setDeterministic(true)`, then per frame `story.seek(ms, { interpolateCamera: true })`, `await controller.whenSettled()`, `await controller.snapshot()`. The same `ms` renders the same pixels whatever was rendered before — and the same pixels as the `<om-story>` version of the story.
+- **`<OmStoryPlayer>`** props: `story` (an id; default the first story), `position` (default `bottom-start`), `order`, `labels` (`{ play, pause, seek }`), `className`, `style`. For a player of your own design, read `useOmStory()`.
+
+### STAC catalogs: `stacImage()`
+
+A STAC catalog loads in React exactly as in HTML: `<OmLayer type="GeoJsonLayer" data="./stac/catalog.json" pickable />` draws every item's footprint (also an Item, a saved ItemCollection, a stac-geoparquet file, or a STAC API search URL). The HTML `show-stac-asset` action writes attributes on an `<om-layer>`, so it does nothing here; open a clicked item's image with `stacImage()` and a `COGLayer` you render:
+
+```tsx
+import { stacImage, type StacImage } from "@nika-js/onlymap";
+
+const [image, setImage] = useState<StacImage | null>(null);
+
+<OmMap center={[-112.17, 36.2]} zoom={9}>
+  {image && <OmLayer id="image" type="COGLayer" {...image.layerProps} />}
+  <OmLayer id="scenes" type="GeoJsonLayer" data="./stac/catalog.json" pickable
+           onClick={(s) => {
+             const found = stacImage(s.object);
+             if ("error" in found) console.warn(found.error);
+             else setImage(found);
+           }} />
+</OmMap>
+```
+
+- `stacImage(object, { asset? })` takes a selection's `object` and finds the item behind it, also when two collections share an id. It chooses the asset as the action does (an `overview`/`visual` COG, then a `data` COG, then any GeoTIFF), or the one `asset` names.
+- `layerProps` is `{ geotiff, bandScale?, bandOffset? }`: the scale and offset the item states (Sentinel-2 L2A: `0.0001` / `-0.1`, which its files do not carry). Spread it whole, so a scene that states none drops the previous one's.
+- Also returned: `href`, `asset`, `id`, `collection`, and `warnings`. With nothing a browser can draw (JPEG 2000, `s3://`), it returns `{ error }`, worded for the author.
+- A catalog on your own machine needs an HTTP server that answers Range requests: see [stac.md](stac.md#serving-a-catalog-from-your-own-machine).
+
+### Print layouts: `@nika-js/onlymap/react/cartograph`
+
+A print sheet of React maps. Put your `<OmMap>`, with its `<OmLayer>` children and your state, inside an `<OmFrame>` on an `<OmCartograph>`. The sheet is laid out, legended and exported by the same engine as an HTML `<om-cartograph>`: the same layer state gives the same legend rows, the same scale and the same pixels.
+
+```tsx
+import { OmMap, OmLayer } from "@nika-js/onlymap/react";
+import { OmCartograph, OmFrame, OmText, OmLegend, OmScalebar, OmNorth, type OmCartographHandle } from "@nika-js/onlymap/react/cartograph";
+
+const sheet = useRef<OmCartographHandle>(null);
+
+<OmCartograph ref={sheet} size="A3" orientation="landscape" theme="minimal" title="Site survey">
+  <OmText kind="title" x={10} y={8} w={200} h={12}>{"{{title}}"}</OmText>
+  <OmFrame id="main" x={10} y={24} w={300} h={240} center={[103.81, 1.31]} zoom={14}>
+    <OmMap basemap="positron">
+      {showPoints && <OmLayer id="pts" type="ScatterplotLayer" label="Sample points" color="#eba941" data={rows} getPosition={(d) => [d.lng, d.lat]} />}
+    </OmMap>
+  </OmFrame>
+  <OmLegend for="main" x={320} y={24} w={90} h={60} title="Legend" />
+  <OmScalebar for="main" x={10} y={270} w={80} h={9} kind="double" />
+  <OmNorth for="main" x={300} y={268} w={14} h={18} />
+</OmCartograph>
+
+const { blob } = await sheet.current!.export({ dpi: 300 }); // PNG at print resolution
+```
+
+- **The frame's camera wins**, as on an HTML sheet: `center`/`zoom`/`bearing`/`pitch` on `<OmFrame>` drive the map, and the `<OmMap>`'s own camera props are ignored. The map needs no size; the frame sizes it to its millimetre box.
+- **The legend follows your state.** `<OmLegend>` derives its rows from the map's layers (`label`, `color`, classification), and re-derives when your state adds, removes or restyles a layer. `<OmLegendRow layer match label hide order>` children override rows.
+- **Every element has a component** with the element's attributes as camelCase props: `OmText` (its children are the text, with `{{tokens}}`), `OmLegend`, `OmLegendRow`, `OmScalebar`, `OmNorth`, `OmGraticule`, `OmShape`, `OmImage`, `OmSource` and `OmAtlas` (`onPage`). A static frame is `<OmFrame mode="static" crs corners><img …/></OmFrame>`, and `overviewOf="main"` makes a locator inset.
+- **The sheet's ref** has `ready()`, `export({ dpi, format })` (PNG or JPEG), `exportAtlas({ dpi })` (one ZIP of every page; `page: i`, counted from 0, renders one), `print({ dpi })` (a PDF at true page size in Chromium), `validate()`, `frame(id)`, `atlas` and `element`. **A frame's ref** is the `<om-frame>` element: `snapshot({ format: "svg" })` is the frame's vector linework, and `georef` and `captureAt(scale)` are there too.
+- A `MapController` you built yourself goes in with `<OmFrame map={{ controller, element }}>`, where `element` is the box its canvas sits in, inside the frame.
+- Inside a frame the map shows no badge or attribution control of its own. The sheet credits the page once.
+
+The full element reference, tokens, atlas and print rules are in [cartograph.md](cartograph.md#react).
 
 ## Testing
 
@@ -298,7 +560,17 @@ expect(ref.current!.getLayers()).toHaveLength(1);
 ref.current!.injectPick({ layerId: "pts", object: rows[0], index: 0, coordinate: [0, 0], pixel: [0, 0], type: "click" });
 ```
 
-`injectPick` rides the same selection path as real deck.gl picks — `onClick`, `useOmMap(["selection"])`, and `<OmOverlay anchorFrom="selection">` all react to it.
+A story runs on a manual clock in tests — `advance(ms)` moves story time exactly, and no animation frame drives it from then on:
+
+```tsx
+const story = ref.current!.getStory("tour")!;
+story.advance(2100);              // starts playback; t = 2100 ms
+await Promise.resolve();          // the layer commit is a microtask
+expect(story.getSnapshot().overlays.intro).toBe(true);
+story.seek(0);                    // back to the map as rendered
+```
+
+`injectPick` rides the same selection path as real deck.gl picks — `onClick`, `useOmMap(["selection"])`, and `<OmOverlay anchorFrom="selection">` all react to it. `ref.current!.injectMapPoint([lng, lat])` does the same for a click on empty map: `onMapPoint` and the draw tools see it, so a sketch or an area picker can be tested without a GPU. For an editing page: turn Edit mode on, select with a click `injectPick` on the layer, then `ref.current!.edit.injectDrag(fromLngLat, toLngLat)` drags as a pointer would (a vertex, or the shape), and your `onEdit` receives the result.
 
 ## Install
 
@@ -308,10 +580,10 @@ npm install @nika-js/onlymap react react-dom
 
 React ≥ 18 is an optional peer dependency — it's only loaded if you import `@nika-js/onlymap/react`. The adapter is a few KB of glue; the core is shared with the HTML entry, so using both surfaces on one page costs one core.
 
-## Not in the adapter (yet)
+## Not in the adapter
 
-- **Stories** as React components (a `<Story>`/timeline hook is on the roadmap) — an HTML `<om-story>` needs the HTML front-end.
-- **The draw widget** — HTML front-end only for now. The session-state contract it reports through is here already (`controller.state`, `onStateChange`, the `state:<key>` token), but no part is registered on this front-end until one exists for it.
-- **Undo/redo** — manifest history is a DOM-front-end feature; in React your state (and its undo) belongs to the app. `ctx.history` reads `{ canUndo: false, canRedo: false }` here.
-- Per-feature `trace` (it animates via runtime manifest elements) — whole-layer `trace` on a TripsLayer works.
-- A `scale()` helper mirroring the expression language — use `d3-scale` or plain functions.
+Nothing: every `<om-map>` capability has a React form above, checked by tests that compare the two front-ends. Three that work differently because your state is the source of truth:
+
+- **Pins in a saved session.** The `"annotations"` part of `controller.state` (and `<OmSession>`) saves the pins list; a restore shows it and hands it to `<OmMap onPinsRestore={setPins}>` (`onAnnotationsRestore` / `watchAnnotationsRestore` without JSX) to put back in your state.
+- **Undo.** The map keeps one history, as `<om-map>` does: the sketch, edits to `editable` layers, text pins, a clip box dragged, and what a built-in widget changes through its callbacks (undo calls the callback with the value before). Add your own changes with `useOmHistory().record({ undo, redo })` (`controller.history.record`), and one Undo — the undo-redo widget, Ctrl/Cmd+Z on the map, `emit("undo")` — walks them all.
+- **`scale()` and `colorRamp()` in JavaScript.** `import { scale, colorRamp } from "@nika-js/onlymap/react"`: `scale("sequential", ["#fee2e2", "#b91c1c"], { domain: [0, 8] })` returns a function, built by the same code as the expression language's `scale($mag, sequential, […], domain=[0, 8])`, so a function accessor gives the same colours.

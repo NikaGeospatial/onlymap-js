@@ -78,16 +78,16 @@
 
   <om-map center="[-122.397, 37.793]" zoom="15.4" pitch="67" bearing="28" basemap="none">
     <om-overlay id="stop-ferry" anchor="[-122.3930,37.7955]" visible="false" anchor-offset="bottom-center">
-      <div class="stop-card"><h3>Ferry Building</h3><p>Dwell here and watch pier/building tiles refine after the camera settles.</p></div>
+      <div class="stop-card"><h3>Ferry Building</h3><p>The camera stops here. Watch the pier and building tiles get sharper after the camera stops.</p></div>
     </om-overlay>
     <om-overlay id="stop-transamerica" anchor="[-122.4028,37.7952]" visible="false" anchor-offset="bottom-center">
-      <div class="stop-card"><h3>Transamerica Pyramid</h3><p>A short lateral flight: useful for spotting tile pop-in along vertical facades.</p></div>
+      <div class="stop-card"><h3>Transamerica Pyramid</h3><p>A short flight to the side. Look for tiles that appear late on the tall walls.</p></div>
     </om-overlay>
     <om-overlay id="stop-salesforce" anchor="[-122.3960,37.7897]" visible="false" anchor-offset="bottom-center">
-      <div class="stop-card"><h3>Salesforce Tower</h3><p>High-rise close-up with aggressive detail settings: watch texture sharpness after motion.</p></div>
+      <div class="stop-card"><h3>Salesforce Tower</h3><p>A close view of a tall tower, with high detail settings. Watch the textures get sharper after the move.</p></div>
     </om-overlay>
     <om-overlay id="stop-coit" anchor="[-122.4058,37.8024]" visible="false" anchor-offset="bottom-center">
-      <div class="stop-card"><h3>Coit Tower</h3><p>Longer hop north: this stresses new tile requests and replacement refinement.</p></div>
+      <div class="stop-card"><h3>Coit Tower</h3><p>A longer flight north. The map must load many new tiles and replace them with sharper ones.</p></div>
     </om-overlay>
 
     <om-story id="flyby" interrupt="pause">
@@ -113,19 +113,19 @@
     <om-widget type="player" story="flyby" position="bottom-left"></om-widget>
     <om-widget type="zoom-controls" position="top-right"></om-widget>
     <om-widget type="attribution"
-                 text="3D tiles © Google. Requires Google Map Tiles API access."
+                 text="3D tiles © Google. You need access to the Google Map Tiles API."
                  position="bottom-right"></om-widget>
   </om-map>
 
   <div class="hud" id="hud" data-ready="false">
     <div class="setup">
       <strong>Google 3D Tiles Flyby</strong><br />
-      Add a browser-restricted Map Tiles API key as <code>?key=...</code>, or paste it here. Press play after the layer loads.
+      Add a browser-restricted Map Tiles API key to the URL as <code>?key=...</code>. Or paste it here. Press play after the layer loads.
       <input id="key" autocomplete="off" spellcheck="false" placeholder="Google Map Tiles API key" />
       <button id="apply" type="button">Load tiles</button>
     </div>
     <div class="ready">
-      Tiles loaded into the story scene. Press play and watch whether each stop sharpens during the dwell.
+      The tiles are loaded. Press play. At each stop, watch the buildings get sharper while the camera waits.
       <div class="note">This demo uses <code>maximum-screen-space-error="2"</code> and <code>maximum-memory-usage="256"</code>.</div>
     </div>
   </div>

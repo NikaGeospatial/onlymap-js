@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <!--
-  Put a ruler on the map. ONE widget brings the mode buttons, the on-map
-  labels and a units toggle — reach for it whenever a reader needs a number
-  off the map rather than out of your data.
+  Put a ruler on the map. ONE widget gives the mode buttons, the labels on
+  the map and a units toggle. Use it when a reader needs a number from the
+  map, not from your data.
 
-  Distance is haversine on the WGS84 sphere and area is the spherical excess,
-  so both stay accurate well away from the equator. The shape you draw is
-  ephemeral: never saved, never an undo step. To read a value in code, listen
-  for the `om-measure` event on <om-map>.
+  Distance uses the haversine formula on the WGS84 sphere. Area uses the
+  spherical excess. So both stay accurate far from the equator. The shape
+  you draw is temporary: it is not saved and it is not an undo step. To read
+  a value in code, listen for the `om-measure` event on <om-map>.
 
-  The map: an empty basemap over the United States. Pick Distance or Area in
-  the panel top-left, then click to place points — each leg labels itself as
-  you go, and a running total follows the cursor. Double-click or press Enter
-  to close the shape, Esc to cancel.
+  The map: an empty basemap over the United States. Select Distance or Area
+  in the panel at the top left. Then click to place points. Each leg shows
+  its length as you draw, and a running total follows the cursor. To finish
+  the shape, double-click or press Enter. To cancel, press Esc.
 -->
 <html>
 <head>

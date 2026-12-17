@@ -123,13 +123,13 @@
         kbd { font: 11px ui-monospace, Menlo, monospace; background: #1b1f28; border: 1px solid #2f3542; border-radius: 4px; padding: 0 4px; color: #c8d0e0; }
       </style>
       <div class="panel">
-        <strong>Four tools, built on this page</strong>
+        <strong>Four tools that this page builds</strong>
         <ul>
-          <li><b>Click a building</b>: drag the top handle to raise it, the ring handle to turn it.</li>
-          <li><b>Click the blue circle</b>: drag its rim to resize it, its centre to move it.</li>
-          <li><b>Click the pink valve</b>: drag it along the pipeline.</li>
+          <li><b>Click a building.</b> Drag the top handle to raise it. Drag the ring handle to turn it.</li>
+          <li><b>Click the blue circle.</b> Drag its edge to change its size. Drag its centre to move it.</li>
+          <li><b>Click the pink valve.</b> Drag it along the pipeline.</li>
         </ul>
-        <div class="keys"><kbd>Esc</kbd> cancels a drag · <kbd>⌘/Ctrl</kbd> <kbd>Z</kbd> undoes · <kbd>Tab</kbd> then arrow keys move a handle · <kbd>Shift</kbd> turns in 15° steps</div>
+        <div class="keys"><kbd>Esc</kbd> cancels a drag · <kbd>⌘/Ctrl</kbd> <kbd>Z</kbd> undoes a change · <kbd>Tab</kbd>, then the arrow keys, move a handle · <kbd>Shift</kbd> turns in 15° steps</div>
       </div>
     </om-widget>
 
@@ -147,7 +147,7 @@
     const map = document.getElementById("map");
     await map.ready;
 
-    // --- small geometry helpers (the page's own; nothing here is library API) ---
+    // --- Small geometry helpers. They belong to this page; none of them is library API. ---
     const M = 111319.49; // metres per degree of latitude
     const toMetres = (origin, p) => [(p[0] - origin[0]) * M * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * M];
     const toLngLat = (origin, m) => [origin[0] + m[0] / (M * Math.cos((origin[1] * Math.PI) / 180)), origin[1] + m[1] / M];

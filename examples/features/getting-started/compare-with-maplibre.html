@@ -79,7 +79,7 @@
 <body>
   <div class="cmp">
     <h1>OnlyMapJS and MapLibre</h1>
-    <p class="lede">OnlyMapJS draws its basemaps with MapLibre, so this is not a choice between rivals. MapLibre GL JS renders and styles vector-tile maps. OnlyMapJS adds what a data map needs on top of one, written as HTML.</p>
+    <p class="lede">OnlyMapJS draws its basemaps with MapLibre, so you do not have to choose one or the other. MapLibre GL JS draws and styles vector-tile maps. OnlyMapJS adds the parts that a data map needs, and you write them as HTML.</p>
 
     <div class="legend-row">
       <span><span class="chip no">Not available</span> not in MapLibre or its plugin list</span>
@@ -156,14 +156,14 @@
           <tr>
             <th scope="row">A camera that holds a set distance above the seabed</th>
             <td data-label="MapLibre GL JS"><span class="chip plugin">Partly</span><span class="note">The view centre can stay on the terrain, and the camera is kept above the surface. There is no clearance setting.</span></td>
-            <td data-label="OnlyMapJS"><code>camera-clearance="15"</code> holds the eye that many metres up, and <code>getCamera()</code> reads its depth.</td>
+            <td data-label="OnlyMapJS"><code>camera-clearance="15"</code> keeps the camera that many metres above the surface. <code>getCamera()</code> reads its depth.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <h2>Data</h2>
-    <p>Point the map at the file you have.</p>
+    <p>Use the file that you have.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Capability</th><th scope="col">MapLibre GL JS</th><th scope="col">OnlyMapJS</th></tr></thead>
@@ -176,14 +176,14 @@
           <tr>
             <th scope="row">Live feeds</th>
             <td data-label="MapLibre GL JS"><span class="chip plugin">Partly</span><span class="note"><code>updateData</code> merges changes by id. You write the WebSocket or polling code.</span></td>
-            <td data-label="OnlyMapJS"><code>data="wss://…" key="id"</code> upserts and reconnects. <code>refresh="5s"</code> polls and keeps the last good data through an outage.</td>
+            <td data-label="OnlyMapJS"><code>data="wss://…" key="id"</code> adds or updates rows by key, and connects again after a drop. <code>refresh="5s"</code> polls, and keeps the last good data when the feed stops.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <h2>3D and data visualization</h2>
-    <p>deck.gl's layers, without wiring deck.gl to the map yourself.</p>
+    <p>deck.gl's layers. You do not connect deck.gl to the map yourself.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Capability</th><th scope="col">MapLibre GL JS</th><th scope="col">OnlyMapJS</th></tr></thead>
@@ -213,7 +213,7 @@
     </div>
 
     <h2>Authoring, interface and testing</h2>
-    <p>What it takes to ship the page around the map.</p>
+    <p>What you need to publish the page around the map.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Capability</th><th scope="col">MapLibre GL JS</th><th scope="col">OnlyMapJS</th></tr></thead>
@@ -252,7 +252,7 @@
       </table>
     </div>
 
-    <p class="fineprint">Compared with MapLibre GL JS 6.16.0 on 26 October 2026, using MapLibre's documentation, style specification, changelog and plugins page. MapLibre moves quickly: custom projections arrived in 6.15.0, eight days earlier. Corrections are welcome. MapLibre is a project of the MapLibre Organization. This comparison is independent and is not endorsed by or affiliated with MapLibre.</p>
+    <p class="fineprint">Compared with MapLibre GL JS 6.16.0 on 26 October 2026, using MapLibre's documentation, style specification, changelog and plugins page. MapLibre changes quickly. For example, custom projections came in 6.15.0, eight days earlier. Corrections are welcome. MapLibre is a project of the MapLibre Organization. This comparison is independent and is not endorsed by or affiliated with MapLibre.</p>
 
   </div>
 </body>

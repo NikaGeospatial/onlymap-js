@@ -92,6 +92,40 @@ in the files, and band math (`index="ndvi"`, `expr="…"`) is wrong without
 them. Opening the image through `show-stac-asset` carries them over. If you
 set `src` by hand, copy them: `band-scale="0.0001" band-offset="-0.1"`.
 
+**In React** (or any page that renders its own layers with `MapController`),
+the action has nothing to write to: the page owns its layers. Call
+`stacImage()` with the clicked object instead, and spread what it returns onto
+a `COGLayer`:
+
+```tsx
+import { OmMap, OmLayer } from "@nika-js/onlymap/react";
+import { stacImage, type StacImage } from "@nika-js/onlymap";
+
+function Scenes() {
+  const [image, setImage] = useState<StacImage | null>(null);
+  return (
+    <OmMap center={[-112.17, 36.2]} zoom={9}>
+      {image && <OmLayer id="image" type="COGLayer" {...image.layerProps} />}
+      <OmLayer id="scenes" type="GeoJsonLayer" data="./stac/catalog.json" pickable
+               onClick={(s) => {
+                 const found = stacImage(s.object); // or stacImage(s.object, { asset: "red" })
+                 if ("error" in found) console.warn(found.error);
+                 else setImage(found);
+               }} />
+    </OmMap>
+  );
+}
+```
+
+It makes the same choice of asset as the action, and finds the item that was
+clicked, also when two collections hold the same id. `layerProps` is
+`{ geotiff, bandScale?, bandOffset? }`, with the scale and offset only when the
+item states them, so moving to a scene that states none drops the last one's.
+It also returns `href`, `asset`, `id`, `collection`, and `warnings` for values
+in the item that were not numbers. When there is nothing to draw, it returns
+`{ error }` with the reason. A STAC Item object from your own `fetch` works
+too.
+
 **From a script**, with no click, name the item:
 
 ```js
@@ -196,10 +230,42 @@ or `map.loadMore("scenes")` loads the next page, exactly as for a catalog.
 - **A next page on another origin** than the API's own address is not
   followed, as with a catalog's links.
 - **Search by POST, and CQL2 bodies.** Only what fits in a URL.
-- **Images whose links must be signed first.** Some APIs (Microsoft
-  Planetary Computer is one) list image addresses that only open with a
-  token added by their own signing service. The footprints draw; the images
-  do not open.
+
+**Images whose links must be signed.** Some APIs (Microsoft Planetary
+Computer is one) list image addresses that only open with a token from their
+own signing service. Those open once the page signs its requests: a `fetch`
+given to `OmMap.configureData` carries every request an image makes — the
+first read and each range request after it — and is called as
+`fetch(url, init)` with `url` a string. Add the token there and pass `init`
+through:
+
+```js
+import { OmMap } from "@nika-js/onlymap";
+
+// Planetary Computer: one SAS token per collection, appended to the blob URL.
+const tokens = new Map();
+async function token(collection) {
+  if (!tokens.has(collection)) {
+    const r = await fetch(`https://planetarycomputer.microsoft.com/api/sas/v1/token/${collection}`);
+    tokens.set(collection, (await r.json()).token);
+  }
+  return tokens.get(collection);
+}
+
+OmMap.configureData({
+  fetch: async (url, init) => {
+    if (url.startsWith("https://sentinel1euwest.blob.core.windows.net/")) {
+      url += (url.includes("?") ? "&" : "?") + (await token("sentinel-1-rtc"));
+    }
+    return fetch(url, init);
+  },
+});
+```
+
+A token expires (Planetary Computer's say when, in `msft:expiry`), and
+fetching a new one before then is the application's job: the library asks
+the same `fetch` for every request, so a refreshed token is used from the
+next request on.
 
 A browser applies its usual rules: the API must allow the page's origin
 (CORS), and an HTTPS page cannot read an HTTP API on another machine.

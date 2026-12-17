@@ -39,13 +39,13 @@
 </head>
 <body>
 
-  <div id="frame">2 m temperature — lead +0 h</div>
+  <div id="frame">2 m temperature — forecast +0 h</div>
 
   <om-map center="[6, 50]" zoom="3.2" basemap="dark-matter">
 
-    <!-- The store is (lead_time, y, x), so `select` fixes lead_time and leaves
-         a 2D field to draw. `colormap` runs on the GPU, so a restretch is a
-         uniform update rather than a re-fetch. -->
+    <!-- The store has the dimensions (lead_time, y, x). `select` sets one
+         lead_time, so a 2D field remains to draw. `colormap` runs on the GPU,
+         so a change to the colours does not load the data again. -->
     <om-layer id="temp" type="ZarrLayer"
               src="../../data/sample.zarr"
               variable="temperature"
@@ -74,10 +74,9 @@
 
   </om-map>
 
-  <!-- Stepping a Zarr axis has no declarative form — no action, behavior or
-       story step sets an arbitrary attribute — so this is one of the few
-       places a plain script earns its keep. It writes `select` and nothing
-       else; the layer does the re-slice. -->
+  <!-- No action, behavior or story step can step through a Zarr dimension.
+       So this page uses a short script. The script only writes `select`.
+       The layer then loads and draws the new slice. -->
   <script type="module">
     const map = document.querySelector("om-map");
     const layer = document.querySelector("#temp");
@@ -89,7 +88,7 @@
     setInterval(() => {
       t = (t + 1) % FRAMES;
       layer.setAttribute("select", `lead_time=${t}`);
-      label.textContent = `2 m temperature — lead +${t * STEP_HOURS} h`;
+      label.textContent = `2 m temperature — forecast +${t * STEP_HOURS} h`;
     }, 900);
   </script>
 

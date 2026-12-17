@@ -26,10 +26,10 @@
 
 <div class="toolbar">
   <button id="svg" class="primary">Export SVG (vector)</button>
-  <button id="freeze">Freeze frame to vector</button>
+  <button id="freeze">Freeze the frame as vector</button>
   <button id="png">Export PNG (300 dpi)</button>
   <button id="print">Print / PDF</button>
-  <span class="hint">Albers Equal Area · relief warped into the plane · vignette from one distance field</span>
+  <span class="hint">Albers Equal Area · relief warped into the plane · coast bands from one distance field</span>
   <span id="status"></span>
 </div>
 
@@ -54,11 +54,11 @@
             basemap="none" data-om-recording style="background:#c9d8dd">
 
       <!--
-        RELIEF FIRST. Mercator DEM tiles, re-indexed from the plane's own
-        geography and drawn as subdivided warped meshes — sub-pixel at this
-        zoom. `sun-datum="sheet"` keeps the apparent light constant across the
-        plate: geographic north swings 34 degrees from one edge of a CONUS
-        sheet to the other, and light that rotates reads as a mistake.
+        RELIEF FIRST. The Mercator DEM tiles are re-indexed for the plane and
+        drawn as subdivided, warped meshes. At this zoom, the error is smaller
+        than one pixel. `sun-datum="sheet"` keeps the light from one direction
+        across the whole plate. Geographic north turns 34 degrees from one edge
+        of a CONUS sheet to the other, and light that turns looks like a mistake.
       -->
       <om-layer id="relief" type="HillshadeLayer" label="Shaded relief" color="#9b968d"
                 src="terrarium" sun-azimuth="315 20 135" sun-weight="0.6 0.25 0.15"
@@ -80,11 +80,10 @@
       </om-layer>
 
       <!--
-        The land wash, laid OVER the relief and translucent, so the terrain
-        reads through it as warmth rather than being hidden by it. Simplified
-        to the page's own resolution first, then smoothed once — one Chaikin
-        pass is the difference between a coastline and a chain of straight
-        segments, which is the loudest "web map" tell there is.
+        The land wash. It is drawn OVER the relief and is translucent, so the
+        terrain shows through as a warm tint. The outline is first simplified
+        to the page's resolution, then smoothed (Chaikin). Without the smoothing,
+        a coastline looks like a chain of straight segments.
       -->
       <om-layer id="land" type="GeoJsonLayer" label="Land" color="#e6d9bd"
                 filled stroked get-fill-color="[226,206,166,88]"
@@ -142,7 +141,7 @@
   </om-frame>
 
   <om-graticule id="grid" for="main" x="18" y="38" w="270" h="200"
-                interval="5" kind="dashed" labels="outside" format="decimal"
+                interval="5" kind="solid" labels="outside" format="decimal"
                 style="left:18mm;top:38mm;width:270mm;height:200mm"></om-graticule>
 
   <!--
@@ -166,11 +165,11 @@
       </om-layer>
     </om-map>
   </om-frame>
-  <om-text id="detail-cap" x="296" y="109" w="82" h="9" font-size="7">Front Range detail — 100 m contours marched from the DEM. Index lines every 500 m.</om-text>
+  <om-text id="detail-cap" x="296" y="109" w="82" h="9" font-size="7">Front Range detail. Contours every 100 m, traced from the DEM. Index lines every 500 m.</om-text>
 
   <om-legend id="legend" for="main" x="296" y="122" w="82" h="54" title="Legend"></om-legend>
 
-  <om-text id="method" x="296" y="180" w="82" h="40" font-size="7">River and range names follow their own lines — one glyph per text instance on screen, one editable &lt;textPath&gt; in the SVG export. Relief is shaded in each tile's own grid and warped into the Albers plane afterwards, so the derivative never sees a resampler. The coastal vignette is five thresholds of one signed distance field: measured error 0.042 mm at 300 dpi, and structurally unable to self-intersect.</om-text>
+  <om-text id="method" x="296" y="180" w="82" h="40" font-size="7">River and range names follow their lines. On screen, each letter is a separate text instance. In the SVG export, each name is one editable &lt;textPath&gt;. The relief is shaded in each tile's own grid, then warped into the Albers plane, so no resampling affects the slope. The coastal vignette is five thresholds of one signed distance field. Measured error: 0.042 mm at 300 dpi. The bands cannot cross themselves.</om-text>
 
   <om-shape id="keyline" kind="rect" x="18" y="38" w="270" h="200" fill="none" stroke="#1d1a15" stroke-width="0.4"
             style="left:18mm;top:38mm;width:270mm;height:200mm"></om-shape>
@@ -198,7 +197,7 @@
   };
 
   document.getElementById("svg").addEventListener("click", async () => {
-    say("serialising…");
+    say("Making the SVG…");
     const map = document.querySelector("#main om-map");
     const notices = [];
     const svg = await map.snapshot({ format: "svg", onNotice: (n) => notices.push(n) });
@@ -208,14 +207,14 @@
   });
 
   document.getElementById("freeze").addEventListener("click", async () => {
-    say("freezing…");
+    say("Freezing…");
     const frame = document.getElementById("main");
     const ok = await frame.freeze({ format: "svg" });
-    say(ok ? "frozen — the frame is now inline vector, placed by its own corners" : "not ready to freeze yet");
+    say(ok ? "Frozen. The frame is now inline vector art, placed by its corners." : "The frame is not ready to freeze yet.");
   });
 
   document.getElementById("png").addEventListener("click", async () => {
-    say("rendering 300 dpi…");
+    say("Rendering at 300 dpi…");
     const { renderCartograph } = await import("https://unpkg.com/@nika-js/onlymap/dist/cartograph.standalone.js");
     const { blob, widthPx, heightPx } = await renderCartograph(page, { dpi: 300 });
     download(blob, "atlas-plate.png");

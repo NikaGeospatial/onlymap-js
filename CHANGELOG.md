@@ -8,6 +8,49 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.11 — 2026-12-17
+
+### Added
+- **Everything the HTML map does, React does too.** `@nika-js/onlymap/react` now covers every `<om-map>` capability, and tests compare the two front-ends:
+  - **Text pins**: `<OmPin>` children readers can drag, re-word and delete; the Text tool in `<OmDrawToolbar modes={[…, "text"]}>` places new ones (`<OmMap onPinAdd>`).
+  - **Editing a layer's own features**: `<OmLayer editable idField onEdit>` and `useOmEdit()` — select, reshape, move, delete, undo, and save through `OmMap.configureSave`. After Edit mode, the draw tools draw new features straight into the layer.
+  - **Measuring**: `<OmMeasureToolbar>`, `<OmMeasure>` and `useOmMeasure()` — distance, area, cut/fill volume and elevation profile.
+  - **Stories**: `<OmStory story={{ id, steps }}>`, `<OmStoryPlayer>` and `useOmStory()`, on the same engine as `<om-story>` — a seeked frame is pixel-identical.
+  - **Every built-in widget**: `<OmWidget type="legend" | "layer-switcher" | "filter" | "basemap-switcher" | "lighting" | "effects" | "clip-box" | "undo-redo" | "ifc-browser" | …>`, the same widgets `<om-widget>` renders; what they change comes back as callbacks (`onToggleLayer`, `onFilterChange`, `onBasemapChange`, …).
+  - **Print layouts**: `@nika-js/onlymap/react/cartograph` puts a React map on a print sheet (`<OmCartograph>`, `<OmFrame>`, legend, scale bar, north arrow, atlas, export).
+  - **Scene props on `<OmMap>`**: `terrain`, `lighting`, `effects`, `clipBox`, `cameraTarget`, `cameraClearance`, `seaSurface`, `hoverPick`, `pickCursor`, `widgetsDim`, `referenceScale`, `validate`, and the map's events (`onViewChange`, `onLayerError`, `onTilesetLoad`, …).
+  - **Sessions**: `<OmSession>` keeps the session in a file or this browser, pins included (`<OmMap onPinsRestore>`).
+  - **One undo history**: `useOmHistory()` — the sketch, edits, pins, a clip-box drag and what built-in widgets change, plus `record({ undo, redo })` for your own changes; Ctrl/Cmd+Z on the map walks it.
+  - **Validation**: `<OmMap validate>` shows the same error panel as `<om-map validate>`; `OmMap.validateDescriptors()` checks React layers with the HTML validator.
+  - **More**: several named sketches (`<OmDraw target>`), feature-anchored overlays (`<OmOverlay anchorLayer anchorFeatureId>`), `<OmLayer onDrag highlightedId>`, `scale()` and `colorRamp()` for function accessors, a Save button on `<OmDrawToolbar save>` (a save dialog where the browser has one; the session beside `<OmSession>`), handles that follow the feature they drag (`<OmHandle at={({ feature }) => …}>`), `<OmMap onBasemapChange>` and `getBasemap()` (what a story step shows, too), and test hooks (`injectMapPoint`, `injectDragPick`).
+- **The examples site shows a React version of every example** beside the HTML.
+- `<om-widget type="ifc-loader" label="…">` sets the text of its file button.
+- **`renderInfo()` on `<om-map>` and in React** says how the map is drawing right now: the renderer and, on a projected map, whether each layer is reprojected on the GPU or the CPU.
+- **Zarr v2 stores open**, consolidated or not, including grids stored longitude-first or south-up.
+- **Custom widgets read the scene from `ctx.scene`** — basemap, lighting, finish, clip box and hidden widgets, the same on `<om-map>` and in React. The built-in widgets now follow a story step or a reader's clip-box drag on a React map, not only its props.
+- `OmMap.registerAction(name, handler, { anyFrontEnd: true })` marks a custom action that needs only the core, so `emit` on a React map runs it too. `controller.getEffectChain()` reads the effect chain back.
+- `map.state.load(url, { signal })` takes an `AbortSignal`: a session read the page no longer wants restores nothing. `<OmSession>` uses it, so changing its `src` never lets the older file replace the newer one.
+
+### Changed
+- **React and `MapController` maps send the anonymous map-ready usage beacon** that `<om-map>` sends, marked as React or programmatic. `<OmMap telemetry="off">` turns it off for a map and `OmMap.configureTelemetry({ disabled: true })` everywhere; a headless map never sends one. See docs/telemetry.md and LICENSE §11.
+- **A React layer expression that does not compile is reported and left out**, as on `<om-layer>`. It used to throw and stop the whole map from drawing.
+- `<OmLayer color>` now fills the layer, as `color` does on `<om-layer>`; it used to set only the legend swatch.
+
+### Fixed
+- **LZW, ZSTD and LERC GeoTIFFs draw from the published package.** Their decoders failed to load in the built bundle, so those files stayed blank.
+- `whenSettled()` waits for a COG whose image is set after the map loads (a STAC click), instead of resolving seconds early.
+- A custom fetch set with `OmMap.configureData({ fetch })` receives a text URL for COG requests, as it does for every other request.
+- Pixel values read on plain 8-bit RGB COGs; a GeoTIFF positioned by ground control points says so.
+- In React: `maxFeatures`, `transforms` and `anchor` on `<OmLayer>` took effect only on `<om-layer>`; a layer-scoped `<OmOverlay>` never closed; image overlays drew with depth testing on; raster legends and flat-colour swatches were missing; a 3D tileset URL was fetched as a document. All now behave as on `<om-layer>`.
+
+## 0.16.10 — 2026-12-16
+
+### Added
+- **Open a STAC item's image from React.** `stacImage(selection.object)` gives the clicked item's image as props for a `COGLayer`: `<OmLayer type="COGLayer" {...image.layerProps} />`. It chooses the same asset as the HTML `show-stac-asset` action, opens the item that was clicked even when two collections share its id, and carries the scale and offset the item states (Sentinel-2's files do not hold them). Catalog footprints already loaded in React; now a click can open the picture. See docs/stac.md.
+
+### Changed
+- In React, `emit("show-stac-asset")` now says to use `stacImage()` instead of giving a general warning.
+
 ## 0.16.9 — 2026-12-15
 
 ### Fixed

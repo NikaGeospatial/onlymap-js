@@ -16,8 +16,8 @@ Vite/npm project:
 Static CDN page (raw-file CDNs only — unpkg/jsDelivr; never esm.sh or another rebundling CDN, which duplicates the WebGL runtime and breaks layer shaders):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/onlymapjs.css">
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.9"></script>
+<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/onlymapjs.css">
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.11"></script>
 ```
 
 Always include `onlymapjs.css` — it carries the MapLibre basemap styles and the no-JS fallback rules (`<om-fallback>` / default banner). For the fallback to work in script-disabled previews it must load without JavaScript: a real `<link rel="stylesheet">` or inlined `<style>` on no-build pages (a bundler-emitted stylesheet is fine in npm projects).
@@ -345,11 +345,15 @@ Common choices:
   - `band-scale` / `band-offset` — convert raw values before the formula (one number, or one per band). Sentinel-2 L2A (processing baseline 04.00 on, 2022+) needs `band-scale="0.0001" band-offset="-0.1"`: the files carry no SCALE/OFFSET tags, and the +1000 offset does NOT cancel in a ratio — NDVI comes out wrong but plausible. A file's own SCALE/OFFSET tags are used when present.
   - Pixels where the formula is invalid (an input is nodata or NaN, division by zero, `sqrt`/`log` of a negative) are transparent. Changing the formula repaints from tiles in memory — no refetch. Not with `bands` (the formula picks its bands) or `shading`. Max four distinct bands. Multi-file scenes (one COG per band) are not supported yet.
   - Do NOT precompute an index with `gdal_calc` just to display it — that is what band math is for.
-- Plain 8-bit RGB COGs (satellite truecolor) need no styling attributes at all; paletted GeoTIFFs render via their embedded color table and emit a classes legend when few entries are used.
+- Plain 8-bit RGB COGs (satellite truecolor, e.g. a Sentinel-2 TCI) need no styling attributes at all — pixel identify answers on them too, no `bands` needed; paletted GeoTIFFs render via their embedded color table and emit a classes legend when few entries are used.
+- Compressions: uncompressed, Deflate, LZW, ZSTD, JPEG, WebP and LERC, from the npm package and the standalone/CDN bundle alike. A tile in anything else (JPEG 2000) is a structured error naming the compression, once per file.
+- Georeferencing: the file's affine geotransform. A GeoTIFF positioned by ground control points (GCPs) — a Sentinel-1 GRD scene — is NOT supported and fails with an error saying so: use the terrain-corrected (RTC) product or a `gdalwarp`ed copy.
+- Signed URLs (Planetary Computer and similar): `OmMap.configureData({ fetch })` carries every request a COG makes, called as `fetch(url, init)` with `url` a STRING — append the token there and pass `init` through. Refreshing an expiring token is the app's job (docs/stac.md).
 - PIXEL IDENTIFY (ZarrLayer has it too — see its section): a click/hover over the raster (no vector feature hit) produces a selection whose object carries `{ value, values, bands, nodata, band_1..n }` — overlays/tooltips interpolate `{{value}}` etc. with zero extra wiring. `value` is what the map SHOWS at that pixel: band math's computed value (null where it is invalid), else the selected band (`bands="4"` → band 4). With `band-names`, each band is also `band_<name>` (`{{band_nir}}`). `identify="off"` disables it and releases the CPU-retained decode (recommended on memory-tight WebViews); the trade: band switches on that layer refetch tiles instead of re-uploading from memory.
 - MANY RASTERS AT ONCE: each `COGLayer`/`ZarrLayer` keeps the tiles that left the view (default: five times the tiles in view) so panning back is instant. On a map with tens of overlapping rasters cap that per layer with `max-cache-size="4"` (a tile count) or `max-cache-bytes` (bytes); `identify="off"` also drops the CPU copy kept for pixel identify. `max-requests` (default 6) is how many of a layer's tile requests run at once — raise it for an HTTP/2 or HTTP/3 server.
 - Every styling change (bands/min/max/colormap/reverse/stretch/gamma/nodata) is a GPU-side update — tiles are never refetched. The legend renders automatically from the authored OR auto-resolved window.
-- Failure modes are structured (`validate` panel / `om-validation-error`) and a file that cannot be opened is also written once to the console: CORS-refused Range requests, a server that ignores Range requests (a COG over 1 MiB needs them — Python's built-in `http.server` does not support them; `npx http-server` or `npx serve` do), non-COG sources, and out-of-range `bands` each carry an actionable fix string; the map stays alive.
+- Failure modes are structured (`validate` panel / `om-validation-error`, `onRuntimeError` on MapController/React) and a file that cannot be opened is also written once to the console: CORS-refused Range requests, a server that ignores Range requests (a COG over 1 MiB needs them — Python's built-in `http.server` does not support them; `npx http-server` or `npx serve` do), a GCP-positioned file, tiles that cannot be decoded, non-COG sources, and out-of-range `bands` each carry an actionable fix string; the map stays alive.
+- `whenSettled()` waits for a COGLayer's whole load: its lazy chunk, the file's header, an auto-stretch window sampled from the file, and the visible tiles — also when `src` is set at runtime (`show-stac-asset`, `stacImage()`).
 
 ### ZarrLayer (Zarr / GeoZarr rasters)
 
@@ -372,7 +376,10 @@ Chunked, N-dimensional array data (climate/weather grids, datacubes) rendered on
 - `variable` — the array within the store to render.
 - `select` — pin every NON-spatial dimension: `"time=0"`, `"init_time=0, lead_time=0, ensemble_member=0"`. The two spatial dims are handled for you. A 2-D array needs no `select`.
 - **GeoZarr** stores (with the spatial/geo-proj/multiscales conventions) georeference themselves — no `bounds`/`crs` needed.
-- **Plain Zarr** (common for real-world public stores) needs manual georeferencing: `bounds="[west,south,east,north]"`, `crs="EPSG:4326"`, and `spatial-dims="<yName> <xName>"` (the two spatial dimension names). Validation errors if you give `bounds` without `crs` + `spatial-dims`.
+- **Zarr v2 and v3** both open, with or without consolidated metadata (`.zmetadata` / `consolidated_metadata`); a v2 array's dimension names come from xarray's `_ARRAY_DIMENSIONS` attribute.
+- **Plain Zarr** (common for real-world public stores) needs manual georeferencing: `bounds="[west,south,east,north]"`, `crs="EPSG:4326"`, and `spatial-dims="<yName> <xName>"` (the two spatial dimension names, y first; `"lon lat"` is read the way its names say). Validation errors if you give `bounds` without `crs` + `spatial-dims`.
+  - Layout is read from the store, not assumed: the spatial dims may sit in any order — `(time, lon, lat)` (GPM IMERG) works as well as `(time, lat, lon)` — and a `lat`/`lon` coordinate array that runs south→north (or east→west) is flipped into place. `bounds` is still the extent, whichever way the store runs. With no coordinate array the grid is taken as north-up.
+  - A store that will not open (wrong `variable`, missing dimension names, CORS) is a structured error (`validate` / `onRuntimeError`), not only a console line.
 - `min`/`max`/`colormap`/`nodata` and the auto legend work exactly as in COGLayer. Non-spatial-dim chunking can make some stores heavy to read — pin dimensions the store chunks finely over.
 - PIXEL IDENTIFY, as on COGLayer: a click, a hover or `pickAt` over the raster (no vector feature hit) produces a selection whose object is `{ value, values, bands, nodata, band_1 }`, so `{{value}}` in an overlay or tooltip needs no extra wiring.
   - The value is the number the store holds at that pixel, before `min`/`max`/`colormap`, for the slice on screen: change `select` and the same place reports the new slice. It is exact for every number type (a float64 or an integer is not rounded).
@@ -710,6 +717,7 @@ A static [STAC](https://stacspec.org/) catalog is a `data` URL like any other. T
 - Never chosen: JPEG 2000 assets, and hrefs on cloud storage (`s3://`, `gs://`). An item with nothing drawable gives a warning that says which.
 - It opens the item that was clicked, also when two collections hold the same id. From a script, with no click, name the item: `map.emit("show-stac-asset", { layer: "scenes", collection: "sentinel-2-l2a", id: "…", target: "image" })` (`collection: null` for an item in no collection); it must match exactly one loaded item.
 - One asset per click. An index needing two files of one scene (Sentinel-2 red + nir) is not possible yet.
+- **React / `MapController`:** the action does nothing there (it writes `<om-layer>` attributes). Use `stacImage(selection.object, { asset? })` from `@nika-js/onlymap` in the footprint layer's `onClick`, and render `{image && <OmLayer id="image" type="COGLayer" {...image.layerProps} />}`. `layerProps` is `{ geotiff, bandScale?, bandOffset? }`, the same asset choice, item and scale/offset as the action; a failure returns `{ error }`.
 
 **Large catalogs.** A catalog loads `max-features` items per page (default 2000, a whole number from 1 to 10000) and keeps its place. A validation warning says more remain.
 
@@ -859,6 +867,7 @@ watched token fires:
 - `ctx.viewport` — `{ bounds, zoom, center, metersPerPixel, project(lngLat) }`; `metersPerPixel` is the ground scale across the view centre, measured through the map's own projection (right on a `crs` map and at any latitude) — use it for anything drawn to scale
 - `ctx.features(layerId)` — the decoded `EXT_structural_metadata` property table of a `pick-features` tileset, one row per element, or `undefined` before the first tile carrying one has landed. This is what a BIM panel groups and counts by; pair it with the `features` watch token, since the table cannot exist on the first render.
 - `ctx.history` — `{ canUndo, canRedo }`; re-render on changes via the `history` watch token
+- `ctx.scene` — `{ basemap, lighting, effectPreset, clipBox, clipBoxEditing, widgetsHidden }`: what the map shows now, on `<om-map>` and in React alike (`lighting` is resolved, `null` = default lights). Read the scene here, not from `closest("om-map")`'s attributes — a React map has none. Tokens: `basemap`, `lighting`, `effects`, `clip-box`, `widgets`
 - `ctx.emit(action, payload)`
 
 Watch tokens: `data:<layerId>`, `viewport`, `selection`, `layers` (fires on layer add/remove, visibility, and filter changes), `features` (fires when a tileset's property table decodes), `basemap`, `lighting`, `terrain`, `history`, `widgets` (fires on a `widgets-hidden` hide-all toggle), `crs`, `projection`, `clip-box`, `snap`, `effects`, `state:<key>` (fires when that session-state part changes — `state:draw` for sketches). An EMPTY `watch` array means the widget never re-renders — omit it or list tokens, never `watch: []`.
@@ -909,7 +918,9 @@ duration?}`, `zoom-to-feature` `{layer, featureId, duration?}`, `set-basemap`
 `{layer, featureId}`, `show-overlay`/`hide-overlay` `{target}`,
 `story-play`/`story-pause`/`story-seek` `{story, t?}`, `undo`/`redo`,
 `zoom-in`/`zoom-out`, `set-widgets-visible` `{visible}`. Register your own with
-`OmMap.registerAction(name, (payload, mapEl) => …)`.
+`OmMap.registerAction(name, (payload, mapEl, core) => …)`; pass `{ anyFrontEnd: true }` as
+the third argument when the handler uses only `core` (never `mapEl`), so a React
+map's `emit` runs it too.
 
 ### `<om-overlay>`
 
@@ -992,6 +1003,7 @@ Rules:
 - Not drawn on `projection="globe"` (the validator warns); works on `crs=` maps.
 - Pins never appear in `map.getLayers()`, `ctx.layers`, the legend or the layer switcher, and never count toward the free plan's limits.
 - Test them headlessly with `OmMap.snapshotAnnotations(html)`: each pin's `position`, `text`, `lines`, `size` (px), style, `box` and `problems`.
+- **React / `MapController`:** never `<om-pin>` in JSX. Render `<OmPin {...pin} />` per entry of your pins state (the attributes as camelCase props), controlled: with `editable` and an `id` the reader's moves, text edits and deletes reach `onChange` / `onDelete`, and Text-mode placements (`<OmDrawToolbar modes={[…, "text"]}>`) reach `<OmMap onPinAdd>`, for you to apply. Without JSX: `controller.setAnnotations(list)` + `onAnnotationChange`. See references/react.md.
 
 
 
@@ -1032,6 +1044,7 @@ A separate lazy entry (`import "@nika-js/onlymap/cartograph"`; CDN: `https://unp
 - Output: `page.print()` / `?print=1` (PDF at page size), `renderCartograph(page, {dpi})` / `?export=png&dpi=300` (PNG). Press attributes: `bleed`, `crop-marks`, `safe-zone` (screen-only), `flatten`. `cvd="deuteranopia|…"` simulates colour-vision deficiency; `lintLegendColours()` flags collapsing palettes.
 - Free plan injects a small foot credit — suppressed by an authored `om-text` crediting OnlyMap or a paid key on a live frame's map.
 - Basemap attribution is printed ONCE by the sheet, bottom-right — a framed map shows no attribution control. Do not add per-frame credits or hand-copy the provider list; `freeze()` records it on the frame (`attribution="© OpenStreetMap contributors · © CARTO"`); a capture `<om-source>` takes the same attribute and is credited while it is the source shown. A provider your own `om-text` already names is left out of the auto line.
+- In a REACT app, never render these elements from JSX: use `@nika-js/onlymap/react/cartograph` (`<OmCartograph>`, `<OmFrame>` wrapping an `<OmMap>`, `<OmLegend>` …), described in `references/react.md`.
 - Deep reference: `docs/cartograph.md`.
 
 ### `<om-fallback>`
@@ -1251,7 +1264,7 @@ map.addEventListener("om-state-changed", (e) => {
 Keep a reader's session in a file beside the page, so closing and reopening it brings everything back: sketches, edits to `editable` layers, the reader's text pins, the camera, layer toggles and filter values, and where each story was. The HTML stays as authored; the session lives in its own JSON file.
 
 ```html
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.9/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
 <om-map …>
   <om-layer id="parcels" … editable id-field="parcel_id"></om-layer>
   <om-widget type="draw" modes="edit polygon"></om-widget>
@@ -1271,7 +1284,7 @@ From script (also on `MapController`, minus the document parts):
 ```js
 map.state.get();                         // { onlymap: "session", version: 1, parts: { draw, edits, annotations, view, overrides, story } }
 map.state.set(session);                  // restore the parts it names; others are left alone
-await map.state.load(url?);              // "loaded" | "none"; default URL is beside the page
+await map.state.load(url?, { signal? }); // "loaded" | "none"; default URL is beside the page; an aborted signal restores nothing
 await map.state.save({ mode: "overwrite" }); // { outcome, target }
 const off = map.state.register({ key: "my-widget", snapshot, restore, subscribe }); // a custom part joins the session; throws on a taken key (the built-ins, "annotations" included) or a reserved one ("handles")
 ```

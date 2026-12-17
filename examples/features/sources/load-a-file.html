@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <!--
-  One attribute reads every format. `data` takes a URL, the extension picks
-  the parser, and everything above it — accessors, filters, picking, legends —
-  is identical whichever parser ran. So the format your data arrives in stops
-  being a decision: no conversion step, no per-format code path.
+  One attribute reads all formats. `data` takes a URL, and the file
+  extension selects the parser. All the rest (accessors, filters, picking,
+  legends) is the same for each parser. So the format of your data does not
+  matter: you need no conversion step and no code for each format.
 
-  That matters because real data arrives in whatever the publisher chose. A
-  survey office ships Shapefile, a web API returns GeoJSON, a spreadsheet
+  This is important, because the publisher of the data selects the format.
+  A survey office gives Shapefile, a web API gives GeoJSON, a spreadsheet
   export is CSV, a GPS watch writes GPX, and Google Earth saves KML.
 
-  The map: the Matterhorn and the Zermatt valley, built from five files in
-  five formats — a national border, an elevation grid, 307 named summits,
-  41 mountain huts, and one walking track. Hover anything for its details,
-  and use the legend to switch a format off and see what it was carrying.
+  The map shows the Matterhorn and the Zermatt valley. It uses five files in
+  five formats: a national border, an elevation grid, 307 named summits,
+  41 mountain huts and one walking track. Hover over an item to see its
+  details. Turn off a format in the legend to see what it shows.
 -->
 <html>
 <head>
@@ -114,15 +114,15 @@
       </style>
       <div class="panel">
         <b>Five formats, one attribute.</b><br />
-        Every layer here points <code>data</code> at a file and does nothing
-        else. Turn one off in the legend to see what that file was drawing.
+        Each layer here only points <code>data</code> at a file. Turn off a
+        layer in the legend to see what its file draws.
       </div>
     </om-widget>
 
-    <!-- Arrow and FlatGeobuf load the same way and are the ones to reach for
-         once a file is large: `load-columnar-data` covers what changes. An
-         extension nothing claims raises an error naming registerFormat, which
-         is the escape hatch `extend-the-data-layer` builds. -->
+    <!-- Arrow and FlatGeobuf load the same way. Use them for large files:
+         `load-columnar-data` shows what changes. For a file extension that
+         no parser knows, the error tells you to use registerFormat.
+         `extend-the-data-layer` shows how. -->
 
     <om-behavior on="hover" layer="peaks" action="show-tooltip" template="#peak-tip"></om-behavior>
     <om-behavior on="hover" layer="huts" action="show-tooltip" template="#hut-tip"></om-behavior>

@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <!--
-  Undo works because the manifest IS the state. Every change a widget, a
-  behavior or a story makes lands as an attribute write on an element, so the
-  history only has to record attributes and put the old values back. Nothing
-  needs a store, a reducer or a snapshot.
+  Undo works because the manifest IS the state. A widget, a behavior or a
+  story makes each change as an attribute write on an element. So the
+  history only records attributes and puts the old values back. You need
+  no store, no reducer and no snapshot.
 
-  That also draws the line for what is undoable: scene state, not viewing
-  state. Toggling a layer, moving a filter, switching a basemap, changing the
-  lighting and drawing a shape all step back. Panning, zooming, hovering and
-  story playback do not — a camera move is how you look at the map, not a
-  change to it, and stacking those would bury the edit you wanted back.
+  This also sets what you can undo: changes to the scene, not to the view.
+  You can undo these: turn a layer on or off, move a filter, change the
+  basemap, change the lighting, draw a shape. You cannot undo these: pan,
+  zoom, hover, story playback. A camera move changes how you look at the
+  map, not the map. If undo recorded camera moves, the edits that you want
+  back would be hard to reach.
 
-  The map: Europe's power stations, with four ways to change what you see.
-  Make a few changes, then press ⟲ at the bottom right or Cmd/Ctrl-Z. Try
-  panning between edits: the camera is deliberately not on the stack.
+  The map shows the power stations of Europe. You can change it in four
+  ways. Make some changes. Then press ⟲ at the bottom right, or Cmd/Ctrl-Z.
+  Pan between edits: the history does not record the camera.
 -->
 <html>
 <head>
@@ -52,12 +53,12 @@
               radius-units="pixels" opacity="0.88" pickable
               filter-field="capacity_mw" filter-range="[10, 22500]"></om-layer>
 
-    <!-- Every control below writes an attribute, which is the ONLY thing that
-         makes it undoable. A control that kept its state internally would move
-         the map and leave nothing for the history to restore. -->
+    <!-- Each control below writes an attribute. Only attribute writes can be
+         undone. A control that keeps its own internal state changes the map
+         but gives the history nothing to restore. -->
 
-    <!-- `interactive` turns each legend row into a visibility checkbox, so a
-         toggle here is one entry on the stack. -->
+    <!-- `interactive` makes each legend row a visibility check box. Each
+         click is one undo step. -->
     <om-layer id="grid" type="GeoJsonLayer"
               data="../../data/world-countries.geojson"
               label="Country outlines" color="#334155"
@@ -66,19 +67,19 @@
 
     <om-widget type="legend" title="Layers" interactive position="top-right"></om-widget>
 
-    <!-- A drag is ONE undo step, not two hundred: consecutive writes to the
-         same attribute within half a second merge into a single transaction. -->
+    <!-- A drag is ONE undo step, not two hundred. Writes to the same
+         attribute within half a second merge into one step. -->
     <om-widget type="filter" layer="stations" field="capacity_mw" title="Capacity (MW)"
                watch="layers data:stations" position="top-right" style="margin-top: 130px;"></om-widget>
 
-    <!-- Scene attributes on <om-map> are recorded too — basemap, lighting and
-         terrain. Camera attributes are not, by the same rule. -->
+    <!-- The history also records scene attributes on <om-map>: basemap,
+         lighting and terrain. It does not record camera attributes. -->
     <om-widget type="basemap-switcher" options="dark-matter positron voyager osm"
                position="bottom-left"></om-widget>
 
-    <!-- Sketches live outside the DOM, so the draw controller pushes its own
-         undo entry rather than relying on an attribute write. Draw a shape,
-         then step back over it like any other change. -->
+    <!-- Sketches are not in the DOM. So the draw controller adds its own
+         undo step, not an attribute write. Draw a shape. Then undo it like
+         any other change. -->
     <om-layer id="sketch" type="GeoJsonLayer" data="draw:sketch"
               label="Sketch" color="#c084fc"
               get-fill-color="[192, 132, 252, 70]" get-line-color="[216, 180, 254]"
@@ -88,17 +89,16 @@
     <om-widget type="draw" target="sketch" modes="point line polygon" position="top-left"
                style="margin-top: 148px;"></om-widget>
 
-    <!-- The buttons. They emit the `undo` and `redo` actions, which the
-         keyboard also fires — Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z work with no
-         widget on the page at all. Compact widgets sharing a slot merge into
-         one control group. -->
+    <!-- The buttons emit the `undo` and `redo` actions. The keyboard also
+         emits them: Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z work with no widget on
+         the page. Compact widgets in the same slot join into one group. -->
     <om-widget type="undo-redo" position="bottom-right"></om-widget>
     <om-widget type="zoom-controls" position="bottom-right"></om-widget>
 
-    <!-- ctx.history is { canUndo, canRedo }, and the `history` watch token
-         re-renders when either flips — which is how you drive your own
-         transport controls, a "you have unsaved changes" prompt, or a
-         disabled Save button. -->
+    <!-- ctx.history is { canUndo, canRedo }. The `history` watch token
+         renders the widget again when one of them changes. Use it for your
+         own undo buttons, a "you have unsaved changes" message, or a Save
+         button that is disabled. -->
     <om-widget position="top-left" watch="history">
       <style>
         .panel { width: 236px; box-sizing: border-box; background: rgba(18,21,29,.92); color: #eef2f9;
@@ -113,8 +113,8 @@
         <h3>History</h3>
         <div class="row"><span>Can undo</span><b id="can-undo">no</b></div>
         <div class="row"><span>Can redo</span><b id="can-redo">no</b></div>
-        <div class="hint">Toggle a layer, drag the slider, switch the basemap or
-          draw a shape — then press Cmd/Ctrl-Z. Panning will not be undone.</div>
+        <div class="hint">Turn a layer on or off, drag the slider, change the basemap
+          or draw a shape. Then press Cmd/Ctrl-Z. Undo does not reverse a pan.</div>
       </section>
       <script type="om/widget">
         this.watch = ["history"];

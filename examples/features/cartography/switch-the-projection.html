@@ -140,7 +140,7 @@
         tr[aria-current="true"] td:first-child { color: #f0883e; }
       </style>
       <div class="panel">
-        <b>Switch the projection.</b> The map re-draws in place — the data was longitude/latitude all along, and the camera carries over.
+        <b>Switch the projection.</b> The map draws again in place. The data is in longitude/latitude, so it does not change. The camera does not move.
         <div class="row" role="group" aria-label="Projection">
           <button data-crs="" aria-pressed="true">Web Mercator</button>
           <button data-crs="EPSG:5070">Albers · USA</button>
@@ -160,10 +160,10 @@
           <a data-center="[172, -41]" data-zoom="4.2">New Zealand</a> ·
           <a data-center="[103.84, 1.355]" data-zoom="10.6">Singapore</a>
         </div>
-        <div class="readout" id="readout">Pick a projection. The readout shows what the switch cost.</div>
-        <label class="toggle"><input type="checkbox" id="baselines-toggle" checked /> Show the Singapore baselines and their measurement</label>
+        <div class="readout" id="readout">Select a projection. This line shows how long the switch takes.</div>
+        <label class="toggle"><input type="checkbox" id="baselines-toggle" checked /> Show the Singapore baselines and their measurements</label>
         <div class="measure" id="measure" hidden>
-          <p>Singapore <b>baseline</b> measurements (Woodlands North to Marina South Pier, Tuas Link to Changi Airport) as calculated by straight-line distance by projection vs WGS84 ellipsoid 'true' distance.</p>
+          <p>The error of each Singapore <b>baseline</b> in each projection. Each value is the straight-line length in the projection minus the true length on the WGS84 ellipsoid. E–W: Tuas Link to Changi Airport. N–S: Woodlands North to Marina South Pier.</p>
           <table>
             <thead><tr><th>Measured in</th><th id="ew-head">E–W</th><th id="ns-head">N–S</th></tr></thead>
             <tbody id="measure-rows"></tbody>
@@ -287,7 +287,7 @@
         map.emit("set-crs", { crs: crs || "mercator" });
         await map.whenSettled({ timeout: 30000 });
         const ms = performance.now() - t0;
-        readout.innerHTML = `Switched to <code>${label(crs)}</code> in <code>${ms.toFixed(0)} ms</code> — camera carried over, nothing reloaded.`;
+        readout.innerHTML = `Switched to <code>${label(crs)}</code> in <code>${ms.toFixed(0)} ms</code>. The camera did not move. Nothing reloaded.`;
         reflect();
       });
     }

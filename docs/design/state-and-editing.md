@@ -319,9 +319,12 @@ OmMap.configureSave(async ({ map, layerId, sourceUrl, sourceFormat, etag, featur
 | `features` | The edited data as GeoJSON features. |
 | `toBlob(format)` | Serialises to a format the library can write. GeoJSON at first. |
 
-**As built:** `configureSave` is page-wide and serves `<om-map>`; `MapController`
-has no editing (the draw widget is HTML-only), so it has no save path yet. When
-editing reaches the controller, the same page-wide handler applies.
+**As built:** `configureSave` is page-wide and serves `<om-map>` and, since
+0.16.11, `MapController` / React (`controller.saveEdits()`, `useOmEdit().saveEdits()`)
+through the same routine (`EditSaver`); a controller's request has its
+container as `map`. A CONTROLLED layer (`onEdit`, docs/react.md) has no unsaved
+edits of its own: its rows are the application's, and naming it in
+`saveEdits({ layer })` hands them to the handler without folding anything.
 
 **As built:** the handler receives `{ map, layerId, sourceUrl, sourceFormat,
 etag, features, toBlob }` (`map` rather than a per-map registration, per the
@@ -424,8 +427,10 @@ is cleared for the same reason.
 How the app learns a file changed (a websocket message, a save in another tab,
 its own timer) is outside the library.
 
-**As built:** `<om-map>` only, for now — `MapController` owns its descriptors'
-data, and a controller-side reload waits for editing to reach that front-end.
+**As built:** on both front-ends — `MapController.reloadLayer(id, { discardEdits })`
+(0.16.11) re-applies or drops an uncontrolled editable layer's unsaved edits
+exactly as `<om-map>` does. A controlled layer's rows are the application's
+`data`, so it has nothing to re-apply.
 
 ## Part 5 — The session sidecar (the `state` extension)
 
@@ -582,7 +587,8 @@ The page cannot write next to itself on its own; the app does it with one
 - A merge UI for conflicts. They are reported, and the file wins.
 - Writing formats other than GeoJSON for layer saves.
 - `MapController` parity for `story` and `overrides` (it has no document).
-  It gets `view`, `draw`, whole-session get and set, and `load`/`save`.
+  It gets `view`, `draw`, `edits` (since 0.16.11, for editable layers without
+  `onEdit`), whole-session get and set, and `load`/`save`.
 
 ## Non-goals
 
@@ -592,8 +598,9 @@ The page cannot write next to itself on its own; the app does it with one
 - Changes to `refresh` polling. A version-checked poll would be useful on its
   own and is independent of this design.
 - Editing tiles, streams or polled feeds.
-- A draw widget for React. The contract and the data are available there; the
-  editing tool stays HTML-only until asked for.
+- A draw widget for React. *(Superseded: React has `<OmDraw>`/`<OmDrawToolbar>`
+  since 0.16.8, and editing `editable` layers — `<OmLayer editable onEdit>`,
+  `useOmEdit()`, controlled or library-held — since 0.16.11; docs/react.md.)*
 - Annotations. Text pins, callouts and arrows are scoped separately. Authored
   annotations belong in the document; viewer-made ones would be one more part.
 

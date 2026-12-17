@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <!--
-  The <om-widget type="draw"> toolbar captures geometry directly on the map:
-  pick a tool, click to place. Points drop per click; lines and polygons take a
-  vertex per click and close on a double-click or Enter (Esc cancels). Every
-  committed feature flows into the live `draw:sketch` store, which the ordinary
-  <om-layer data="draw:sketch"> below renders with normal accessors — so the
-  drawn features are picked, styled, and (here) saved like any other GeoJSON
-  layer.
+  The <om-widget type="draw"> toolbar draws geometry directly on the map.
+  Select a tool, then click to place. Each click adds one point. For lines
+  and polygons, each click adds a vertex. A double-click or Enter finishes
+  the shape, and Esc cancels it. Each finished feature goes into the live
+  `draw:sketch` store. The ordinary <om-layer data="draw:sketch"> below draws
+  that store with normal accessors. So you can pick, style and save the
+  drawn features like any other GeoJSON layer.
 
-  <om-state storage="browser"> keeps the sketch in this browser: close the tab,
-  come back, and it is still there. It saves a moment after each change, with
-  no server. Save stores the session now; Export writes the sketch as a
-  .geojson file (a real file via the File System Access API where supported, a
-  download otherwise).
+  <om-state storage="browser"> keeps the sketch in this browser. Close the
+  tab and come back: the sketch is still there. It saves a moment after each
+  change, with no server. Save stores the session now. Export writes the
+  sketch as a .geojson file. Where the browser supports the File System
+  Access API, Export writes a real file; otherwise it downloads the file.
 
-  No backend, no new dependencies — the capture rides the same live-data
-  channel the streaming layers use.
+  You need no backend and no new dependencies. The drawing uses the same
+  live-data channel as the streaming layers.
 -->
 <html>
 <head>
@@ -63,10 +63,10 @@
   </om-map>
 
   <p style="font:13px/1.5 system-ui,sans-serif; color:#444; max-width:60ch; margin:12px 14px;">
-    Pick <strong>Point</strong>, <strong>Line</strong> or <strong>Polygon</strong> and click on the map to
-    place vertices. Double-click or press <kbd>Enter</kbd> to finish a line or polygon;
-    <kbd>Esc</kbd> cancels the shape in progress. <strong>Save</strong> writes the sketch to a
-    <code>.geojson</code> file.
+    Select <strong>Point</strong>, <strong>Line</strong> or <strong>Polygon</strong>. Then click on the map to
+    place vertices. To finish a line or polygon, double-click or press <kbd>Enter</kbd>.
+    <kbd>Esc</kbd> cancels the shape that you are drawing. <strong>Save</strong> keeps the sketch in this
+    browser. <strong>Export</strong> writes the sketch to a <code>.geojson</code> file.
   </p>
 
 </body>

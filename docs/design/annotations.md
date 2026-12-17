@@ -76,7 +76,7 @@ first. Recorded so they are not reopened without a reason.
 | D4 | Text size is in **screen pixels**, with `pt` and `mm` accepted as exact aliases. A bare number means px. No metre-sized text. **Pins hide below a zoom so they do not crowd when zoomed out**, through `visible-zoom-range="[min, max]"` on each pin. A pin made by the Text tool defaults to `[z − 3, 30]`, where `z` is the zoom it was placed at, rounded down (the attribute needs both numbers, `src/attribute-resolution.ts:196`, and 30 is above any zoom either renderer reaches). | Pixel text prints at a fixed size: the sheet is CSS mm (`src/cartograph/layout.ts:1-10`), and captures raise the pixel ratio without changing the CSS box (`om-frame.ts:927`, `:982`, `:1097`), so 13 px is 3.44 mm at any dpi. Map-side text layers all size in pixels (e.g. `popup-layer.ts:132`). The bare-number rule differs from `<om-text font-size>`, where a bare number is pt (`om-text.ts:29`); keeping the pin attribute named `size`, not `font-size`, avoids two meanings for one name. `visible-zoom-range` **replaces the earlier `min-zoom`**, which clashes with `<om-map min-zoom>` ("how far the user may zoom out", `src/html-data.ts:260`). It means what it means on a layer (`html-data.ts:148`): min inclusive, max exclusive, a hard show/hide with no fade (`zoomInVisibleRange`, `src/zoom-gates.ts:17-20`). The per-row GPU gate holds a minimum only (`zoom-gates.ts:1-13`), so the pin controller filters pin rows by zoom on the CPU instead; pins are few, and the filter reruns only when the zoom crosses a pin's edge. Print and SVG show exactly the pins visible at the frame's zoom. Collision-based hiding stays phase 3. (Decided 2026-12-13.) **Refined the same day after the prior-art review:** the text dialog shows the default as a checked "Hide when zoomed out (below zoom N)" box the reader can clear, so a note never disappears without the reader having seen why. |
 | D5 | Text is typed in an **on-map dialog**: a new `promptOnMap` in `src/map-dialog.ts`, with a labelled `<textarea>`. Enter confirms, Shift+Enter adds a line, Escape cancels, and the text is capped at 2,000 characters. | It reuses `askOnMap`: `role="dialog"`, `aria-modal`, labelled by its title (`src/map-dialog.ts:53-55`); Escape (`:102`); focus moved in and returned (`:123`, `:136`); mounted in the renderer's container, outside the document and history (`:1-6`); centred in the map box (`:29-31`). Three gaps in it must close for a text box: the focus trap cycles `<button>`s only (`:100`), so the textarea joins it; a backdrop click cancels (`:132-133`), which would discard typed text, so the prompt ignores backdrop clicks; and the backdrop stops pointer, click, wheel and dblclick events (`:129-130`) but not touch events, so whether a phone can pan the map under it is **unverified**, and the prompt also stops `touchstart` and `touchmove`. An input placed over the pin can follow later without changing the markup. (Decided 2026-12-13.) |
 | D6 | The **Text tool adds and edits pins, and Edit mode also selects, moves and deletes `editable` pins** beside features (option B). | Edit mode takes presses through its own capture-phase listeners (`src/edit-controller.ts:299-300`), hit-testing vertices and then picking features (`:596-612`), and owns Delete, Backspace and Escape (`src/elements/om-map.ts:858-871`). The 0.16.1 handle engine takes over only the clip-box gizmo, not Edit mode (`drawing-0.16.md` Part 4, "Additive check"), so Edit mode's press handler asks the pin controller first: pins draw on top. That is handle-engine item 7 and risk R11. The draw widget keeps only mode names it knows (`src/widgets/built-in.ts:981`), so an older build given `modes="edit text"` drops Text silently. About 2 days more than option A. **Re-read against the engine as built (2026-12-14):** the engine shipped in 0.16.0, still without moving Edit mode or the clip-box gizmo onto it. Pin handles are buttons, though, and Edit mode's press handler ignores buttons, so pins win with no change to Edit mode's handler. What remains for B is showing the pin handles while Edit mode is on and the Delete routing. B now costs about 1 day over A, not 2. (Decided 2026-12-13.) |
-| D7 | **`controller.setAnnotations(list)`** on `MapController`, display only, plus a matching native bridge method. | It fits the controller's one-setter-per-scene-piece shape (`setLayers`, `setBasemap`, `setEffects`, `setTerrain`, …, `src/programmatic.ts:718-1207`). The native descriptor lane has no document and drives the controller through `setLayers` on each `commit` (`onlymap-native/web-host/src/server.ts:192-198`). Correction to the earlier reasoning: without this, those users were not left with nothing, since a hand-built `TextLayer` descriptor draws labels. But a `TextLayer` drapes onto terrain unless told otherwise (`src/terrain.ts:577-585`), and it lacks the pin defaults and the font readiness gate that keeps video frames identical. The same pure builder serves both, so a pin looks identical everywhere. Editing stays HTML-only, as drawing does. About 2–3 days. (Decided 2026-12-13.) |
+| D7 | **`controller.setAnnotations(list)`** on `MapController`, display only, plus a matching native bridge method. | It fits the controller's one-setter-per-scene-piece shape (`setLayers`, `setBasemap`, `setEffects`, `setTerrain`, …, `src/programmatic.ts:718-1207`). The native descriptor lane has no document and drives the controller through `setLayers` on each `commit` (`onlymap-native/web-host/src/server.ts:192-198`). Correction to the earlier reasoning: without this, those users were not left with nothing, since a hand-built `TextLayer` descriptor draws labels. But a `TextLayer` drapes onto terrain unless told otherwise (`src/terrain.ts:577-585`), and it lacks the pin defaults and the font readiness gate that keeps video frames identical. The same pure builder serves both, so a pin looks identical everywhere. Editing stays HTML-only, as drawing does. About 2–3 days. (Decided 2026-12-13.) **Superseded in part (v0.16.11 candidate):** editing reached `MapController` and React, controlled — see "Editing on the programmatic front-end" below. |
 | D8 | Pins **count toward neither free-plan cap**. Validation warns above 1,000 pins and points to `TextLayer`. | The free plan allows 5 layers and 25,000 rows per layer (`FREE_TIER`, `src/license.ts:66-73`). The gate skips every IR whose id starts with `__onlymapjs-` (`:497-501`; the prefix is in `src/internal-ids.ts:8`), as it does for the draw preview, so the pin IRs need no new code. Counting them would have cost a free page with 5 layers its 5th layer the moment a reader added a note. (Decided 2026-12-13.) |
 | D9 | Pins are **not drawn on `projection="globe"`**. Validation warns, and the Text tool is disabled there with a tooltip saying why. Pins come back when the map returns to flat. | `TextLayer` is in the `NOT_ON_GLOBE` table, "text is not drawn on a globe yet (deck.gl's globe culls its glyphs)" (`src/layer-registry.ts:186`, `:195`), guarded by `src/globe.test.ts:69-72`, and the README already says text can't draw on a globe (`README.md:410`, `:466`). Adds "pins on a globe" to "Not implemented yet". (Decided 2026-12-13.) |
 | D10 | **`emitTextLayer` is fixed for every `TextLayer`**: a `<rect>` background box, one `<tspan>` per line, `font-weight`, and 3D positions. Pin IRs add an internal no-declutter flag. | Today it writes bare `<text>` with family, size, anchor, baseline and fill (`src/serialize/emit.ts:318-326`): no box, no weight, newlines collapse, positions in 2D (`:272`), decluttered unless `collisionEnabled === false` (`:314-316`). It already honours `getPixelOffset`. An authored `TextLayer` with `background`, line breaks, a weight or heights under pitch therefore exports differently after this. Each is the file starting to match the screen: one CHANGELOG "Fixed" line, not a breaking change. (Decided 2026-12-13.) **Kept by Adam after the prior-art review**, which recommended pins only because boxes and line breaks make existing labels paint larger, so labels in sheets that export cleanly today could newly overlap. Consequences: rotation (`getAngle`, also ignored today) joins the fix; declutter boxes are computed exactly as now, so the set of surviving labels does not change; 3D height applies to pin IRs only, because authored `TextLayer`s drape by default and raw z would be wrong; the tests add overlap fixtures for authored `TextLayer`s with a background, and the CHANGELOG line says exported text may look different. |
@@ -175,7 +175,7 @@ in phase 2, not here.
   widgets and native apps an "add a note here" button.
 - **`draw-mode` with `mode: "text"`** turns the Text tool on, as `mode: "edit"` does.
 - **`om-state-changed`** with `key: "annotations"`.
-- **`controller.setAnnotations(list)`** on `MapController` (D7), display only.
+- **`controller.setAnnotations(list)`** on `MapController` (D7); entries with an `id` and `editable` are edited by the reader, each change reported through `onAnnotationChange` (see "Editing on the programmatic front-end").
 - **`OmMap.snapshotAnnotations(html)`**: resolved pins (position, lines,
   style, problems), for headless tests of pages built with OnlyMap. Testing
   those pages comes first in this repo's priorities.
@@ -395,6 +395,35 @@ React Native. D7 adds a `setAnnotations` method.
 
 The pins sent are all of them, document and session alike, not the session
 part's diff: the app wants what is on the map.
+
+### Editing on the programmatic front-end (v0.16.11 candidate)
+
+React's `<OmPin>` and `MapController` edit pins with the HTML editor itself
+(`AnnotationEditor`: handles, label-box target, ground walk, dialogs, keys,
+live region, Move-then-tap), run against pins the application owns
+(`src/controlled-pins.ts`). The editor reaches pins through an `EditablePin`
+interface and the host's `write` / `remove` / `create`: on `<om-map>` those
+are attribute and element changes (so nothing changed there), on the
+controller they are `AnnotationChange` reports (`add` / `move` / `edit` /
+`delete`, with the next full list). Nothing is applied for the application,
+as React holds an input's value.
+
+- **Identity is the `id`.** One `ControlledPin` per id for as long as the list
+  has it, so a handle (and its keyboard focus) survives the application
+  replacing the entry on every change. No id, or a repeated one: drawn, not
+  editable (warned once).
+- **Echo.** A change is drawn at once from the list it describes; if the
+  application does not pass a list back within 500 ms the pins revert.
+- **Taps** come from the controller's map clicks (`draw.point`), not the
+  editor's own pointer listeners, so `injectMapPoint` drives Text mode and
+  Move-then-tap in a headless test.
+- **Undo.** Each change is a custom entry in the sketch's history (the one
+  `controller.draw` owns), recorded inside the handle engine's gesture for a
+  drag; undo reports the inverse change. The toolbar's Undo therefore walks
+  pins and shapes in one order.
+- **No `"annotations"` session part** on the controller: the application
+  holds the pins, so there is nothing for the library to record or restore
+  (docs/react.md, "Not in the adapter").
 
 ## Persistence
 
@@ -934,7 +963,7 @@ One cut remains, and it changes neither the markup nor the session format:
 - Rich content: links, images, markdown. That is what `<om-overlay>` is for.
 - Pins in story steps (`show-annotation`). It is a small follow-up through
   the story's capture rules (`src/elements/om-story.ts:44-49`).
-- Editing pins on `MapController`, React or the native descriptor lane.
+- Editing pins on the native descriptor lane (the bridge event above); `MapController` and React edit pins since the v0.16.11 candidate.
 - A merge UI for session conflicts (reported; the file wins, as elsewhere).
 - Telemetry for pins.
 - nika-agent support while it is held at core 0.14.0.

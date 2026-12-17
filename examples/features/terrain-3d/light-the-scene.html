@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <!--
-  Lighting is what turns extruded shapes into a solid you can read. Without
-  it every face takes the same fill and a block of buildings flattens into one
-  silhouette; with a sun in the scene, each face shades by the angle it turns
-  to that sun, and the massing becomes legible.
+  Lighting makes extruded shapes look solid. Without it, every face has the
+  same fill, and a block of buildings looks like one flat shape. With a sun in
+  the scene, each face is shaded by its angle to the sun, so you can see the
+  form of each building.
 
-  The `lighting` attribute picks a preset. The lighting-* attributes override
-  one number at a time, and `lighting-sun-date` goes further: give it a date
-  and a time and the sun is placed by real solar position, which is what makes
-  a shadow study possible rather than a guess.
+  The `lighting` attribute selects a preset. Each lighting-* attribute changes
+  one number of the preset. `lighting-sun-date` takes a date and a time and
+  puts the sun at its real position for that time. Use it for a shadow study.
 
   The map: twelve real building footprints south of Market in San Francisco,
-  extruded to their heights. Drag the sliders on the right to move the sun by
-  hand, or press a time of day on the left to place it from the calendar.
-  Every control writes an attribute, so Cmd/Ctrl-Z steps back through them.
+  extruded to their heights. Drag the sliders on the right to move the sun.
+  Or click a time of day on the left to put the sun where it is at that time.
+  Every control writes an attribute, so Cmd/Ctrl-Z undoes each change.
 -->
 <html>
 <head>

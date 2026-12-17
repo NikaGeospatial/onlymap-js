@@ -1,65 +1,68 @@
 <!DOCTYPE html>
 <!--
-  Cut/fill volume — the measure widget's third mode, alongside distance and
-  area. Pick "Measure volume", click the map to outline a footprint vertex by
-  vertex, and double-click (or Enter) to close it — the footprint turns a
-  solid teal to signal it's ready for extrusion. A double-headed arrow appears
-  at its centroid: drag it up to add fill, down to cut, and the panel reads
-  out Cut / Fill / Net (signed, fill − cut) / Total (unsigned, cut + fill)
-  volume plus Area / Perimeter live — RAW geometric figures, always shown,
-  never altered by density/swell/shrink (they answer "does this reach target
-  elevation," which shouldn't move depending on what material you happen to
-  have configured). `density`/`swell`/`shrink` below (1.6 t/m³, 1.25×, 0.9×)
-  add a separate "Material" section underneath instead — Bank/Loose/
-  Compacted-adjusted Cut/Fill plus tonnage, standard earthworks convention:
-  Adjusted Cut = raw × swell (excavating adds air voids, so the loose/haul
-  volume is BIGGER than the in-situ bank volume you removed); Adjusted Fill =
-  raw ÷ shrink (the raw fill number is already the compacted target void, so
-  the loose/borrow material you need to truck in is also BIGGER, since it'll
-  settle down once placed). Tonnage is computed from the RAW volume either
-  way — swell/shrink change volume via air voids, not the actual mass of
-  dirt, so there's only one physically real tonnage per side. Try removing
-  the three attributes: the whole Material section disappears (it only shows
-  when at least one of them is actually configured), Cut/Fill/Net/Total stay
-  exactly as they were.
+  Cut/fill volume: the third mode of the measure widget, after distance and
+  area. Select "Measure volume". Click the map to outline a footprint, one
+  vertex at a time. Double-click (or press Enter) to close it. The footprint
+  turns solid teal: it is ready. A double-headed arrow shows at its centre.
+  Drag the arrow up to add fill, or down to cut. The panel shows these
+  values as you drag:
+  - Cut, Fill, Net (fill − cut, with a sign) and Total (cut + fill).
+  - Area and Perimeter.
+  These are RAW geometric values. They always show, and density, swell and
+  shrink never change them. They tell you if the ground reaches the target
+  elevation, and that answer must not depend on the material you set.
 
-  The math is a REAL per-cell grid integration (not a flat approximation):
-  closing the footprint bulk-loads the DEM tiles covering it, lays a metric
-  grid over the polygon in a local tangent frame at its centroid (cell size
-  = the DEM's own ground-sample distance at this latitude), and integrates
-  terrain-vs-base per cell — so on undulating ground one footprint reports
-  cut AND fill at the same time, each with a published ±error (per-cell
-  cellArea × 1.5 × GSD, the readout's "±" figures) plus the cell size it
-  was computed at. Dragging the gizmo re-sums the cached grid live. That's
-  why the tool REQUIRES terrain: cut/fill against a flat basemap with no
-  elevation surface has nothing to measure against (the validator warns if
-  you drop "volume" into modes with no terrain= on <om-map> — try removing
-  it below; the tool then falls back to a flat-plane approximation with no
-  error figures, since there'd be nothing honest to quote).
+  `density`, `swell` and `shrink` (here 1.6 t/m³, 1.25× and 0.9×) add a
+  separate "Material" section below. It gives Bank, Loose and Compacted
+  Cut/Fill and the tonnage, as is usual in earthworks:
+  - Adjusted Cut = raw × swell. Dug material contains more air, so the loose
+    volume to haul is LARGER than the bank volume that you removed.
+  - Adjusted Fill = raw ÷ shrink. The raw fill is the compacted volume. The
+    loose material that you must bring in is also LARGER, because it
+    settles after you place it.
+  - Tonnage always uses the RAW volume. Swell and shrink change the volume
+    of air, not the mass of the soil, so each side has one real tonnage.
+  Remove the three attributes: the Material section goes away (it shows
+  only when you set at least one of them). Cut/Fill/Net/Total do not change.
 
-  A `base-surface` attribute picks the reference surface: "custom" (default,
-  the gizmo's draggable target plane), or boundary-derived strategies for
-  stockpile measurement with no gizmo at all — "triangulated" (a TIN over
-  the footprint's own boundary elevations, following the toe of a pile all
-  the way around, the drone-survey industry default), "plane" (least-squares
-  fit), "lowest"/"highest"/"average". Try base-surface="triangulated" on the
-  widget below, then outline a hill: the readout reports the mound's volume
-  above its own boundary immediately on close — no dragging needed.
+  The calculation is a REAL grid integration, not a flat estimate. When you
+  close the footprint, the tool loads the DEM tiles under it. It puts a
+  metric grid over the polygon, in a local frame at its centre. The cell
+  size is the DEM's own ground-sample distance (GSD) at this latitude. Then
+  it compares terrain and base for each cell. So on uneven ground, one
+  footprint can give cut AND fill at the same time. Each value has an error
+  margin (cell area × 1.5 × GSD per cell; the "±" values in the panel) and
+  the cell size used. When you drag the arrow, the tool sums the saved grid
+  again at once. That is why the tool NEEDS terrain: on a flat basemap there
+  is no elevation surface to measure against. If "volume" is in `modes` and
+  <om-map> has no terrain=, the validator warns. Try to remove terrain below:
+  the tool then uses a flat-plane estimate with no error values, because it
+  has no true values to give.
 
-  Elevation profile (the `profile` attribute, alongside `modes`): closing a
-  volume footprint with `profile` set ALSO samples elevation around that same
-  footprint's own perimeter and renders it as a chart right inside the
-  measure widget's own panel — no second widget to declare. It's not a mode
-  of its own: there's no second line to draw, the shape you already outlined
-  for cut/fill IS the line. Draw somewhere with visible slope (not dead flat,
-  not a sheer drop) for the most legible chart, and watch it clear if you
-  switch to "Measure distance"/"Measure area" or hit Clear — those don't
-  have a footprint for a profile to describe.
+  The `base-surface` attribute selects the reference surface:
+  - "custom" (default): the target plane that you drag with the arrow.
+  - Surfaces made from the footprint's boundary, for stockpiles, with no
+    arrow: "triangulated" (a TIN over the boundary elevations that follows
+    the toe of a pile all the way around; the usual choice in drone
+    surveys), "plane" (a least-squares fit), "lowest", "highest" and
+    "average".
+  Try base-surface="triangulated" on the widget below, then outline a hill.
+  When you close the footprint, the panel at once shows the volume of the
+  mound above its own boundary. You do not need to drag.
 
-  The map: the South Rim of the Grand Canyon — real, legible relief (so the
-  elevation profile is worth looking at) without being a sheer cliff face
-  everywhere (so a modestly sized cut/fill footprint still reads sensibly).
-  Terrain is mapterhorn (keyless global DEM).
+  Elevation profile (the `profile` attribute, next to `modes`): with
+  `profile` set, closing a volume footprint ALSO samples the elevation
+  along the footprint's perimeter. The measure widget shows it as a chart in
+  its own panel, so you do not need a second widget. It is not a separate
+  mode: the shape that you outlined for cut/fill IS the line. For the
+  clearest chart, draw on a slope (not flat ground and not a cliff). The
+  chart clears when you change to "Measure distance" or "Measure area", or
+  click Clear, because those modes have no footprint to profile.
+
+  The map: the South Rim of the Grand Canyon. The relief is clear, so the
+  elevation profile is useful. It is not a cliff everywhere, so a footprint
+  of medium size still gives sensible cut/fill values. The terrain is
+  mapterhorn (a keyless global DEM).
 -->
 <html>
 <head>
@@ -78,14 +81,15 @@
   <om-map center="[-112.11, 36.06]" zoom="13" pitch="50" bearing="0"
           terrain="mapterhorn" validate>
 
-    <!-- `volume` alongside the existing distance/area modes — see
-         examples/features/widgets/measure-distance-and-area.html for
-         those on their own, with no terrain required. `profile` is an
-         ATTRIBUTE (not a mode/button): it makes closing a volume footprint
-         also sample elevation around that footprint's own perimeter.
-         `density`/`swell`/`shrink` are also volume-only attributes — a
-         `deadband` (m³) is available too, to zero out drag noise near h=0,
-         but left unset here since this footprint is large enough not to need it. -->
+    <!-- `volume` is next to the distance and area modes. For those two
+         alone, with no terrain, see
+         examples/features/widgets/measure-distance-and-area.html.
+         `profile` is an ATTRIBUTE, not a mode or a button: when you close a
+         volume footprint, it also samples the elevation along the
+         footprint's perimeter. `density`, `swell` and `shrink` apply only
+         to volume. A `deadband` (m³) is also available: it sets small
+         values near h=0 to zero while you drag. This page does not set it,
+         because the footprint is large enough. -->
     <om-widget type="measure" modes="distance area volume" profile units="metric"
                density="1.6" swell="1.25" shrink="0.9" position="top-start"></om-widget>
 
