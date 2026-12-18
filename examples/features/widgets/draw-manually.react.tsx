@@ -7,7 +7,7 @@ import { OmMap, OmLayer, OmWidget, OmDraw, OmDrawToolbar, OmSession } from "@nik
 export default function DrawManually() {
   return (
     <div>
-      <OmMap center={[-122.431, 37.773]} zoom={12.5} basemap="maplibre" doubleClickZoom={false} style={{ height: "100vh" }}>
+      <OmMap center={[-122.431, 37.773]} zoom={12.5} basemap="maplibre" snap="vertex edge midpoint" doubleClickZoom={false} style={{ height: "100vh" }}>
         {/* This layer shows the drawn features. `data="draw:sketch"` connects this ordinary layer to the in-memory sketch
             that the toolbar draws into. It draws Points, LineStrings and Polygons like any GeoJSON layer, and you can pick them. */}
         <OmLayer id="sketch" type="GeoJsonLayer" data="draw:sketch" label="Sketch"
@@ -28,7 +28,7 @@ export default function DrawManually() {
       </OmMap>
 
       <p style={{ font: "13px/1.5 system-ui, sans-serif", color: "#444", maxWidth: "60ch", margin: "12px 14px" }}>
-        Select <strong>Point</strong>, <strong>Line</strong> or <strong>Polygon</strong>. Then click on the map to place vertices. To finish a line or polygon,
+        Select <strong>Point</strong>, <strong>Line</strong> or <strong>Polygon</strong>. Then click on the map to place vertices. Draw one shape, then start another near its corner, edge or midpoint to snap to it. After placing two points, move the pointer to see the corner angle. Type an angle and press Enter to lock it. Scroll over the angle to adjust it by 1°, or hold Shift for 0.1°. To finish a line or polygon,
         double-click or press <kbd>Enter</kbd>. <kbd>Esc</kbd> cancels the shape that you are drawing. <strong>Save</strong> keeps the sketch in this
         browser. <strong>Export</strong> writes the sketch to a <code>.geojson</code> file.
       </p>

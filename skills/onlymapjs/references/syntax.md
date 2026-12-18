@@ -16,8 +16,8 @@ Vite/npm project:
 Static CDN page (raw-file CDNs only — unpkg/jsDelivr; never esm.sh or another rebundling CDN, which duplicates the WebGL runtime and breaks layer shaders):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/onlymapjs.css">
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.11"></script>
+<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.12/dist/onlymapjs.css">
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.12"></script>
 ```
 
 Always include `onlymapjs.css` — it carries the MapLibre basemap styles and the no-JS fallback rules (`<om-fallback>` / default banner). For the fallback to work in script-disabled previews it must load without JavaScript: a real `<link rel="stylesheet">` or inlined `<style>` on no-build pages (a bundler-emitted stylesheet is fine in npm projects).
@@ -1198,6 +1198,7 @@ map.addEventListener("om-state-changed", (e) => {
 
 - `set` REPLACES: targets the saved value does not name are cleared. It is not an undo step (`{ undoable: true }` makes it one). A bad value never throws — each problem is a diagnostics warning, and an unreadable value changes nothing.
 - `origin` says why it changed: `"user"` (drawn, deleted, cleared), `"restore"` (`state.set`, or a session file loading), `"history"` (undo/redo). Save on `"user"` and `"history"`; ignore `"restore"`, which is your own write coming back.
+- The draw toolbar shows the corner angle after two vertices. Type an angle from 0° to 180° and press Enter, or scroll over the field to adjust it (Shift for 0.1°). Existing geometry snaps take priority. A custom HTML toolbar sends `draw-angle-lock` with `{ target?, degrees: number | null }` and listens for `om-draw-angle` on the map (`event.detail: { target, active, degrees, locked }`). In React use `useOmDraw(target).angle` and `setAngleLock(degrees)`, or the same API on `controller.draw`.
 - Sketches belong to ONE map: two maps on a page that both use `draw:sketch` hold two sketches.
 - Feature ids are `draw-` plus 16 hex digits, unique across maps and saved files; a restored feature keeps the id it was saved with.
 - `MapController` has the same `state` (with `onStateChange` and `getStore("state:<key>")`), but holds no `"draw"` part: the draw widget is HTML-only. It does hold `"view"` (the camera), and `load`/`save`.
@@ -1264,7 +1265,7 @@ map.addEventListener("om-state-changed", (e) => {
 Keep a reader's session in a file beside the page, so closing and reopening it brings everything back: sketches, edits to `editable` layers, the reader's text pins, the camera, layer toggles and filter values, and where each story was. The HTML stays as authored; the session lives in its own JSON file.
 
 ```html
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.11/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.12/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
 <om-map …>
   <om-layer id="parcels" … editable id-field="parcel_id"></om-layer>
   <om-widget type="draw" modes="edit polygon"></om-widget>

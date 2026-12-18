@@ -2983,6 +2983,9 @@
               "name": "draw-commit"
             },
             {
+              "name": "draw-angle-lock"
+            },
+            {
               "name": "draw-cancel"
             },
             {
@@ -3653,6 +3656,9 @@
             },
             {
               "name": "draw-commit"
+            },
+            {
+              "name": "draw-angle-lock"
             },
             {
               "name": "draw-cancel"

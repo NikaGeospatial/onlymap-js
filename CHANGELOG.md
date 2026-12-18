@@ -8,6 +8,11 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.12 — 2026-12-17
+
+### Added
+- **See and lock corner angles while drawing.** The HTML and React toolbars show the angle as you draw. Type any angle from 0° to 180° or adjust it with the scroll wheel, holding Shift for 0.1° steps. Snapping to existing geometry takes priority. Custom toolbars can use the same readout and lock through the drawing API.
+
 ## 0.16.11 — 2026-12-17
 
 ### Added
