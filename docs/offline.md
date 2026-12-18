@@ -51,6 +51,10 @@ files, `COGLayer` range requests and `ZarrLayer` store requests
 ([live-data.md](live-data.md)). A request that carries a login does not follow
 a redirect.
 
+## Content Security Policy
+
+A `COGLayer` decodes its tiles in workers made from `blob:` URLs, so a page with a Content Security Policy needs `worker-src blob:`. The decoders use WebAssembly, which needs `script-src 'wasm-unsafe-eval'`. LERC-compressed files also read their decoder from a `data:` URL inside the worker, which needs `connect-src data:`. Without it, LERC tiles fail and the layer reports it; other compressions still decode. A worker whose LERC decoder failed to load does not try again until the page reloads. These rules come from what the code requests; a page with a strict policy has not been tested.
+
 ## Not verified
 
 3D Tiles that use Draco or KTX2 compression decode with helper files; whether

@@ -16,8 +16,8 @@ Vite/npm project:
 Static CDN page (raw-file CDNs only — unpkg/jsDelivr; never esm.sh or another rebundling CDN, which duplicates the WebGL runtime and breaks layer shaders):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.12/dist/onlymapjs.css">
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.12"></script>
+<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.13/dist/onlymapjs.css">
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.13"></script>
 ```
 
 Always include `onlymapjs.css` — it carries the MapLibre basemap styles and the no-JS fallback rules (`<om-fallback>` / default banner). For the fallback to work in script-disabled previews it must load without JavaScript: a real `<link rel="stylesheet">` or inlined `<style>` on no-build pages (a bundler-emitted stylesheet is fine in npm projects).
@@ -1265,7 +1265,7 @@ map.addEventListener("om-state-changed", (e) => {
 Keep a reader's session in a file beside the page, so closing and reopening it brings everything back: sketches, edits to `editable` layers, the reader's text pins, the camera, layer toggles and filter values, and where each story was. The HTML stays as authored; the session lives in its own JSON file.
 
 ```html
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.12/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.13/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
 <om-map …>
   <om-layer id="parcels" … editable id-field="parcel_id"></om-layer>
   <om-widget type="draw" modes="edit polygon"></om-widget>

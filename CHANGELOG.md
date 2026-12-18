@@ -8,6 +8,15 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.13 — 2026-12-18
+
+### Fixed
+- **LERC-compressed COGs display from the published package.** Their tiles failed to decode outside the development server, because the decoder could not find its WebAssembly file from the background worker.
+- **Volume measurement no longer reads 0 m³ when the page is busy.** Elevation tiles that arrived after their timeout were dropped, so the footprint read as having no ground data. A tile that times out is now requested once more.
+
+### Added
+- docs/offline.md lists the Content Security Policy a page with COG layers needs.
+
 ## 0.16.12 — 2026-12-17
 
 ### Added

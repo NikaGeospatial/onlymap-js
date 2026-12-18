@@ -65,6 +65,16 @@
     <om-layer id="relief" type="COGLayer" label="Shaded relief (RGB)"
               src="../../data/grand-canyon-relief.tif" visible="false"></om-layer>
 
+    <!-- Click the elevation layer to read one pixel. {{value}} is the file's
+         own value there, in metres, read from the tile that is already loaded.
+         Nothing more is downloaded. -->
+    <om-overlay id="pixel" anchor-from="selection" selection-type="click" visible="false">
+      <div style="background: rgba(18,20,26,.92); color: #e8ebf2; padding: 6px 9px; border-radius: 6px; font: 12px/1.4 system-ui, sans-serif">
+        <strong>{{value}} m</strong> above sea level
+      </div>
+    </om-overlay>
+    <om-behavior on="click" layer="elevation" action="show-overlay" target="pixel"></om-behavior>
+
     <!-- The legend reads its ramp and end labels off min, max and colormap, so
          it re-derives whenever the buttons change them. -->
     <om-widget type="legend" title="Layers" position="top-right" interactive></om-widget>
@@ -87,6 +97,7 @@
       </style>
       <div class="panel">
         <strong>Change the colours. No tiles load again.</strong>
+        <div>Click the map to read the elevation.</div>
         <div>
           <button data-cm="viridis">viridis</button>
           <button data-cm="terrain">terrain</button>

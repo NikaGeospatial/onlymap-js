@@ -39,7 +39,7 @@
 </head>
 <body>
 
-  <div id="frame">2 m temperature — forecast +0 h</div>
+  <div id="frame">2 m temperature — forecast +0 h · click to read a value</div>
 
   <om-map center="[6, 50]" zoom="3.2" basemap="dark-matter">
 
@@ -58,6 +58,15 @@
               max="40"
               opacity="0.82"
               label="2 m temperature (°C)"></om-layer>
+
+    <!-- Click the map to read one cell. {{value}} is the stored temperature in
+         the forecast slice that was showing when you clicked. -->
+    <om-overlay id="pixel" anchor-from="selection" selection-type="click" visible="false">
+      <div style="background: rgba(18,20,26,.92); color: #e8ebf2; padding: 6px 9px; border-radius: 6px; font: 12px/1.4 system-ui, sans-serif">
+        <strong>{{value}} °C</strong> in the slice shown when you clicked
+      </div>
+    </om-overlay>
+    <om-behavior on="click" layer="temp" action="show-overlay" target="pixel"></om-behavior>
 
     <om-widget type="legend" position="top-end"></om-widget>
 
@@ -88,7 +97,7 @@
     setInterval(() => {
       t = (t + 1) % FRAMES;
       layer.setAttribute("select", `lead_time=${t}`);
-      label.textContent = `2 m temperature — forecast +${t * STEP_HOURS} h`;
+      label.textContent = `2 m temperature — forecast +${t * STEP_HOURS} h · click to read a value`;
     }, 900);
   </script>
 
