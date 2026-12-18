@@ -1,0 +1,26 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.0.0",
+  "id": "colorado-plateau",
+  "title": "Colorado Plateau",
+  "description": "Elevation and shaded relief at twelve sites across the Colorado Plateau. Every link is relative, so the catalog works wherever the folder is served from.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "child",
+      "href": "./elevation/collection.json",
+      "type": "application/json",
+      "title": "Elevation"
+    },
+    {
+      "rel": "child",
+      "href": "./relief/collection.json",
+      "type": "application/json",
+      "title": "Shaded relief"
+    }
+  ]
+}

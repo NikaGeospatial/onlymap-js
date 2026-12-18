@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "canyonlands-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -110.03,
+    38.27,
+    -109.71,
+    38.53
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -110.03,
+          38.27
+        ],
+        [
+          -109.71,
+          38.27
+        ],
+        [
+          -109.71,
+          38.53
+        ],
+        [
+          -110.03,
+          38.53
+        ],
+        [
+          -110.03,
+          38.27
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Canyonlands elevation",
+    "gsd": 109,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./canyonlands-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

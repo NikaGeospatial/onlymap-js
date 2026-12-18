@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singapore rail network, 1987–2026 — OnlyMapJS</title>
+<meta name="description" content="A year slider moves a filter-field range across GeoJsonLayer tracks and stations. The map shows 39 years of rail network growth.">
+<link rel="canonical" href="https://onlymap.nikaplanet.com/singapore-rail-growth/">
+<link rel="icon" href="../brand/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnlyMapJS">
+<meta property="og:title" content="Singapore rail network, 1987–2026 — OnlyMapJS">
+<meta property="og:description" content="A year slider moves a filter-field range across GeoJsonLayer tracks and stations. The map shows 39 years of rail network growth.">
+<meta property="og:url" content="https://onlymap.nikaplanet.com/singapore-rail-growth/">
+<meta property="og:image" content="https://onlymap.nikaplanet.com/thumbs/singapore-rail-growth.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Singapore rail network, 1987–2026 — OnlyMapJS">
+<meta name="twitter:description" content="A year slider moves a filter-field range across GeoJsonLayer tracks and stations. The map shows 39 years of rail network growth.">
+<meta name="twitter:image" content="https://onlymap.nikaplanet.com/thumbs/singapore-rail-growth.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"OnlyMapJS","item":"https://onlymap.nikaplanet.com/"},{"@type":"ListItem","position":2,"name":"Singapore rail network, 1987–2026"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}
+:root[data-theme="light"]{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+*{box-sizing:border-box}
+/* Both filters (gallery cards, sidebar items) work by setting .hidden. The UA
+   rule for [hidden] lives at UA origin, so ANY author display rule outranks
+   it — .card{display:block} alone silently defeated the gallery search. */
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 "Space Grotesk",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--h:53px}
+/* Fixed, not absolute — no repaint on scroll. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;background:var(--wash)}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;z-index:99;background:var(--card);border:1px solid var(--accent);border-radius:0 0 8px 0;padding:9px 15px}
+.skip:focus{left:0}
+header{position:sticky;top:0;z-index:30;height:var(--h);border-bottom:1px solid var(--line);background:var(--bg);padding:0 18px;display:flex;gap:14px;align-items:center}
+/* The wordmark is wrapped in <b> on purpose: bare text nodes become anonymous
+   flex items, so the gap would space out "Only | Map | JS". */
+header .brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-size:17.5px;color:inherit;text-decoration:none}
+header .brand b{font-weight:inherit}
+header .brand span{color:var(--accent)}
+/* The source art has NO alpha — its rounded corners are filled black. Clipping
+   at the artwork's own ~22% radius is what hides them. */
+header .brand img{border-radius:22%;flex:0 0 auto}
+/* Live badge — shields re-queries GitHub, so it is not baked at build time.
+   Reserved width/height so it cannot shift the header as it loads. */
+header .ver{display:inline-flex;flex:0 0 auto;line-height:0}
+header .ver img{display:block;height:20px;width:auto}
+header a:not(.brand){font-size:15px;text-decoration:none}
+header a:not(.brand):hover{text-decoration:underline}
+
+/* --- shell: sticky sidebar + fluid main --- */
+.layout{display:flex;align-items:flex-start}
+#sidebar{position:sticky;top:var(--h);flex:0 0 292px;width:292px;height:calc(100vh - var(--h));overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--bg);padding:13px 11px 48px}
+main{flex:1;min-width:0;max-width:1180px;margin:0 auto;padding:26px 30px 90px}
+
+/* --- sidebar nav --- */
+/* Tier switch. Both segments start pressed — the default is the WHOLE tree,
+   and the control narrows it rather than choosing between two halves. */
+.tier{display:flex;margin:7px 1px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tier button{flex:1;border:0;border-radius:0;background:none;padding:6px 8px;font-size:13.5px;color:var(--muted)}
+.tier button+button{border-left:1px solid var(--line)}
+.tier button:hover{background:var(--hover);color:var(--fg)}
+.tier button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
+#navq{width:100%;max-width:none;margin:0 0 10px;font-size:14.5px;padding:7px 10px}
+.nav-group{margin:0 0 4px}
+.nav-sep{border:0;border-top:1px solid var(--line);margin:12px 8px 0}
+/* Tier heading, and a link to that tier's section on the gallery. Same rule as
+   the category headings: styled as a heading, since the site-wide
+   a{color:accent} would otherwise light up every label in the tree. */
+.nav-phase{display:block;font:12px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin:13px 8px 7px;padding:3px 0;text-decoration:none}
+a.nav-phase:hover{color:var(--accent)}
+/* The tree is always fully expanded — every example is one scroll away, never
+   one click away. Category headings stick to the top of the scroll box so the
+   reader keeps their place in a ~60-row list. */
+#sidebar .nav-cat{margin:0}
+/* The heading is a link to the gallery's section anchor, so a category is
+   reachable as a wall of cards from anywhere. Styled as a heading, not as a
+   link — the site-wide a{color:accent} rule would otherwise make twelve
+   headings compete with the current-page marker. */
+#sidebar .nav-cat-h{position:sticky;top:-1px;z-index:1;display:block;background:var(--bg);margin:0;padding:5px 8px;border-radius:6px;font-size:14.5px;font-weight:600;color:var(--fg);text-decoration:none}
+#sidebar a.nav-cat-h:hover{background:var(--hover);color:var(--accent)}
+#sidebar ul{list-style:none;margin:1px 0 5px;padding:0 0 0 13px;border-left:1px solid var(--line)}
+#sidebar a.item,#sidebar a.top{display:block;padding:4.5px 9px;border-radius:6px;font-size:14.5px;line-height:1.35;color:var(--muted);text-decoration:none}
+#sidebar a.top{font-weight:600;color:var(--fg)}
+#sidebar a.item:hover,#sidebar a.top:hover{background:var(--hover);color:var(--fg)}
+#sidebar a[aria-current=page]{background:var(--hover);color:var(--accent);font-weight:600;box-shadow:inset 2.5px 0 0 var(--brand)}
+#sidebar .navempty{color:var(--muted);font-size:14px;padding:10px 9px}
+
+/* --- theme switch (3-state: light / dark / follow the OS) --- */
+/* flex-shrink:0 is load-bearing — the header is a flex row, and without it a
+   narrow viewport squeezes this box while overflow:hidden silently clips the
+   third button off the end. */
+.theme{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.theme button{flex:0 0 auto;border:0;border-radius:0;background:none;padding:6px 9px;color:var(--muted);line-height:0;display:inline-flex}
+.theme button+button{border-left:1px solid var(--line)}
+.theme button:hover{background:var(--hover);color:var(--fg)}
+.theme button[aria-pressed=true]{background:var(--hover);color:var(--accent)}
+/* A handle on the sidebar's own edge rather than a control in the header —
+   it sits where the thing it moves is. Fixed, so it holds its place while the
+   tree scrolls, and it rides the edge from 292px to the margin as the column
+   collapses. */
+#navtoggle{position:fixed;top:calc(var(--h) + 14px);left:calc(292px - 7px);z-index:28;
+  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;
+  border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);
+  box-shadow:0 2px 10px var(--scrim);transition:left .18s,color .15s}
+#navtoggle:hover{color:var(--accent);border-color:var(--brand)}
+body.nav-collapsed #navtoggle{left:14px}
+#scrim{position:fixed;inset:var(--h) 0 0;z-index:25;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .18s}
+
+/* Under 900px the sidebar becomes an overlay drawer — a 264px fixed column
+   plus a 728px iframe does not fit a phone, and squeezing both is worse than
+   hiding one. */
+@media(max-width:900px){
+  /* Below 900px the same button drives an overlay drawer instead. */
+  #sidebar{position:fixed;top:var(--h);left:0;z-index:26;width:290px;flex-basis:290px;transform:translateX(-100%);transition:transform .18s;box-shadow:0 10px 40px var(--scrim)}
+  body.nav-open #sidebar{transform:none}
+  #navtoggle{left:14px}
+  body.nav-open #navtoggle{left:calc(290px - 7px)}
+  body.nav-open #scrim{opacity:1;pointer-events:auto}
+  main{padding:22px 18px 80px}
+  header .ver{display:none}
+}
+/* The header links duplicate the sidebar's Resources block — drop them first
+   when space runs out, rather than letting the brand or the theme switch go. */
+@media(max-width:560px){header a:not(.brand){display:none}}
+@media(min-width:901px){
+  #scrim{display:none}
+  /* flex-basis AND width — the sidebar sets both, so one alone leaves a stripe. */
+  body.nav-collapsed #sidebar{flex-basis:0;width:0;padding-left:0;padding-right:0;border-right:0;overflow:hidden}
+  body.nav-collapsed #sidebar>*{display:none}
+}
+@media(prefers-reduced-motion:reduce){#sidebar,#scrim,.card{transition:none}}
+
+/* --- content --- */
+h1{font-size:31px;font-weight:600;letter-spacing:-.028em;margin:0 0 7px}
+/* Parent-brand provenance, not advertising: the Nika wordmark plus a mono
+   descriptor, the pattern NIKA's own system prescribes for metadata. The dot
+   is #eba941 — the same amber as --brand, straight off NIKA's favicon. */
+/* First in the header, one rule ahead of the OnlyMapJS logo: the parent brand
+   reads as the thing the product sits under, not as a badge hung off it.
+   Higher specificity than the header's own link rule, which would otherwise
+   reset the tracking. */
+header a.nika{flex:0 0 auto;border-right:1px solid var(--line);padding-right:13px;margin-right:1px;font-size:15px;letter-spacing:.06em}
+header a.nika:hover{color:var(--accent);text-decoration:none}
+/* The wordmark, copied value-for-value from nika-site's own
+   components/ui/wordmark.tsx — Space Grotesk 600 / 15px / +0.06em, 4px gap,
+   and a 5px dot nudged up 2px so it sits on the cap line, not the baseline. */
+.nika{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--fg);text-decoration:none;white-space:nowrap}
+/* The dot follows the theme the way NIKA's own --accent does: lime on dark,
+   brass on light. The light value is #eba941, which is both this site's
+   --brand and the dot colour in NIKA's favicon.svg. */
+.nika i{width:5px;height:5px;border-radius:50%;background:var(--nika);display:inline-block;margin-bottom:2px;flex:0 0 auto}
+.site-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:64px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
+.site-foot a.out{margin-left:auto;font-size:13.5px}
+/* Not decorative: the 560px rule drops every header link, so on a phone
+   this is the only way left to reach a person. */
+.site-foot a.foot-help{font-size:13.5px}
+img.banner{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 18px}
+h2,h3{letter-spacing:-.015em}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+p.lede.intro{max-width:none}
+input[type=search]{flex:1;min-width:180px;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;font-size:15.5px;padding:8px 12px;outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+h2.cat{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 12px;font-weight:600}
+/* A rule cannot compete with a grid of full-colour thumbnails, so a tier
+   header is a PLATE: its own tinted band, full column width, amber edge. The
+   cards are var(--card) — the band is var(--hover), which is what stops it
+   reading as one more card. */
+section.phase{margin-top:58px}
+section.phase:first-of-type{margin-top:30px}
+.phase-head{margin:0 0 26px;padding:20px 24px 22px;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:0 12px 12px 0;background:var(--hover)}
+.phase-head .kicker{margin:0 0 9px;font:11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+.phase-head h2{font-size:34px;font-weight:700;letter-spacing:-.032em;margin:0 0 7px}
+.phase-head p.lede{margin:0}
+/* Deep links (/#examples, /#terrain-3d) land under the sticky header without
+   this — the browser scrolls the target to y=0, which the header covers. */
+section[id]{scroll-margin-top:calc(var(--h) + 14px)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .shot{aspect-ratio:16/10;background:linear-gradient(135deg,var(--line),var(--card));display:block;width:100%;object-fit:cover}
+span.shot{display:flex;align-items:center;justify-content:center;color:var(--muted);font:12px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;padding:0 12px}
+span.shot::after{content:attr(data-placeholder) " — no screenshot yet"}
+.card .body{padding:11px 13px}
+.card h3{font-size:16px;margin:0 0 3px}
+.card p{font-size:14px;color:var(--muted);margin:0}
+.frame{width:100%;height:728px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* Cross-link to a sibling page, above the demo. Reads as a signpost rather
+   than a banner — an accent edge and the card background, no fill. */
+p.related{margin:0 0 12px;padding:9px 13px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;background:var(--card);font-size:14.5px}
+p.related a{text-decoration:none;font-weight:600}
+p.related a:hover{text-decoration:underline}
+.row{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+button,.btn{background:var(--card);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:14.5px;padding:7px 13px;border-radius:7px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--brand);color:var(--accent)}
+button.ok,button.ok:hover{border-color:var(--ok);color:var(--ok)}
+button:disabled,button:disabled:hover{opacity:.5;cursor:default;border-color:var(--line);color:var(--fg)}
+/* HTML | React switch for the source panel — the sidebar's tier control, reused. */
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lang button{border:0;border-radius:0;background:none;padding:7px 13px;color:var(--muted)}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button:hover{background:var(--hover);color:var(--fg)}
+.lang button[aria-selected=true]{background:var(--hover);color:var(--accent);font-weight:600}
+.react-none{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;font-size:15px}
+.react-none p{margin:0 0 6px}
+.react-none p:last-child{margin:0;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+pre code{font:inherit;background:none;padding:0}
+/* highlight.js token colours, mapped to theme variables rather than one of its
+   stock stylesheets: those are single-mode, and this site's code background
+   flips with the theme switch. Anything unmapped inherits --fg, so a token we
+   never styled stays readable instead of vanishing. */
+.hljs-comment,.hljs-quote{color:var(--syn-comment);font-style:italic}
+.hljs-tag,.hljs-name,.hljs-selector-tag,.hljs-keyword,.hljs-doctag{color:var(--syn-tag)}
+.hljs-attr,.hljs-attribute,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-id{color:var(--syn-attr)}
+.hljs-string,.hljs-meta .hljs-string{color:var(--syn-str)}
+.hljs-number,.hljs-literal,.hljs-built_in,.hljs-title,.hljs-title.function_{color:var(--syn-lit)}
+nav.pager{display:flex;justify-content:space-between;margin-top:34px;gap:12px;font-size:15px}
+.empty{color:var(--muted);padding:30px 0}</style>
+<script>try{var t=localStorage.getItem("om-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init("phc_r5on8xhfZztB89PBu8rK5fcN9xsAm7FbmCBFgGXC59dk",{
+  api_host:"https://us.i.posthog.com",
+  defaults:"2026-05-30",
+  cookieless_mode:"always",
+  autocapture:false,
+  capture_pageview:false,
+  capture_pageleave:true,
+  person_profiles:"never"
+});
+// Manual, because init()'s automatic pageview would fire before register().
+posthog.register({"page_kind":"demo","slug":"singapore-rail-growth","phase":"examples","category":"urban-planning"});
+posthog.capture("$pageview");
+</script>
+<script>
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest&&ev.target.closest("a[href],button");
+  if(!t)return;
+  if(t.id==="copy-src")return posthog.capture("copy_source");
+  if(t.id==="copy-agent")return posthog.capture("copy_agent");
+  if(t.tagName!=="A")return;
+  var u;try{u=new URL(t.href,location.href)}catch(e){return}
+  if(u.host===location.host&&u.pathname.indexOf("/examples/")===0)return posthog.capture("open_fullscreen");
+  // /blob/ is this example's file, not the header's repo link or release badge.
+  if(u.host==="github.com"&&u.pathname.indexOf("/blob/")>0)return posthog.capture("view_source_github");
+  if(u.host!==location.host)posthog.capture("outbound_link_clicked",{host:u.host,href:u.href});
+},true);
+// #navq is the sidebar filter, #q the gallery's own.
+["navq","q"].forEach(function(id){
+  var b=document.getElementById(id),timer;
+  if(!b)return;
+  b.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){
+    var q=b.value.trim();
+    if(q.length>2)posthog.capture("gallery_filtered",{query:q.slice(0,60),where:id});
+  },900)});
+});
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="nika hdr" href="https://nikaplanet.com" title="Built by NIKA">NIKA<i></i></a>
+  <a class="brand" href="../"><img src="../brand/logo.webp" alt="" width="28" height="28"><b>Only<span>Map</span>JS</b></a>
+  <a class="ver" href="https://github.com/NikaGeospatial/onlymap-js/releases/latest" title="Latest release on GitHub"><img src="https://img.shields.io/github/v/release/NikaGeospatial/onlymap-js?style=flat-square&amp;label=release&amp;color=eba941&amp;labelColor=3a2a44" alt="Latest release" width="104" height="20" loading="lazy"></a>
+  <span style="flex:1"></span>
+  <div class="theme" role="group" aria-label="Colour theme">
+    <button data-theme-set="light" title="Light" aria-label="Light theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path stroke-linecap="round" d="M8 .9v1.8M8 13.3v1.8M.9 8h1.8M13.3 8h1.8M2.9 2.9l1.3 1.3M11.8 11.8l1.3 1.3M13.1 2.9l-1.3 1.3M4.2 11.8l-1.3 1.3"/></svg></button>
+    <button data-theme-set="dark" title="Dark" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linejoin="round" d="M13.4 9.7A5.8 5.8 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1Z"/></svg></button>
+    <button data-theme-set="system" title="Match the system" aria-label="Match the system theme" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.4"/><path stroke-linecap="round" d="M5.5 14h5"/></svg></button>
+  </div>
+  <a href="https://discord.gg/bDXEGvtjCv">Discord</a>
+  <a href="https://github.com/NikaGeospatial/onlymap-js">GitHub</a>
+  <a href="https://docs.nikaplanet.com/onlymap/overview">Docs</a>
+</header>
+<button id="navtoggle" aria-label="Toggle navigation" aria-expanded="true" aria-controls="sidebar" title="Toggle navigation"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M6.4 2.75v10.5"/><rect x="1.75" y="2.75" width="4.65" height="10.5" rx="2" fill="currentColor" stroke="none" opacity=".3"/></svg></button>
+<div class="layout">
+<aside id="sidebar" aria-label="Examples" data-phase="examples">
+  <input type="search" id="navq" placeholder="Search examples…" autocomplete="off" aria-label="Search examples">
+  <nav id="navtree">
+    <a class="top" href="../">OnlyMapJS Gallery</a>
+    <div class="tier" role="group" aria-label="Filter by tier">
+      <button type="button" data-tier="features" aria-pressed="true">Features</button>
+      <button type="button" data-tier="examples" aria-pressed="true">Examples</button>
+      <button type="button" data-tier="integrations" aria-pressed="true">Integrations</button>
+    </div>
+    <div class="nav-group" data-phase="features">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#features">Features</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#getting-started">Getting started</a>
+        <ul>
+        <li><a class="item" href="../display-a-map/" data-hay="display a map the smallest complete onlymapjs page: one map element, one layer and inline data. set the camera with center, zoom, pitch and bearing. getting started hello world getting started quickstart minimal camera pitch bearing first map">Display a map</a></li>
+        <li><a class="item" href="../choose-a-basemap/" data-hay="choose a basemap change between free maplibre basemap presets while the map runs. the layers and the camera stay the same. getting started base map background map positron dark mode satellite osm style tiles">Choose a basemap</a></li>
+        <li><a class="item" href="../build-with-an-ai-agent/" data-hay="build with an ai agent use claude code, codex, cursor or a different agent. click copy for your agent on an example. then ask the agent to build your own map. getting started ai llm claude chatgpt codex cursor agent prompt">Build with an AI agent</a></li>
+        <li><a class="item" href="../compare-with-maplibre/" data-hay="compare with maplibre what onlymapjs adds to maplibre gl js, checked against the maplibre documentation: projections, bathymetry, data formats, 3d, print and testing. getting started maplibre mapbox comparison alternatives features vs">Compare with MapLibre</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#layers">Layers</a>
+        <ul>
+        <li><a class="item" href="../add-scatterplot-points/" data-hay="add scatterplot points draw scatterplotlayer points from a json file. the size shows population on a sqrt scale. the colour shows the category. layers points circles dots markers bubble map proportional symbols">Add scatterplot points</a></li>
+        <li><a class="item" href="../cluster-points/" data-hay="cluster points show 20,000 power plants with cluster="true". each bubble shows a count and the most common fuel. bubbles split as you zoom. click one to expand it. layers clustering marker clustering supercluster aggregation power plants dense points">Cluster points</a></li>
+        <li><a class="item" href="../create-a-choropleth/" data-hay="create a choropleth colour real country boundaries by gdp per capita with geojsonlayer. a threshold scale gives the legend its classes. layers thematic map polygons countries classification colour scale statistics geojson">Create a choropleth</a></li>
+        <li><a class="item" href="../draw-arcs-and-paths/" data-hay="draw arcs and paths show the same five journeys two times. pathlayer follows the real road route. arclayer draws a curve between the two endpoints. layers lines flows routes origin destination od connections great circle">Draw arcs and paths</a></li>
+        <li><a class="item" href="../animate-trips/" data-hay="animate trips move 48 vehicles at the same time with tripslayer. each vehicle has its own start time, so traffic increases and decreases naturally. layers animation vehicles traffic movement trajectories gps tracks flows">Animate trips</a></li>
+        <li><a class="item" href="../create-a-heatmap/" data-hay="create a heatmap heatmaplayer turns thousands of points into a density surface. a weight makes one large event count more than many small ones. layers density kernel density hotspots kde intensity">Create a heatmap</a></li>
+        <li><a class="item" href="../bin-points-into-hexagons/" data-hay="bin points into hexagons hexagonlayer puts points into hexagons and counts them. colour and height both show the count. you can click a hexagon. layers hexbin aggregation density 3d bars binning extrusion">Bin points into hexagons</a></li>
+        <li><a class="item" href="../add-icons-and-labels/" data-hay="add icons and labels mark places with iconlayer icons from one image atlas. then name them with textlayer. a filter labels only the largest cities. layers markers pins symbols sprites text labels poi">Add icons and labels</a></li>
+        <li><a class="item" href="../label-many-features/" data-hay="label many features popuplayer draws a webgl label on each earthquake of magnitude 5 or more. a heat map of all 1,960 earthquakes is below. layers labels badges callouts annotations earthquakes dense labels">Label many features</a></li>
+        <li><a class="item" href="../aggregate-by-h3-cells/" data-hay="aggregate by h3 cells h3hexagonlayer draws data from a column of h3 cell ids: 45 years of cyclone tracks. h3clusterlayer joins cells into outlines. layers h3 uber h3 hexagons hex grid binning hurricanes spatial index">Aggregate by H3 cells</a></li>
+        <li><a class="item" href="../draw-spatial-index-cells/" data-hay="draw spatial index cells s2layer, geohashlayer, quadkeylayer and a5layer draw cells from a column of ids. the map groups the same power stations in four ways. layers s2 geohash quadkey a5 dggs grid cells spatial index">Draw spatial index cells</a></li>
+        <li><a class="item" href="../draw-3d-columns/" data-hay="draw 3d columns put a columnlayer bar on each power station. the height shows capacity and the colour shows fuel. gridcelllayer draws square cells instead. layers bar chart 3d bars extrusion columns energy power plants">Draw 3D columns</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#rasters">Rasters &amp; tiles</a>
+        <ul>
+        <li><a class="item" href="../overlay-an-image/" data-hay="overlay an image put one georeferenced image on the map with bitmaplayer. you give an image and a bounds box. you give no data rows. rasters &amp; tiles image overlay georeference bitmap picture historic map png jpeg">Overlay an image</a></li>
+        <li><a class="item" href="../add-a-raster-tile-layer/" data-hay="add a raster tile layer tilelayer uses a {z}/{x}/{y} url template to draw nasa satellite imagery. you can show, hide, fade and stack the layer. rasters &amp; tiles xyz slippy map satellite imagery raster tms nasa gibs wmts">Add a raster tile layer</a></li>
+        <li><a class="item" href="../add-a-wms-layer/" data-hay="add a wms layer a raster tilelayer gets each tile from a wms. a time slider steps through nasa daily satellite imagery. a second wms uses epsg:4326. rasters &amp; tiles wms ogc getmap wms-t time satellite imagery qgis epsg:4326 web map service">Add a WMS layer</a></li>
+        <li><a class="item" href="../add-a-national-grid-wmts/" data-hay="add a national grid wmts draw a wmts that uses a national grid. the swisstopo map and aerial imagery in swiss lv95 show on a web mercator map. rasters &amp; tiles wmts ogc tile matrix set swisstopo switzerland lv95 epsg:2056 national grid crs qgis aerial orthophoto">Add a national grid WMTS</a></li>
+        <li><a class="item" href="../add-vector-tiles/" data-hay="add vector tiles mvtlayer turns vector tiles into geometry that your own accessors style. the map shows openstreetmap data for venice with no basemap. rasters &amp; tiles mvt pbf mapbox vector tiles openstreetmap osm tiles">Add vector tiles</a></li>
+        <li><a class="item" href="../display-a-geotiff/" data-hay="display a geotiff coglayer loads a cloud-optimized geotiff in parts with range requests. recolour grand canyon elevation on the gpu and click to read a pixel. rasters &amp; tiles cog geotiff tiff raster dem elevation range requests colormap">Display a GeoTIFF</a></li>
+        <li><a class="item" href="../compute-a-vegetation-index/" data-hay="compute a vegetation index do band math on a cog. index="vari" or your own expr calculates one value per pixel from the bands. the map colours it like a single band. rasters &amp; tiles band math ndvi vari vegetation index index expr multispectral sentinel-2 cog geotiff raster">Compute a vegetation index</a></li>
+        <li><a class="item" href="../place-a-drone-photo/" data-hay="place a drone photo imageoverlay reads gps, altitude and gimbal angles from the exif and xmp of a drone jpeg. then it draws the photo on its ground footprint. rasters &amp; tiles drone uav dji exif aerial photo georeference">Place a drone photo</a></li>
+        <li><a class="item" href="../shade-your-own-dem/" data-hay="shade your own dem one shading attribute makes relief from your own geotiff. the shading multiplies onto a colormap, so one layer gives coloured terrain. rasters &amp; tiles hillshade geotiff dem relief elevation colormap">Shade your own DEM</a></li>
+        <li><a class="item" href="../slice-a-zarr-cube/" data-hay="slice a zarr cube zarrlayer draws one 2d slice of a chunked n-dimensional array. change select to step through forecast times, and click to read a cell. rasters &amp; tiles zarr netcdf climate weather forecast datacube multidimensional">Slice a Zarr cube</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#terrain-3d">3D, terrain &amp; lighting</a>
+        <ul>
+        <li><a class="item" href="../place-a-3d-model/" data-hay="place a 3d model put a gltf or glb model at map coordinates with scenegraphlayer. one file gives one model for each row. you do not need three.js. 3d, terrain &amp; lighting gltf glb 3d model scenegraph mesh object">Place a 3D model</a></li>
+        <li><a class="item" href="../load-a-cityjson-model/" data-hay="load a cityjson model load 3d buildings from a cityjson city model. show real lod 2.2 roof surfaces with solidpolygonlayer and full3d, or show extruded footprints. 3d, terrain &amp; lighting 3d buildings citygml digital twin lod2 3dbag plateau roofs">Load a CityJSON model</a></li>
+        <li><a class="item" href="../inspect-a-bim-model/" data-hay="inspect a bim model bimlayer loads .ifc models in the browser with the ifc-loader widget. select an element, isolate or ghost the others, and test two models for clashes. 3d, terrain &amp; lighting bim ifc building information architecture construction aec digital twin">Inspect a BIM model</a></li>
+        <li><a class="item" href="../render-a-point-cloud/" data-hay="render a point cloud pointcloudlayer draws rows that have a z value: 24,336 elevation samples of the matterhorn. size is in pixels and colour shows height. 3d, terrain &amp; lighting lidar las 3d points point cloud elevation survey">Render a point cloud</a></li>
+        <li><a class="item" href="../light-the-scene/" data-hay="light the scene light extruded buildings with lighting presets and lighting-* values. lighting-sun-date puts the sun where it is on a given date. 3d, terrain &amp; lighting lighting shadows sun position 3d buildings extrusion daylight">Light the scene</a></li>
+        <li><a class="item" href="../google-3d-tiles/" data-hay="google photorealistic 3d tiles show google photorealistic 3d tiles with tile3dlayer. you need a map tiles api key that is restricted to browsers. 3d, terrain &amp; lighting photorealistic 3d tiles digital twin cesium buildings 3d city">Google Photorealistic 3D Tiles</a></li>
+        <li><a class="item" href="../add-terrain/" data-hay="add terrain show real terrain from a dem that needs no key. geographic layers follow the terrain surface automatically. 3d, terrain &amp; lighting 3d elevation dem mountains relief hillshade terrain">Add terrain</a></li>
+        <li><a class="item" href="../dive-the-seafloor/" data-hay="dive the seafloor move down into monterey canyon. the camera stops above the seafloor. a multibeam survey shows above a regional grid, and colour shows the slope. 3d, terrain &amp; lighting bathymetry ocean underwater seabed marine depth multibeam">Dive the seafloor</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#stories">Stories &amp; animation</a>
+        <ul>
+        <li><a class="item" href="../build-a-map-story/" data-hay="build a map story make a map into a guided tour. steps send actions on a timeline. you can play, pause and move through the story. stories &amp; animation storytelling story map scrollytelling tour presentation narrative animation">Build a map story</a></li>
+        <li><a class="item" href="../google-3d-flyby/" data-hay="google 3d tiles flyby story move a camera across photorealistic 3d tiles in a scripted story. a player and a timeline slider control the story. stories &amp; animation photorealistic 3d tiles flythrough drone camera path video cinematic">Google 3D Tiles flyby story</a></li>
+        <li><a class="item" href="../shift-basemaps/" data-hay="shift basemaps on a timeline change maptiler basemap styles from a story timeline while the map runs. the layers and the camera stay the same. stories &amp; animation maptiler basemap style switch story animation">Shift basemaps on a timeline</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartograph">Print &amp; cartographs</a>
+        <ul>
+        <li><a class="item" href="../design-a-print-sheet/" data-hay="design a print sheet — onlymapjs cartograph an a3 survey sheet for print, made in html. it has a live map, a locator map, a legend, a graticule, a scale bar and a north arrow. export a 300 dpi png. print &amp; cartographs print cartography layout pdf map sheet legend north arrow">Design a print sheet — OnlyMapJS cartograph</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#sources">Sources</a>
+        <ul>
+        <li><a class="item" href="../load-a-file/" data-hay="load a file read geojson, csv, shapefile, kml and gpx with one data attribute. the file extension selects the parser. nothing else changes. sources geojson csv shapefile kml gpx file formats import upload">Load a file</a></li>
+        <li><a class="item" href="../browse-a-stac-catalog/" data-hay="browse a stac catalog set data to a stac catalog.json and the map draws each item's footprint. a sidebar lists the items in view: toggle a footprint or add its image. sources stac catalog collection item stac-geoparquet footprints imagery cog geotiff offline local sentinel-2 landsat">Browse a STAC catalog</a></li>
+        <li><a class="item" href="../extend-the-data-layer/" data-hay="extend the data layer add a format that the map does not include with registerformat. decode a live socket feed with registersource. sources plugin custom format parser websocket decoder extensibility">Extend the data layer</a></li>
+        <li><a class="item" href="../load-columnar-data/" data-hay="load columnar data load an apache arrow file with a geoarrow geometry column, and csv, shapefile and kml files, on one map. the layer reads columns, not row objects. sources arrow apache arrow geoarrow parquet big data csv shapefile kml">Load columnar data</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#styling">Styling</a>
+        <ul>
+        <li><a class="item" href="../color-and-size-by-data/" data-hay="colour and size by data colour 243 cities in four ways with scale(): sequential, threshold and diverging colour ramps, categories, and sqrt sizes. styling data driven styling colour ramp color scale graduated symbols legend categorical">Colour and size by data</a></li>
+        <li><a class="item" href="../apply-a-print-finish/" data-hay="apply a print finish add print finishes as markup. change named presets with the effects widget. each preset shows the list of operations that it uses. styling effects post-processing paper texture vintage style">Apply a print finish</a></li>
+        <li><a class="item" href="../write-accessor-scripts/" data-hay="write accessor scripts put accessors together in a script type="om/accessors" block. add js to use full javascript for lookup tables and text operations. styling javascript expressions accessors custom logic lookup code">Write accessor scripts</a></li>
+        <li><a class="item" href="../shade-the-terrain/" data-hay="shade the terrain show shaded relief from global dem tiles that need no key, on a flat map. use up to four suns. a print finish also changes the terrain. styling hillshade relief shaded relief dem cartography mountains">Shade the terrain</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#interaction">Interaction</a>
+        <ul>
+        <li><a class="item" href="../filter-on-the-gpu/" data-hay="filter on the gpu filter 21,337 points live with filter-field and filter-range. datafilterextension removes rows in the shader, so ctx.stats always agrees with the map. interaction filter range slider query performance gpu">Filter on the GPU</a></li>
+        <li><a class="item" href="../emit-and-register-actions/" data-hay="emit and register actions send one custom action from a behavior, a data-emit button and ctx.emit. registeraction defines the name and the payload one time. interaction events custom actions api buttons interaction callbacks">Emit and register actions</a></li>
+        <li><a class="item" href="../undo-and-redo/" data-hay="undo and redo undo layer toggles, filters, basemap changes and drawings, and watch each step in a history panel. click a step to go back to it. interaction history undo redo ctrl-z editing">Undo and redo</a></li>
+        <li><a class="item" href="../routing-and-tracking/" data-hay="routing &amp; tracking draw a styled route from a linestring with the route layer. move a tracking marker smoothly between position fixes. both become plain deck.gl layers. interaction route directions navigation gps tracking vehicle">Routing &amp; Tracking</a></li>
+        <li><a class="item" href="../compute-a-route/" data-hay="compute a route click two points. a registered routingprovider gets the road route from osrm. the click handler only sets the origin and destination attributes. interaction routing directions osrm navigation driving a to b">Compute a Route</a></li>
+        <li><a class="item" href="../time-series/" data-hay="time series step through one month of usgs earthquakes. a custom slider widget controls a gpu filter. interaction temporal animation timeline slider earthquakes playback date filter">Time series</a></li>
+        <li><a class="item" href="../wire-up-behaviors-and-overlays/" data-hay="wire up behaviors and overlays click a neighborhood to show a popup. hover over a bike rack to show a tooltip. filter the points with a slider. you write no script. interaction popup tooltip click hover interaction events info window">Wire up behaviors and overlays</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#widgets">Widgets</a>
+        <ul>
+        <li><a class="item" href="../add-widgets/" data-hay="add widgets add a legend, zoom controls, a scale bar and a live vega-lite chart. you write no script. widgets legend ui controls chart vega dashboard scale bar">Add widgets</a></li>
+        <li><a class="item" href="../use-responsive-widget-manager/" data-hay="use the responsive widget manager put widgets in eight named positions. on narrow screens, widgets stack, group together and move into drawers. widgets mobile responsive layout ui drawer small screens">Use the responsive widget manager</a></li>
+        <li><a class="item" href="../measure-distance-and-area/" data-hay="measure distance and area measure distance and area on the map with the measure widget. it uses haversine lengths and spherical-excess areas. you can change the units. widgets measure ruler distance area geodesic tools">Measure distance and area</a></li>
+        <li><a class="item" href="../draw-manually/" data-hay="draw manually draw points, lines and polygons, then reshape, move or delete them. snap to existing shapes, lock a corner angle and export geojson. widgets sketch drawing digitize editing annotate geojson export polygon">Draw manually</a></li>
+        <li><a class="item" href="../annotate-a-site-plan/" data-hay="annotate a site plan add, move, re-word and delete text pins on terrain with the text and edit tools. every change is one undo step; a reload starts clean. widgets annotate annotation text pin label note markup callout om-pin editing undo playground">Annotate a site plan</a></li>
+        <li><a class="item" href="../build-your-own-edit-tools/" data-hay="build your own edit tools map.handles puts handles that you can drag on the map. the page builds four tools: extrude, rotate, resize a circle and move a valve on a line. widgets handles drag handle custom tool extrude rotate radius buffer gizmo editing drawing undo">Build your own edit tools</a></li>
+        <li><a class="item" href="../measure-cut-fill-volume/" data-hay="cut/fill volume + elevation profile measure cut and fill volume against real terrain, cell by cell, with a known error limit. use six base surfaces and a live elevation profile. widgets volume earthworks stockpile cut and fill terrain survey construction">Cut/fill volume + elevation profile</a></li>
+        <li><a class="item" href="../3d-snapping-cutting-tools/" data-hay="3d snapping &amp; cutting tools cut a bim model with a clip box. export the 3d content inside a drawn footprint as glb. snap drawing points to real wall corners. widgets snapping clip box section export glb bim cad">3D snapping &amp; cutting tools</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartography">cartography</a>
+        <ul>
+        <li><a class="item" href="../compose-an-atlas-plate/" data-hay="compose an atlas plate — onlymapjs an a3 atlas plate in albers equal area. it has warped shaded relief, curved river and range names, a coastal vignette and an svg export you can edit. cartography atlas print cartography albers relief labels map design">Compose an atlas plate — OnlyMapJS</a></li>
+        <li><a class="item" href="../map-data-in-a-national-grid/" data-hay="map data in a national grid map british national grid shapefiles and csv points on a standard basemap. or show them on a projected map with warped satellite imagery. cartography british national grid osgb epsg:27700 crs reprojection shapefile">Map data in a national grid</a></li>
+        <li><a class="item" href="../spin-a-globe/" data-hay="spin a globe turn a satellite globe and show great-circle routes from london. change between globe and mercator views while the map runs. globe support is a preview. cartography globe 3d globe earth great circle flights projection">Spin a globe</a></li>
+        <li><a class="item" href="../switch-the-projection/" data-hay="switch the projection change the whole map to albers, laea, a national grid or web mercator with one button. the camera stays. two singapore baselines show each error. cartography projection crs albers laea epsg equal area coordinate system">Switch the projection</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="examples">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#examples">Examples</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#transport-logistics">Transport &amp; logistics</a>
+        <ul>
+        <li><a class="item" href="../live-european-airspace/" data-hay="live european airspace track real aircraft over europe from a live ads-b websocket. iconlayer updates rows by key, flush groups updates and transitions animate them. transport &amp; logistics ads-b flights aircraft aviation real-time websocket planes">Live European airspace</a></li>
+        <li><a class="item" href="../bay-area-shipping/" data-hay="bay area shipping simulated ais ships move across san francisco bay from a websocket. rows update by key, flush groups updates, and the connection restarts automatically. transport &amp; logistics ais ships vessels maritime websocket real-time live data streaming">Bay Area shipping</a></li>
+        <li><a class="item" href="../delivery-riders/" data-hay="delivery riders three delivery riders move along real osrm road routes at the same time. each rider has its own tracking layer, route layer and progress bar. transport &amp; logistics fleet delivery couriers live tracking routes animation">Delivery Riders</a></li>
+        <li><a class="item" href="../san-francisco-last-mile/" data-hay="san francisco last mile track a fleet with polled telematics. a rest snapshot updates vehicle positions, and configuredata adds the bearer token. transport &amp; logistics fleet logistics delivery telematics polling rest api auth">San Francisco last mile</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#urban-planning">Urban planning</a>
+        <ul>
+        <li><a class="item" href="../utah-buildings/" data-hay="half a million buildings in utah show 500,000 real buildings from one 4.8 mb arrow file. colour shows footprint size and a gpu filter selects them. live values show speed and counts. urban planning big data large dataset performance 500k arrow buildings gpu">Half a million buildings in Utah</a></li>
+        <li><a class="item" href="../singapore-rail-growth/" data-hay="singapore rail network, 1987–2026 a year slider moves a filter-field range across geojsonlayer tracks and stations. the map shows 39 years of rail network growth. urban planning transit railway mrt history timeline urban planning" aria-current="page">Singapore rail network, 1987–2026</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#climate-hazards">Climate &amp; hazards</a>
+        <ul>
+        <li><a class="item" href="../tornado-alley/" data-hay="tornado alley, 1950–2024 one filter-range on a scatterplotlayer controls the map, a ctx.stats casualty panel, a vega-lite histogram and undo. the data has 13,182 storms. climate &amp; hazards dashboard storms weather statistics histogram linked views analytics">Tornado Alley, 1950–2024</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="integrations">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#integrations">Integrations</a>
+      <div class="nav-cat">
+        <ul>
+        <li><a class="item" href="../onlymap-qgis-plugin/" data-hay="qgis2webmap plugin export a qgis map as an interactive onlymapjs web map with the qgis2webmap plugin. then publish the result on any web host. integrations qgis2web export gis desktop gis plugin publish web map">QGIS2WebMap Plugin</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="navempty" hidden>No match.</p>
+  </nav>
+</aside>
+<main id="main">
+
+<p style="font-size:14.5px;margin:0 0 4px"><a href="../">← OnlyMapJS Gallery</a> <span style="color:var(--muted)">/ Urban planning</span></p>
+<h1>Singapore rail network, 1987–2026</h1>
+<p class="lede">A year slider moves a filter-field range across GeoJsonLayer tracks and stations. The map shows 39 years of rail network growth.</p>
+
+
+<iframe class="frame" src="../examples/maps/urban-planning/singapore-rail-growth.html" title="Singapore rail network, 1987–2026 — live demo" loading="lazy"></iframe>
+<div class="row">
+  <div class="lang" role="tablist" aria-label="Source">
+    <button type="button" role="tab" id="tab-html" data-lang="html" aria-selected="true" aria-controls="src">HTML</button>
+    <button type="button" role="tab" id="tab-react" data-lang="react" aria-selected="false" aria-controls="src-react">React</button>
+  </div>
+  <button id="copy-src">Copy source</button>
+  <button id="copy-agent">Copy for your agent</button>
+  <a class="btn" href="../examples/maps/urban-planning/singapore-rail-growth.html" target="_blank" rel="noopener">Open full screen ↗</a>
+  <a class="btn" href="https://github.com/NikaGeospatial/onlymap-js/blob/main/examples/maps/urban-planning/singapore-rail-growth.html">View source ↗</a>
+</div>
+<pre id="src" role="tabpanel" aria-labelledby="tab-html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!--
+  A whole map built around ONE number. Every station and every stretch of
+  track carries the year it opened, and a single slider moves a filter across
+  that field — so the same 1987-to-2026 attribute drives the geometry, the
+  station dots, the running totals, and the caption together. Reach for this
+  shape whenever your data has a date on it and the story is how something
+  grew.
+
+  The map: 39 years of the Singapore MRT and LRT, drawn from OpenStreetMap.
+  Track is split at every station, so each piece appears in the year its own
+  two stations opened — the network really does grow line by line rather than
+  switching on whole. Drag the year slider at the bottom, or press ▶ and watch
+  16 km become 273. Hover any station for its name and opening year.
+--&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+  &lt;title&gt;OnlyMapJS — Singapore rail network, 1987–2026&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" /&gt;
+  &lt;script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    /* The --om-widget-* variables restyle every built-in widget at once, so
+       the legend and scale bar match the dark basemap without touching them. */
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12161d;
+      --om-widget-fg: #f1f5f9;
+      --om-widget-muted: #7d8899;
+      --om-widget-border: #26303d;
+      --om-widget-hover-bg: #1d2530;
+      --om-widget-accent: #38bdf8;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;om-map center="[103.83, 1.352]" zoom="10.9" basemap="dark-matter"&gt;
+
+    &lt;!-- Track, one feature per station-to-station hop. `$color` reads the
+         official line colour straight off each feature, so the palette lives
+         in the data instead of the markup. filter-range is the live window —
+         the scrubber below rewrites its upper bound, and the cut is applied
+         on the GPU without reloading anything. --&gt;
+    &lt;om-layer id="track" type="GeoJsonLayer"
+              data="../../data/sg-rail-lines.geojson"
+              label="Track" color="#94a3b8"
+              get-line-color="$color"
+              line-width-min-pixels="2.4" line-width-units="pixels"
+              stroked filled="false" pickable
+              filter-field="year" filter-range="[1987, 2026]"&gt;&lt;/om-layer&gt;
+
+    &lt;!-- Stations sit above the track. point-radius-units="pixels" keeps the
+         dots a fixed size — radius is measured in metres otherwise, and they
+         shrink to nothing as you zoom out to see the whole island. --&gt;
+    &lt;om-layer id="stations" type="GeoJsonLayer"
+              data="../../data/sg-rail-stations.geojson"
+              label="Stations" color="#e2e8f0"
+              get-fill-color="$color"
+              get-line-color="[255, 255, 255]"
+              get-point-radius="4"
+              point-radius-units="pixels" point-radius-min-pixels="2.5"
+              line-width-min-pixels="1.2"
+              filled stroked pickable
+              filter-field="year" filter-range="[1987, 2026]"&gt;&lt;/om-layer&gt;
+
+    &lt;om-widget position="top-left" order="-10"&gt;
+      &lt;style&gt;
+        .title { width: 236px; box-sizing: border-box; padding: 11px 14px; border-radius: 10px;
+                 background: var(--om-widget-bg); border: 1px solid var(--om-widget-border);
+                 color: var(--om-widget-fg); box-shadow: 0 4px 18px rgba(0,0,0,.45);
+                 font: 700 15px/1.25 system-ui, sans-serif; }
+        .title small { display: block; margin-top: 3px; color: var(--om-widget-muted);
+                       font: 400 11.5px/1.35 system-ui, sans-serif; }
+      &lt;/style&gt;
+      &lt;div class="title"&gt;
+        Singapore rail, 1987–2026
+        &lt;small&gt;Each station and each kilometre of track, from the year it opened&lt;/small&gt;
+      &lt;/div&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- Running totals. ctx.stats is filter-aware, so both numbers fall out of
+         the same window the slider set — they cannot disagree with the map.
+         Multiply mean by count when you want a total. --&gt;
+    &lt;om-widget id="totals" position="top-left" watch="data:track data:stations layers"&gt;
+      &lt;style&gt;
+        .panel { width: 236px; box-sizing: border-box; padding: 13px 15px; border-radius: 10px;
+                 background: var(--om-widget-bg); border: 1px solid var(--om-widget-border);
+                 color: var(--om-widget-fg); box-shadow: 0 4px 18px rgba(0,0,0,.45);
+                 font: 12px/1.35 system-ui, sans-serif; }
+        .year { font: 700 30px/1 system-ui, sans-serif; letter-spacing: -.01em; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 11px;
+                border-top: 1px solid var(--om-widget-border); padding-top: 10px; }
+        .v { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+        .l { color: var(--om-widget-muted); font-size: 10.5px; }
+        .note { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--om-widget-border);
+                color: var(--om-widget-muted); font-size: 10.5px; line-height: 1.45; }
+        .note a { color: #7dd3fc; }
+      &lt;/style&gt;
+      &lt;div class="panel"&gt;
+        &lt;div class="year" id="year"&gt;—&lt;/div&gt;
+        &lt;div class="grid"&gt;
+          &lt;div&gt;&lt;div class="v" id="stations"&gt;—&lt;/div&gt;&lt;div class="l"&gt;stations open&lt;/div&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;div class="v" id="km"&gt;—&lt;/div&gt;&lt;div class="l"&gt;route km&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="note"&gt;
+          Geometry and station positions from
+          &lt;a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"&gt;OpenStreetMap&lt;/a&gt;;
+          opening dates from Wikidata.
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;script type="om/widget"&gt;
+        this.watch = ["data:track", "data:stations", "layers"];
+        this.render = (ctx) =&gt; {
+          const window = ctx.layers.find((l) =&gt; l.id === "track")?.filter?.[0]?.range;
+          const km = ctx.stats("track", "km");
+          const open = ctx.stats("stations", "year");
+          this.$("#year").textContent = window ? Math.round(window[1]) : "—";
+          this.$("#stations").textContent = open.count || "—";
+          this.$("#km").textContent = km.count ? Math.round(km.mean * km.count) : "—";
+        };
+      &lt;/script&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- The scrubber emits filter-layer on both layers — the same action a
+         behavior or a built-in &lt;om-widget type="filter"&gt; emits. The action is
+         the contract: whatever sends it, the layers and the stats follow.
+         Write a widget script like this when you want a control of your own,
+         here a play button and a plain year stamp. --&gt;
+    &lt;om-widget id="scrubber" position="bottom-center" style="margin-bottom:14px"&gt;
+      &lt;style&gt;
+        .bar { display: flex; align-items: center; gap: 13px;
+               width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
+               padding: 11px 15px; border-radius: 12px;
+               background: var(--om-widget-bg); border: 1px solid var(--om-widget-border);
+               color: var(--om-widget-fg); box-shadow: 0 4px 20px rgba(0,0,0,.5);
+               font: 12px/1.2 system-ui, sans-serif; }
+        button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%;
+                 background: var(--om-widget-accent); color: #06121c; font-size: 13px; cursor: pointer; }
+        input { flex: 1; min-width: 0; accent-color: var(--om-widget-accent); cursor: ew-resize; }
+        .stamp { flex: none; min-width: 4ch; font-weight: 650; font-variant-numeric: tabular-nums; }
+        .caption { flex: none; width: 15ch; color: var(--om-widget-muted); font-size: 11px; }
+        @media (max-width: 560px) { .caption { display: none; } }
+      &lt;/style&gt;
+      &lt;div class="bar"&gt;
+        &lt;button id="play" type="button" aria-label="Play the growth of the network"&gt;▶&lt;/button&gt;
+        &lt;input id="year" type="range" min="1987" max="2026" step="1" value="2026"
+               aria-label="Show the network in this year" /&gt;
+        &lt;span class="stamp" id="stamp"&gt;2026&lt;/span&gt;
+        &lt;span class="caption" id="caption"&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;script type="om/widget"&gt;
+        // Opening years, so the caption can name what arrived in each one.
+        const OPENED = {
+          1987: "North South Line", 1990: "East West Line complete", 1996: "Woodlands extension",
+          1999: "Bukit Panjang LRT", 2002: "Changi Airport", 2003: "North East Line",
+          2005: "Punggol LRT", 2009: "Circle Line", 2013: "Downtown Line",
+          2017: "Tuas West extension", 2020: "Thomson-East Coast Line", 2026: "Circle Line loop complete",
+        };
+        this.watch = [];
+        this.render = (ctx) =&gt; {
+          if (this.state.ready) return;
+          this.state.ready = true;
+          const slider = this.$("#year");
+          const button = this.$("#play");
+          // Read the opening view off the map element so there is one source
+          // of truth for it; fly-to parses the center string for you.
+          const map = this.closest("om-map");
+          const home = { center: map.getAttribute("center"), zoom: map.getAttribute("zoom") };
+
+          const apply = (year) =&gt; {
+            this.$("#stamp").textContent = year;
+            this.$("#caption").textContent = OPENED[year] ?? "";
+            for (const layer of ["track", "stations"]) {
+              ctx.emit("filter-layer", { layer, field: "year", range: [1987, year] });
+            }
+          };
+          const stop = () =&gt; {
+            clearInterval(this.state.timer);
+            this.state.timer = null;
+            button.textContent = "▶";
+          };
+
+          slider.addEventListener("input", () =&gt; { stop(); apply(Number(slider.value)); });
+          button.addEventListener("click", () =&gt; {
+            if (this.state.timer) return stop();
+            if (Number(slider.value) &gt;= 2026) slider.value = "1987";
+            // Frame the whole island again — panning away mid-playback would
+            // otherwise leave the network growing off screen.
+            ctx.emit("fly-to", { ...home, duration: 700, curve: true });
+            button.textContent = "❚❚";
+            apply(Number(slider.value));
+            this.state.timer = setInterval(() =&gt; {
+              // A widget outlives no map: stop the clock if this one is gone.
+              if (!this.isConnected || Number(slider.value) &gt;= 2026) return stop();
+              slider.value = String(Number(slider.value) + 1);
+              apply(Number(slider.value));
+            }, 420);
+          });
+          apply(2026);
+        };
+      &lt;/script&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- Reach for the built-in legend when your fill is a scale(), and write
+         the key by hand when colour comes straight off a field like `$color`
+         — as it does here, where each line carries the operator's own. --&gt;
+    &lt;om-widget position="bottom-right"&gt;
+      &lt;style&gt;
+        .key { padding: 11px 13px; border-radius: 10px; min-width: 150px;
+               background: var(--om-widget-bg); border: 1px solid var(--om-widget-border);
+               color: var(--om-widget-fg); box-shadow: 0 4px 18px rgba(0,0,0,.45);
+               font: 11.5px/1.2 system-ui, sans-serif; }
+        .key h4 { margin: 0 0 8px; font-size: 12px; }
+        .row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+        .dash { width: 15px; height: 3px; border-radius: 2px; flex: none; }
+        .row span { color: #c2ccd9; }
+      &lt;/style&gt;
+      &lt;div class="key"&gt;
+        &lt;h4&gt;Lines&lt;/h4&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#DF2518"&gt;&lt;/i&gt;&lt;span&gt;North South&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#009D57"&gt;&lt;/i&gt;&lt;span&gt;East West&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#851197"&gt;&lt;/i&gt;&lt;span&gt;North East&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#F79F07"&gt;&lt;/i&gt;&lt;span&gt;Circle&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#03529F"&gt;&lt;/i&gt;&lt;span&gt;Downtown&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#9D5B25"&gt;&lt;/i&gt;&lt;span&gt;Thomson-East Coast&lt;/span&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;i class="dash" style="background:#748477"&gt;&lt;/i&gt;&lt;span&gt;LRT&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/om-widget&gt;
+
+    &lt;om-behavior on="hover" layer="stations" action="show-tooltip" template="#station-tip"&gt;&lt;/om-behavior&gt;
+    &lt;om-behavior on="hover" layer="track" action="show-tooltip" template="#track-tip"&gt;&lt;/om-behavior&gt;
+
+    &lt;om-fallback&gt;
+      &lt;p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch"&gt;
+        &lt;strong&gt;This map needs JavaScript.&lt;/strong&gt;&lt;br /&gt;
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      &lt;/p&gt;
+    &lt;/om-fallback&gt;
+
+  &lt;/om-map&gt;
+
+  &lt;!-- One template per layer, each named by id from its own behavior above.
+       {{field}} reads the hovered feature's own properties. --&gt;
+  &lt;template id="station-tip"&gt;
+    &lt;div style="padding:7px 10px; border-radius:7px; background:#12161d; color:#f1f5f9;
+                border:1px solid #26303d; box-shadow:0 3px 12px rgba(0,0,0,.5);
+                font:12px/1.35 system-ui, sans-serif;"&gt;
+      &lt;strong&gt;{{name}}&lt;/strong&gt; {{name_zh}}&lt;br /&gt;
+      &lt;span style="color:#7d8899"&gt;{{codes}} · opened {{year}}&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+
+  &lt;template id="track-tip"&gt;
+    &lt;div style="padding:7px 10px; border-radius:7px; background:#12161d; color:#f1f5f9;
+                border:1px solid #26303d; box-shadow:0 3px 12px rgba(0,0,0,.5);
+                font:12px/1.35 system-ui, sans-serif;"&gt;
+      &lt;strong&gt;{{line}}&lt;/strong&gt;&lt;br /&gt;
+      &lt;span style="color:#7d8899"&gt;{{from}} → {{to}} · {{year}}&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<pre id="src-react" role="tabpanel" aria-labelledby="tab-react" hidden><code class="language-tsx">/**
+ * Singapore rail network, 1987–2026 — the React version of singapore-rail-growth.html.
+ * npm install @nika-js/onlymap react react-dom
+ */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { OmMap, OmLayer, OmWidget, OmOverlay, useOmMap, type OmMapHandle, type Selection } from "@nika-js/onlymap/react";
+
+// Theme colors. The --om-widget-* variables style every built-in widget, so they match the dark basemap.
+const THEME = {
+  "--om-widget-bg": "#12161d", "--om-widget-fg": "#f1f5f9", "--om-widget-muted": "#7d8899", "--om-widget-border": "#26303d",
+  "--om-widget-hover-bg": "#1d2530", "--om-widget-accent": "#38bdf8",
+} as CSSProperties;
+const BOX: CSSProperties = {
+  boxSizing: "border-box", borderRadius: 10, background: "var(--om-widget-bg)", border: "1px solid var(--om-widget-border)",
+  color: "var(--om-widget-fg)", boxShadow: "0 4px 18px rgba(0,0,0,.45)",
+};
+const MUTED = "var(--om-widget-muted)";
+const TIP: CSSProperties = {
+  padding: "7px 10px", borderRadius: 7, background: "#12161d", color: "#f1f5f9", border: "1px solid #26303d",
+  boxShadow: "0 3px 12px rgba(0,0,0,.5)", font: "12px/1.35 system-ui, sans-serif", whiteSpace: "nowrap",
+};
+
+const FIRST = 1987;
+const LAST = 2026;
+const HOME = { center: [103.83, 1.352] as [number, number], zoom: 10.9 };
+// What opened in each year. The caption beside the slider shows it.
+const OPENED: Record&lt;number, string&gt; = {
+  1987: "North South Line", 1990: "East West Line complete", 1996: "Woodlands extension", 1999: "Bukit Panjang LRT", 2002: "Changi Airport",
+  2003: "North East Line", 2005: "Punggol LRT", 2009: "Circle Line", 2013: "Downtown Line", 2017: "Tuas West extension",
+  2020: "Thomson-East Coast Line", 2026: "Circle Line loop complete",
+};
+const LINES: [string, string][] = [
+  ["#DF2518", "North South"], ["#009D57", "East West"], ["#851197", "North East"], ["#F79F07", "Circle"],
+  ["#03529F", "Downtown"], ["#9D5B25", "Thomson-East Coast"], ["#748477", "LRT"],
+];
+
+/** The totals panel. stats() applies the layer's filter, so the numbers always match what the map shows. */
+function Totals({ year }: { year: number }) {
+  const { stats } = useOmMap(["data:track", "data:stations", "layers"]);
+  const km = stats("track", "km");
+  const open = stats("stations", "year");
+  return (
+    &lt;div style={{ ...BOX, width: 236, padding: "13px 15px", font: "12px/1.35 system-ui, sans-serif" }}&gt;
+      &lt;div style={{ font: "700 30px/1 system-ui, sans-serif", letterSpacing: "-.01em" }}&gt;{year}&lt;/div&gt;
+      &lt;div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 12px", marginTop: 11, borderTop: "1px solid var(--om-widget-border)", paddingTop: 10 }}&gt;
+        &lt;div&gt;
+          &lt;div style={{ fontSize: 17, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}&gt;{open.count || "—"}&lt;/div&gt;
+          &lt;div style={{ color: MUTED, fontSize: 10.5 }}&gt;stations open&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          {/* To get a total, multiply the mean by the count. */}
+          &lt;div style={{ fontSize: 17, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}&gt;{km.count ? Math.round(km.mean * km.count) : "—"}&lt;/div&gt;
+          &lt;div style={{ color: MUTED, fontSize: 10.5 }}&gt;route km&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--om-widget-border)", color: MUTED, fontSize: 10.5, lineHeight: 1.45 }}&gt;
+        Geometry and station positions from{" "}
+        &lt;a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style={{ color: "#7dd3fc" }}&gt;OpenStreetMap&lt;/a&gt;; opening dates from Wikidata.
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+/** Your own control: a play button, a year slider and the year. It sets the year that both layers filter on. */
+function Scrubber({ year, setYear, onPlay }: { year: number; setYear: (year: number) =&gt; void; onPlay: () =&gt; void }) {
+  const [playing, setPlaying] = useState(false);
+  const yearRef = useRef(year);
+  yearRef.current = year;
+  useEffect(() =&gt; {
+    if (!playing) return;
+    const timer = setInterval(() =&gt; {
+      if (yearRef.current &gt;= LAST) return setPlaying(false);
+      setYear(yearRef.current + 1);
+    }, 420);
+    return () =&gt; clearInterval(timer);
+  }, [playing, setYear]);
+
+  const play = () =&gt; {
+    if (playing) return setPlaying(false);
+    if (year &gt;= LAST) setYear(FIRST);
+    onPlay();
+    setPlaying(true);
+  };
+  return (
+    &lt;div style={{ ...BOX, display: "flex", alignItems: "center", gap: 13, width: "min(560px, calc(100vw - 32px))", padding: "11px 15px", borderRadius: 12, boxShadow: "0 4px 20px rgba(0,0,0,.5)", font: "12px/1.2 system-ui, sans-serif" }}&gt;
+      &lt;button type="button" aria-label="Play the growth of the network" onClick={play}
+        style={{ flex: "none", width: 34, height: 34, border: 0, borderRadius: "50%", background: "var(--om-widget-accent)", color: "#06121c", fontSize: 13, cursor: "pointer" }}&gt;
+        {playing ? "❚❚" : "▶"}
+      &lt;/button&gt;
+      &lt;input type="range" min={FIRST} max={LAST} step={1} value={year} aria-label="Show the network in this year"
+        onChange={(e) =&gt; {
+          setPlaying(false);
+          setYear(Number(e.target.value));
+        }}
+        style={{ flex: 1, minWidth: 0, accentColor: "var(--om-widget-accent)", cursor: "ew-resize" }} /&gt;
+      &lt;span style={{ flex: "none", minWidth: "4ch", fontWeight: 650, fontVariantNumeric: "tabular-nums" }}&gt;{year}&lt;/span&gt;
+      &lt;span style={{ flex: "none", width: "15ch", color: MUTED, fontSize: 11 }}&gt;{OPENED[year] ?? ""}&lt;/span&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default function SingaporeRailGrowth() {
+  const map = useRef&lt;OmMapHandle&gt;(null);
+  // One number controls the whole map: the year. Both layers filter on it. The totals, the year label and the caption show it.
+  const [year, setYear] = useState(LAST);
+  const [hover, setHover] = useState&lt;Selection | null&gt;(null);
+  const window: [number, number] = [FIRST, year];
+
+  return (
+    &lt;OmMap ref={map} center={HOME.center} zoom={HOME.zoom} basemap="dark-matter" style={{ height: "100vh", colorScheme: "dark", ...THEME }}&gt;
+      {/* The track: one feature for each section between two stations. `$color` reads each line's official color from the feature.
+          filterRange is the range of years to show. The GPU applies it, so nothing reloads. */}
+      &lt;OmLayer id="track" type="GeoJsonLayer" data="https://onlymap.nikaplanet.com/examples/data/sg-rail-lines.geojson" label="Track" color="#94a3b8"
+        getLineColor="$color" lineWidthMinPixels={2.4} lineWidthUnits="pixels" stroked filled={false} pickable
+        filterField="year" filterRange={window} onHover={setHover} /&gt;
+      {/* The stations, drawn above the track. Their size is in pixels. In metres (the default), they become too small to see when you zoom out. */}
+      &lt;OmLayer id="stations" type="GeoJsonLayer" data="https://onlymap.nikaplanet.com/examples/data/sg-rail-stations.geojson" label="Stations" color="#e2e8f0"
+        getFillColor="$color" getLineColor={[255, 255, 255]} getPointRadius={4} pointRadiusUnits="pixels" pointRadiusMinPixels={2.5}
+        lineWidthMinPixels={1.2} filled stroked pickable filterField="year" filterRange={window} onHover={setHover} /&gt;
+
+      &lt;OmWidget position="top-left" order={-10}&gt;
+        &lt;div style={{ ...BOX, width: 236, padding: "11px 14px", font: "700 15px/1.25 system-ui, sans-serif" }}&gt;
+          Singapore rail, 1987–2026
+          &lt;small style={{ display: "block", marginTop: 3, color: MUTED, font: "400 11.5px/1.35 system-ui, sans-serif" }}&gt;Each station and each kilometre of track, from the year it opened&lt;/small&gt;
+        &lt;/div&gt;
+      &lt;/OmWidget&gt;
+      &lt;OmWidget position="top-left"&gt;
+        &lt;Totals year={year} /&gt;
+      &lt;/OmWidget&gt;
+
+      &lt;OmWidget position="bottom-center" style={{ marginBottom: 14 }}&gt;
+        {/* Play first moves the camera back to the whole island. Otherwise the network could grow outside the view. */}
+        &lt;Scrubber year={year} setYear={setYear} onPlay={() =&gt; map.current?.flyTo(HOME.center, HOME.zoom, { duration: 700, curve: true })} /&gt;
+      &lt;/OmWidget&gt;
+
+      {/* The line colors come from a data field, not a scale, so this key is written by hand. */}
+      &lt;OmWidget position="bottom-right"&gt;
+        &lt;div style={{ ...BOX, padding: "11px 13px", minWidth: 150, font: "11.5px/1.2 system-ui, sans-serif" }}&gt;
+          &lt;h4 style={{ margin: "0 0 8px", fontSize: 12 }}&gt;Lines&lt;/h4&gt;
+          {LINES.map(([color, name]) =&gt; (
+            &lt;div key={name} style={{ display: "flex", alignItems: "center", gap: 8, margin: "5px 0" }}&gt;
+              &lt;i style={{ width: 15, height: 3, borderRadius: 2, flex: "none", background: color }} /&gt;
+              &lt;span style={{ color: "#c2ccd9" }}&gt;{name}&lt;/span&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/OmWidget&gt;
+
+      {/* Tooltip. A station shows its name and opening year. A piece of track shows its line. */}
+      &lt;OmOverlay anchorFrom="selection" selectionType="hover" interactive={false} visible={hover !== null}&gt;
+        {(sel) =&gt; {
+          // A picked GeoJSON feature is flat: its properties are top-level fields.
+          const p = sel?.object as Record&lt;string, unknown&gt; | undefined;
+          if (!p) return null;
+          return sel?.layerId === "stations" ? (
+            &lt;div style={TIP}&gt;
+              &lt;strong&gt;{String(p.name)}&lt;/strong&gt; {String(p.name_zh ?? "")}
+              &lt;br /&gt;
+              &lt;span style={{ color: "#7d8899" }}&gt;{String(p.codes)} · opened {String(p.year)}&lt;/span&gt;
+            &lt;/div&gt;
+          ) : (
+            &lt;div style={TIP}&gt;
+              &lt;strong&gt;{String(p.line)}&lt;/strong&gt;
+              &lt;br /&gt;
+              &lt;span style={{ color: "#7d8899" }}&gt;{String(p.from)} → {String(p.to)} · {String(p.year)}&lt;/span&gt;
+            &lt;/div&gt;
+          );
+        }}
+      &lt;/OmOverlay&gt;
+    &lt;/OmMap&gt;
+  );
+}
+</code></pre>
+<nav class="pager">
+  <span><a href="../utah-buildings/">← Half a million buildings in Utah</a></span>
+  <span><a href="../tornado-alley/">Tornado Alley, 1950–2024 →</a></span>
+</nav>
+<footer class="site-foot">
+  <a class="nika" href="https://nikaplanet.com">NIKA<i></i></a>
+  <a class="foot-help" href="https://discord.gg/bDXEGvtjCv">Do you have a question? Ask in the OnlyMap help channel on Discord →</a>
+  <a class="out" href="https://nikaplanet.com">nikaplanet.com →</a>
+</footer>
+</main>
+</div>
+<div id="scrim" aria-hidden="true"></div>
+<script>
+(function(){
+  var root = document.documentElement, KEY = "om-theme";
+  function stored(){ try { return localStorage.getItem(KEY) || "system" } catch(e){ return "system" } }
+  function paint(){
+    var v = stored();
+    for (var b of document.querySelectorAll("[data-theme-set]")) b.setAttribute("aria-pressed", String(b.dataset.themeSet === v));
+  }
+  for (var b of document.querySelectorAll("[data-theme-set]")) {
+    b.addEventListener("click", function(e){
+      var v = e.currentTarget.dataset.themeSet;
+      // "system" clears the override so the prefers-color-scheme rules take
+      // over again — it is the ABSENCE of a choice, not a third token set.
+      if (v === "system") { delete root.dataset.theme; try { localStorage.removeItem(KEY) } catch(e){} }
+      else { root.dataset.theme = v; try { localStorage.setItem(KEY, v) } catch(e){} }
+      paint();
+    });
+  }
+  // Another tab changing the theme should not leave this one stale.
+  addEventListener("storage", function(e){
+    if (e.key !== KEY) return;
+    if (e.newValue === "dark" || e.newValue === "light") root.dataset.theme = e.newValue; else delete root.dataset.theme;
+    paint();
+  });
+  paint();
+
+  var body = document.body, side = document.getElementById("sidebar");
+  var toggle = document.getElementById("navtoggle"), scrim = document.getElementById("scrim");
+  var NKEY = "om-nav";
+  var wide = function(){ return matchMedia("(min-width:901px)").matches; };
+  function setNav(open){ body.classList.toggle("nav-open", open); toggle.setAttribute("aria-expanded", String(open)); }
+  function setCollapsed(v){
+    body.classList.toggle("nav-collapsed", v);
+    toggle.setAttribute("aria-expanded", String(!v));
+    try { v ? localStorage.setItem(NKEY, "collapsed") : localStorage.removeItem(NKEY) } catch(e){}
+  }
+  // One button, two jobs: a persistent collapse on a wide screen, a transient
+  // drawer on a narrow one. The stored choice only ever applies to the former.
+  toggle.addEventListener("click", function(){
+    if (wide()) setCollapsed(!body.classList.contains("nav-collapsed"));
+    else setNav(!body.classList.contains("nav-open"));
+  });
+  try { if (localStorage.getItem(NKEY) === "collapsed") setCollapsed(true) } catch(e){}
+  // The drawer starts shut on a phone, so the markup default of expanded is
+  // only true on a wide screen.
+  if (!wide()) toggle.setAttribute("aria-expanded", "false");
+  scrim.addEventListener("click", function(){ setNav(false); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && body.classList.contains("nav-open")) { setNav(false); toggle.focus(); } });
+
+  // Two filters over one tree: the tier switch and the search box. They compose
+  // — an entry shows only when it passes BOTH — so one repaint applies whatever
+  // is currently set rather than each control fighting the other.
+  var none = side.querySelector(".navempty"), TKEY = "om-tier", query = "", tier = "";
+  function repaint(){
+    var hits = 0;
+    for (var g of side.querySelectorAll(".nav-group")) {
+      var inTier = !tier || g.dataset.phase === tier, shownG = 0;
+      for (var d of g.querySelectorAll(".nav-cat")) {
+        var shown = 0;
+        for (var li of d.querySelectorAll("li")) {
+          var ok = inTier && (!query || li.firstElementChild.dataset.hay.includes(query));
+          li.hidden = !ok; if (ok) shown++;
+        }
+        d.hidden = shown === 0;
+        shownG += shown;
+      }
+      g.hidden = shownG === 0;
+      hits += shownG;
+    }
+    for (var b of side.querySelectorAll("[data-tier]")) b.setAttribute("aria-pressed", String(!tier || b.dataset.tier === tier));
+    none.hidden = hits > 0;
+  }
+  // Exposed so the gallery's single search box drives the tree too — one
+  // input per page, never two over the same 25 examples.
+  window.__omFilterNav = function(v){ query = v; repaint(); };
+
+  try { tier = localStorage.getItem(TKEY) || "" } catch(e){}
+  // Reading a page outside the stored tier means the reader left it — forget
+  // the choice rather than hiding the entry they are looking at.
+  if (tier && side.dataset.phase && side.dataset.phase !== tier) {
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(e){}
+  }
+  for (var tb of side.querySelectorAll("[data-tier]")) {
+    tb.addEventListener("click", function(e){
+      // Pressing the tier already on its own restores the whole tree, so the
+      // control never traps the reader in one half.
+      var k = e.currentTarget.dataset.tier;
+      tier = tier === k ? "" : k;
+      try { tier ? localStorage.setItem(TKEY, tier) : localStorage.removeItem(TKEY) } catch(e){}
+      repaint();
+    });
+  }
+  // Gallery is the everything-link, so it clears the tier on the way out and
+  // the reader always lands on the whole tree. Modified clicks open a new tab
+  // and must not change what this one shows.
+  var home = side.querySelector("a.top");
+  if (home) home.addEventListener("click", function(e){
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(err){}
+    repaint();
+  });
+  var nq = document.getElementById("navq");
+  if (nq) nq.addEventListener("input", function(){ window.__omFilterNav(nq.value.trim().toLowerCase()); });
+  if (tier) repaint();
+
+  // Deep pages sit far down a ~60-entry tree; without this the reader lands
+  // on a sidebar scrolled to the top with no sign of where they are. Scroll the
+  // sidebar box itself rather than calling scrollIntoView, which would also
+  // scroll the page away from the h1. The 40px margin clears the sticky
+  // category heading, which would otherwise sit right on top of the entry.
+  var cur = side.querySelector("a[aria-current=page].item"), PAD = 44;
+  if (cur && (cur.offsetTop - PAD < side.scrollTop || cur.offsetTop + cur.offsetHeight > side.scrollTop + side.clientHeight)) {
+    side.scrollTop = Math.max(0, cur.offsetTop - Math.max(PAD, side.clientHeight / 2));
+  }
+})();
+</script>
+<script>
+const SRC = document.getElementById("src").textContent;
+const AGENT_PROMPT = "This is a complete, working OnlyMapJS map — one HTML file, no build step.\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n   It is the delta from your training priors, not a tutorial. OnlyMapJS is NOT raw\n   deck.gl and NOT generic HTML — attributes are kebab-case, accessors are $field\n   expressions in attributes (never JS functions), elements never self-close, and\n   scale() always needs an explicit domain=.\n2. For attribute names, consult\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/onlymapjs.html-data.json\n   — every element and attribute the library accepts. Do not guess them.\n3. For a longer job, install the bundled skill instead of reading the above:\n   npx -y skills add NikaGeospatial/onlymap-js --skill onlymapjs --agent claude-code\n\nAfter you change it, verify — do not hand back unchecked markup:\n  OmMap.validate(html)      // structured errors, each carrying a \"fix\" instruction\n  OmMap.snapshotIR(html)    // what the manifest actually resolves to, no WebGL needed\nFix every error it reports, then re-run until clean.\n\n--- Singapore rail network, 1987–2026 ---\n";
+const REACT_SRC = "/**\n * Singapore rail network, 1987–2026 — the React version of singapore-rail-growth.html.\n * npm install @nika-js/onlymap react react-dom\n */\nimport { useEffect, useRef, useState, type CSSProperties } from \"react\";\nimport { OmMap, OmLayer, OmWidget, OmOverlay, useOmMap, type OmMapHandle, type Selection } from \"@nika-js/onlymap/react\";\n\n// Theme colors. The --om-widget-* variables style every built-in widget, so they match the dark basemap.\nconst THEME = {\n  \"--om-widget-bg\": \"#12161d\", \"--om-widget-fg\": \"#f1f5f9\", \"--om-widget-muted\": \"#7d8899\", \"--om-widget-border\": \"#26303d\",\n  \"--om-widget-hover-bg\": \"#1d2530\", \"--om-widget-accent\": \"#38bdf8\",\n} as CSSProperties;\nconst BOX: CSSProperties = {\n  boxSizing: \"border-box\", borderRadius: 10, background: \"var(--om-widget-bg)\", border: \"1px solid var(--om-widget-border)\",\n  color: \"var(--om-widget-fg)\", boxShadow: \"0 4px 18px rgba(0,0,0,.45)\",\n};\nconst MUTED = \"var(--om-widget-muted)\";\nconst TIP: CSSProperties = {\n  padding: \"7px 10px\", borderRadius: 7, background: \"#12161d\", color: \"#f1f5f9\", border: \"1px solid #26303d\",\n  boxShadow: \"0 3px 12px rgba(0,0,0,.5)\", font: \"12px/1.35 system-ui, sans-serif\", whiteSpace: \"nowrap\",\n};\n\nconst FIRST = 1987;\nconst LAST = 2026;\nconst HOME = { center: [103.83, 1.352] as [number, number], zoom: 10.9 };\n// What opened in each year. The caption beside the slider shows it.\nconst OPENED: Record<number, string> = {\n  1987: \"North South Line\", 1990: \"East West Line complete\", 1996: \"Woodlands extension\", 1999: \"Bukit Panjang LRT\", 2002: \"Changi Airport\",\n  2003: \"North East Line\", 2005: \"Punggol LRT\", 2009: \"Circle Line\", 2013: \"Downtown Line\", 2017: \"Tuas West extension\",\n  2020: \"Thomson-East Coast Line\", 2026: \"Circle Line loop complete\",\n};\nconst LINES: [string, string][] = [\n  [\"#DF2518\", \"North South\"], [\"#009D57\", \"East West\"], [\"#851197\", \"North East\"], [\"#F79F07\", \"Circle\"],\n  [\"#03529F\", \"Downtown\"], [\"#9D5B25\", \"Thomson-East Coast\"], [\"#748477\", \"LRT\"],\n];\n\n/** The totals panel. stats() applies the layer's filter, so the numbers always match what the map shows. */\nfunction Totals({ year }: { year: number }) {\n  const { stats } = useOmMap([\"data:track\", \"data:stations\", \"layers\"]);\n  const km = stats(\"track\", \"km\");\n  const open = stats(\"stations\", \"year\");\n  return (\n    <div style={{ ...BOX, width: 236, padding: \"13px 15px\", font: \"12px/1.35 system-ui, sans-serif\" }}>\n      <div style={{ font: \"700 30px/1 system-ui, sans-serif\", letterSpacing: \"-.01em\" }}>{year}<\/div>\n      <div style={{ display: \"grid\", gridTemplateColumns: \"1fr 1fr\", gap: \"8px 12px\", marginTop: 11, borderTop: \"1px solid var(--om-widget-border)\", paddingTop: 10 }}>\n        <div>\n          <div style={{ fontSize: 17, fontWeight: 650, fontVariantNumeric: \"tabular-nums\" }}>{open.count || \"—\"}<\/div>\n          <div style={{ color: MUTED, fontSize: 10.5 }}>stations open<\/div>\n        <\/div>\n        <div>\n          {/* To get a total, multiply the mean by the count. */}\n          <div style={{ fontSize: 17, fontWeight: 650, fontVariantNumeric: \"tabular-nums\" }}>{km.count ? Math.round(km.mean * km.count) : \"—\"}<\/div>\n          <div style={{ color: MUTED, fontSize: 10.5 }}>route km<\/div>\n        <\/div>\n      <\/div>\n      <div style={{ marginTop: 10, paddingTop: 8, borderTop: \"1px solid var(--om-widget-border)\", color: MUTED, fontSize: 10.5, lineHeight: 1.45 }}>\n        Geometry and station positions from{\" \"}\n        <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\" style={{ color: \"#7dd3fc\" }}>OpenStreetMap<\/a>; opening dates from Wikidata.\n      <\/div>\n    <\/div>\n  );\n}\n\n/** Your own control: a play button, a year slider and the year. It sets the year that both layers filter on. */\nfunction Scrubber({ year, setYear, onPlay }: { year: number; setYear: (year: number) => void; onPlay: () => void }) {\n  const [playing, setPlaying] = useState(false);\n  const yearRef = useRef(year);\n  yearRef.current = year;\n  useEffect(() => {\n    if (!playing) return;\n    const timer = setInterval(() => {\n      if (yearRef.current >= LAST) return setPlaying(false);\n      setYear(yearRef.current + 1);\n    }, 420);\n    return () => clearInterval(timer);\n  }, [playing, setYear]);\n\n  const play = () => {\n    if (playing) return setPlaying(false);\n    if (year >= LAST) setYear(FIRST);\n    onPlay();\n    setPlaying(true);\n  };\n  return (\n    <div style={{ ...BOX, display: \"flex\", alignItems: \"center\", gap: 13, width: \"min(560px, calc(100vw - 32px))\", padding: \"11px 15px\", borderRadius: 12, boxShadow: \"0 4px 20px rgba(0,0,0,.5)\", font: \"12px/1.2 system-ui, sans-serif\" }}>\n      <button type=\"button\" aria-label=\"Play the growth of the network\" onClick={play}\n        style={{ flex: \"none\", width: 34, height: 34, border: 0, borderRadius: \"50%\", background: \"var(--om-widget-accent)\", color: \"#06121c\", fontSize: 13, cursor: \"pointer\" }}>\n        {playing ? \"❚❚\" : \"▶\"}\n      <\/button>\n      <input type=\"range\" min={FIRST} max={LAST} step={1} value={year} aria-label=\"Show the network in this year\"\n        onChange={(e) => {\n          setPlaying(false);\n          setYear(Number(e.target.value));\n        }}\n        style={{ flex: 1, minWidth: 0, accentColor: \"var(--om-widget-accent)\", cursor: \"ew-resize\" }} />\n      <span style={{ flex: \"none\", minWidth: \"4ch\", fontWeight: 650, fontVariantNumeric: \"tabular-nums\" }}>{year}<\/span>\n      <span style={{ flex: \"none\", width: \"15ch\", color: MUTED, fontSize: 11 }}>{OPENED[year] ?? \"\"}<\/span>\n    <\/div>\n  );\n}\n\nexport default function SingaporeRailGrowth() {\n  const map = useRef<OmMapHandle>(null);\n  // One number controls the whole map: the year. Both layers filter on it. The totals, the year label and the caption show it.\n  const [year, setYear] = useState(LAST);\n  const [hover, setHover] = useState<Selection | null>(null);\n  const window: [number, number] = [FIRST, year];\n\n  return (\n    <OmMap ref={map} center={HOME.center} zoom={HOME.zoom} basemap=\"dark-matter\" style={{ height: \"100vh\", colorScheme: \"dark\", ...THEME }}>\n      {/* The track: one feature for each section between two stations. `$color` reads each line's official color from the feature.\n          filterRange is the range of years to show. The GPU applies it, so nothing reloads. */}\n      <OmLayer id=\"track\" type=\"GeoJsonLayer\" data=\"https://onlymap.nikaplanet.com/examples/data/sg-rail-lines.geojson\" label=\"Track\" color=\"#94a3b8\"\n        getLineColor=\"$color\" lineWidthMinPixels={2.4} lineWidthUnits=\"pixels\" stroked filled={false} pickable\n        filterField=\"year\" filterRange={window} onHover={setHover} />\n      {/* The stations, drawn above the track. Their size is in pixels. In metres (the default), they become too small to see when you zoom out. */}\n      <OmLayer id=\"stations\" type=\"GeoJsonLayer\" data=\"https://onlymap.nikaplanet.com/examples/data/sg-rail-stations.geojson\" label=\"Stations\" color=\"#e2e8f0\"\n        getFillColor=\"$color\" getLineColor={[255, 255, 255]} getPointRadius={4} pointRadiusUnits=\"pixels\" pointRadiusMinPixels={2.5}\n        lineWidthMinPixels={1.2} filled stroked pickable filterField=\"year\" filterRange={window} onHover={setHover} />\n\n      <OmWidget position=\"top-left\" order={-10}>\n        <div style={{ ...BOX, width: 236, padding: \"11px 14px\", font: \"700 15px/1.25 system-ui, sans-serif\" }}>\n          Singapore rail, 1987–2026\n          <small style={{ display: \"block\", marginTop: 3, color: MUTED, font: \"400 11.5px/1.35 system-ui, sans-serif\" }}>Each station and each kilometre of track, from the year it opened<\/small>\n        <\/div>\n      <\/OmWidget>\n      <OmWidget position=\"top-left\">\n        <Totals year={year} />\n      <\/OmWidget>\n\n      <OmWidget position=\"bottom-center\" style={{ marginBottom: 14 }}>\n        {/* Play first moves the camera back to the whole island. Otherwise the network could grow outside the view. */}\n        <Scrubber year={year} setYear={setYear} onPlay={() => map.current?.flyTo(HOME.center, HOME.zoom, { duration: 700, curve: true })} />\n      <\/OmWidget>\n\n      {/* The line colors come from a data field, not a scale, so this key is written by hand. */}\n      <OmWidget position=\"bottom-right\">\n        <div style={{ ...BOX, padding: \"11px 13px\", minWidth: 150, font: \"11.5px/1.2 system-ui, sans-serif\" }}>\n          <h4 style={{ margin: \"0 0 8px\", fontSize: 12 }}>Lines<\/h4>\n          {LINES.map(([color, name]) => (\n            <div key={name} style={{ display: \"flex\", alignItems: \"center\", gap: 8, margin: \"5px 0\" }}>\n              <i style={{ width: 15, height: 3, borderRadius: 2, flex: \"none\", background: color }} />\n              <span style={{ color: \"#c2ccd9\" }}>{name}<\/span>\n            <\/div>\n          ))}\n        <\/div>\n      <\/OmWidget>\n\n      {/* Tooltip. A station shows its name and opening year. A piece of track shows its line. */}\n      <OmOverlay anchorFrom=\"selection\" selectionType=\"hover\" interactive={false} visible={hover !== null}>\n        {(sel) => {\n          // A picked GeoJSON feature is flat: its properties are top-level fields.\n          const p = sel?.object as Record<string, unknown> | undefined;\n          if (!p) return null;\n          return sel?.layerId === \"stations\" ? (\n            <div style={TIP}>\n              <strong>{String(p.name)}<\/strong> {String(p.name_zh ?? \"\")}\n              <br />\n              <span style={{ color: \"#7d8899\" }}>{String(p.codes)} · opened {String(p.year)}<\/span>\n            <\/div>\n          ) : (\n            <div style={TIP}>\n              <strong>{String(p.line)}<\/strong>\n              <br />\n              <span style={{ color: \"#7d8899\" }}>{String(p.from)} → {String(p.to)} · {String(p.year)}<\/span>\n            <\/div>\n          );\n        }}\n      <\/OmOverlay>\n    <\/OmMap>\n  );\n}\n";
+const REACT_PROMPT = "This is a complete, working OnlyMapJS map as a React component — @nika-js/onlymap/react.\nInstall: npm install @nika-js/onlymap react react-dom\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/docs/react.md\n   <OmLayer> props are camelCase deck.gl props. An accessor may be a plain function\n   or the same \"$field\" expression string the HTML attributes use; toggling,\n   filtering and popups are React state and props, not actions.\n2. For the expression language and layer types, read\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n\nAfter you change it, verify — do not hand back unchecked code: type-check it, and\nin a test render <OmMap headless> and read ref.current.getLayers().\n\n--- Singapore rail network, 1987–2026 (React) ---\n";
+function copy(btn, text){
+  navigator.clipboard.writeText(text).then(() => {
+    const was = btn.textContent; btn.textContent = "Copied"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = was; btn.classList.remove("ok"); }, 1300);
+  });
+}
+// HTML | React. The choice is the reader's, remembered across pages — in
+// storage that can throw (privacy modes), so every access is guarded and the
+// page works without it.
+const LANG_KEY = "om-source-lang";
+let lang = "html";
+function setLang(next, remember){
+  lang = next === "react" ? "react" : "html";
+  for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+    const on = tab.dataset.lang === lang;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+  document.getElementById("src").hidden = lang !== "html";
+  document.getElementById("src-react").hidden = lang !== "react";
+  // With no React version there is no React source to copy; the agent prompt asks for a port instead.
+  document.getElementById("copy-src").disabled = lang === "react" && REACT_SRC === null;
+  if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
+}
+// A page with no React version opens on HTML, and the stored choice stays for the next page.
+let saved = "html";
+try { saved = localStorage.getItem(LANG_KEY) || "html"; } catch (e) {}
+setLang(saved === "react" && REACT_SRC !== null ? "react" : "html", false);
+for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+  tab.onclick = () => setLang(tab.dataset.lang, true);
+  tab.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setLang(lang === "html" ? "react" : "html", true);
+    document.querySelector('.lang [aria-selected="true"]').focus();
+  };
+}
+
+document.getElementById("copy-src").onclick = e => copy(e.target, lang === "react" && REACT_SRC !== null ? REACT_SRC : SRC);
+document.getElementById("copy-agent").onclick = e => copy(e.target, lang === "react" ? (REACT_SRC !== null ? REACT_PROMPT + REACT_SRC : REACT_PROMPT + SRC) : AGENT_PROMPT + SRC);
+</script>
+<!-- Syntax highlighting for the source panel. Loaded ONLY here — the gallery
+     has no code block — and deferred, so it never blocks the demo iframe.
+     Both copy buttons read the SRC constant above rather than the DOM, so the
+     spans hljs injects cannot end up in what anyone pastes. If the CDN is
+     blocked the guard below skips it and the source stays plain text. -->
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+addEventListener("DOMContentLoaded", function(){
+  if (!window.hljs) return;
+  for (var el of document.querySelectorAll("#src code, #src-react code")) hljs.highlightElement(el);
+});
+</script>
+</body>
+</html>

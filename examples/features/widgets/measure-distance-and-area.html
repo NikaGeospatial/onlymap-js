@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Put a ruler on the map. ONE widget gives the mode buttons, the labels on
+  the map and a units toggle. Use it when a reader needs a number from the
+  map, not from your data.
+
+  Distance uses the haversine formula on the WGS84 sphere. Area uses the
+  spherical excess. So both stay accurate far from the equator. The shape
+  you draw is temporary: it is not saved and it is not an undo step. To read
+  a value in code, listen for the `om-measure` event on <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg">.
+
+  The map: an empty basemap over the United States. Select Distance or Area
+  in the panel at the top left. Then click to place points. Each leg shows
+  its length as you draw, and a running total follows the cursor. To finish
+  the shape, double-click or press Enter. To cancel, press Esc.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Measure distance and area</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.5.3/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.5.3/dist/onlymap.standalone.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map { display: block; height: 100vh; }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-98.35, 39.5]" zoom="4" basemap="positron">
+
+    <!-- `modes` picks which buttons appear — name just one to offer only that.
+         `units` is the starting system; the panel carries its own toggle for
+         metric, imperial and nautical. -->
+    <om-widget type="measure" modes="distance area" units="metric" position="top-start"></om-widget>
+
+    <!-- Give the scale bar the same `units` and the two always agree, so the
+         number you measure matches the bar you check it against. -->
+    <om-widget type="scale-bar" units="metric" position="bottom-start"></om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!--
+  An action is a named task that the map can do. Each action reads one
+  payload. You can start an action in three ways: an `<om-behavior>`, a
+  `data-emit` attribute, or `ctx.emit()`. The action does not know which
+  way started it. Register a name one time, and all three ways can use it.
+  A story step can also start it, so you can animate a custom action.
+
+  Use registerAction when one user action must do several things. If you
+  do not, you must repeat the same emits at each call site. Then it is easy
+  to change some of them and forget the others.
+
+  The map shows 243 of the largest cities in the world. `focus-city` is one
+  registered action. A click on a dot starts it. The buttons at the bottom
+  start it. The search box script starts it. The result is the same each
+  time, because the handler reads the payload in one place.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Emit and register actions</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.5.6/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.5.6/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12141c;
+      --om-widget-fg: #f4f6fb;
+      --om-widget-muted: #8891a2;
+      --om-widget-border: #262d3a;
+      --om-widget-hover-bg: #1d222c;
+      --om-widget-accent: #22d3ee;
+    }
+  </style>
+
+  <script type="module">
+    import { OmMap } from "https://unpkg.com/@nika-js/onlymap@0.5.6/dist/onlymap.standalone.js";
+
+    // The handler receives (payload, mapEl, core). Register the action at the
+    // top level of the module. The map does not retry an action that is
+    // registered after the map mounts.
+    OmMap.registerAction("focus-city", (payload, mapEl, core) => {
+      // Read the payload here, in one place, not at each call site.
+      // A click adds `feature`, `coordinate` and `layer` to the payload, so
+      // the behavior needs no extra attributes. A button gives the values
+      // itself. Payloads from attributes (om-behavior and data-emit) are
+      // always STRINGS, so parse them. A payload from ctx.emit is already a
+      // real value.
+      let center = payload.center ?? payload.coordinate;
+      if (typeof center === "string") center = JSON.parse(center);
+      if (!Array.isArray(center)) return;
+      const name = payload.name ?? payload.feature?.name ?? "that city";
+
+      core.flyTo([Number(center[0]), Number(center[1])], Number(payload.zoom ?? 8),
+                 { duration: 1400, curve: true });
+
+      // An action can also tell the app around the map what happened.
+      // A plain CustomEvent does this. A listener on <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg"> hears each
+      // focus, whatever started it.
+      mapEl.dispatchEvent(new CustomEvent("city-focused", { detail: { name } }));
+    });
+  </script>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[10, 24]" zoom="1.8" basemap="dark-matter">
+
+    <om-layer id="cities" type="ScatterplotLayer"
+              data="../../data/world-cities.json"
+              label="Population (millions)" color="#22d3ee"
+              get-position="[$lon, $lat]"
+              get-fill-color="scale($population, sequential, ['#0e7490', '#22d3ee', '#fde68a'], domain=[0.5, 25])"
+              get-radius="scale($population, sqrt, [3, 24], domain=[0.5, 25])"
+              radius-units="pixels" opacity="0.9" pickable></om-layer>
+
+    <!-- The FIRST way — a behavior. `on`, `layer` and `action` connect it.
+         Each other attribute becomes a fixed payload key (kebab-case
+         becomes camelCase). These are fixed values, NOT accessors. The
+         clicked row arrives separately as `feature`. So this line sends
+         only a zoom, and the handler takes the name from the click. -->
+    <om-behavior on="click" layer="cities" action="focus-city" zoom="7"></om-behavior>
+
+    <om-behavior on="hover" layer="cities" action="show-tooltip" template="#city-tip"></om-behavior>
+
+    <!-- The SECOND way — data-emit. The attribute gives the action name.
+         Each other data-* attribute is a payload key. So a usual button
+         starts an action with no script and no event listener. `Zoom out`
+         starts a BUILT-IN action in the same way. -->
+    <om-widget position="bottom-center" style="margin-bottom: 46px;">
+      <style>
+        .jump { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+                background: rgba(18,20,28,.9); border: 1px solid #262d3a;
+                border-radius: 10px; padding: 9px 11px; }
+        .jump button { font: 12px system-ui, sans-serif; padding: 6px 11px; border: 1px solid #2b323f;
+                       border-radius: 6px; background: #171b24; color: #e9eef7; cursor: pointer; }
+        .jump button:hover { background: #222834; }
+      </style>
+      <div class="jump">
+        <button data-emit="focus-city" data-name="Tokyo" data-center="[139.75, 35.68]" data-zoom="8">Tokyo</button>
+        <button data-emit="focus-city" data-name="Lagos" data-center="[3.39, 6.45]" data-zoom="8">Lagos</button>
+        <button data-emit="focus-city" data-name="São Paulo" data-center="[-46.63, -23.55]" data-zoom="8">São Paulo</button>
+        <button data-emit="focus-city" data-name="Cairo" data-center="[31.24, 30.05]" data-zoom="8">Cairo</button>
+        <button data-emit="fly-to" data-center="[10, 24]" data-zoom="1.8" data-duration="1400">Zoom out</button>
+      </div>
+    </om-widget>
+
+    <!-- The THIRD way — ctx.emit, for UI that no built-in widget gives.
+         This search box is custom. It starts the same action as the
+         buttons and the click, and it gives the full payload. -->
+    <om-widget position="top-left" watch="data:cities">
+      <style>
+        .find { width: 236px; box-sizing: border-box; background: rgba(18,20,28,.92); color: #eef2f9;
+                border: 1px solid #262d3a; border-radius: 10px; padding: 11px 13px;
+                font: 12px/1.5 system-ui, sans-serif; }
+        .find h3 { margin: 0 0 8px; font: 650 13px system-ui, sans-serif; color: #22d3ee; }
+        .find input { width: 100%; box-sizing: border-box; padding: 6px 9px; border-radius: 6px;
+                      border: 1px solid #2b323f; background: #0e1118; color: #eef2f9;
+                      font: 12px system-ui, sans-serif; }
+        .hit { margin-top: 8px; color: #8891a2; }
+        .hit b { color: #fde68a; }
+      </style>
+      <section class="find">
+        <h3>Find a city</h3>
+        <input id="q" type="search" placeholder="Type a name and press Enter…" aria-label="Find a city" />
+        <div class="hit">Last focused: <b id="last">—</b></div>
+      </section>
+      <script type="om/widget">
+        this.watch = ["data:cities"];
+        this.render = async (ctx) => {
+          if (this.state.wired) return;
+          const rows = await ctx.data("cities", { filtered: false });
+          // A widget renders BEFORE its layer's file is loaded, so the first
+          // render gets an empty list. Return and wait. The next data:cities
+          // event runs this again with the rows. Do not set the "wired" flag
+          // too early, or the widget never gets the data.
+          if (!rows.length) return;
+
+          // Ignore case and accents, so "sao paulo" finds "São Paulo".
+          // Match the start of the name first, then any part of the name.
+          const key = (value) => String(value).normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+
+          this.$("#q").addEventListener("change", (event) => {
+            const query = key(event.target.value);
+            if (!query) return;
+            const hit = rows.find((row) => key(row.name).startsWith(query))
+                     ?? rows.find((row) => key(row.name).includes(query));
+            if (hit) ctx.emit("focus-city", { name: hit.name, center: [hit.lon, hit.lat], zoom: 8 });
+          });
+
+          // Listen for the action's own event. Then this readout also updates
+          // for a click and a button, not only for the search box.
+          const last = this.$("#last");
+          this.closest("om-map").addEventListener("city-focused", (event) => {
+            last.textContent = event.detail.name;
+          });
+          this.state.wired = true;
+        };
+      </script>
+    </om-widget>
+
+    <om-widget type="legend" title="Cities" position="top-right"></om-widget>
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <template id="city-tip">
+    <div style="padding:7px 10px; border-radius:7px; background:#12141c; color:#f4f6fb;
+                border:1px solid #262d3a; box-shadow:0 3px 12px rgba(0,0,0,.55);
+                font:12px/1.45 system-ui, sans-serif;">
+      <b>{{name}}</b> · {{country}}<br />
+      <span style="color:#8891a2">{{population}} million · click to focus</span>
+    </div>
+  </template>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "arches-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -109.74,
+    38.59,
+    -109.42,
+    38.85
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -109.74,
+          38.59
+        ],
+        [
+          -109.42,
+          38.59
+        ],
+        [
+          -109.42,
+          38.85
+        ],
+        [
+          -109.74,
+          38.85
+        ],
+        [
+          -109.74,
+          38.59
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Arches elevation",
+    "gsd": 109,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./arches-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

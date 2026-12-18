@@ -1,0 +1,83 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "grand-canyon-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -112.62,
+    35.98,
+    -111.72,
+    36.42
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -112.62,
+          35.98
+        ],
+        [
+          -111.72,
+          35.98
+        ],
+        [
+          -111.72,
+          36.42
+        ],
+        [
+          -112.62,
+          36.42
+        ],
+        [
+          -112.62,
+          35.98
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2024-01-01T00:00:00Z",
+    "title": "Grand Canyon elevation",
+    "gsd": 83,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./grand-canyon-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m",
+          "nodata": -9999.0
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

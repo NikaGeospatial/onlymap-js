@@ -1,0 +1,1169 @@
+[
+  {
+    "slug": "display-a-map",
+    "title": "Display a map",
+    "phase": "features",
+    "category": "getting-started",
+    "description": "The smallest complete OnlyMapJS page: one map element, one layer and inline data. Set the camera with center, zoom, pitch and bearing.",
+    "keywords": [
+      "hello world",
+      "getting started",
+      "quickstart",
+      "minimal",
+      "camera",
+      "pitch",
+      "bearing",
+      "first map"
+    ]
+  },
+  {
+    "slug": "choose-a-basemap",
+    "title": "Choose a basemap",
+    "phase": "features",
+    "category": "getting-started",
+    "description": "Change between free MapLibre basemap presets while the map runs. The layers and the camera stay the same.",
+    "keywords": [
+      "base map",
+      "background map",
+      "positron",
+      "dark mode",
+      "satellite",
+      "osm",
+      "style",
+      "tiles"
+    ]
+  },
+  {
+    "slug": "build-with-an-ai-agent",
+    "title": "Build with an AI agent",
+    "phase": "features",
+    "category": "getting-started",
+    "description": "Use Claude Code, Codex, Cursor or a different agent. Click Copy for your agent on an example. Then ask the agent to build your own map.",
+    "keywords": [
+      "ai",
+      "llm",
+      "claude",
+      "chatgpt",
+      "codex",
+      "cursor",
+      "agent",
+      "prompt"
+    ]
+  },
+  {
+    "slug": "compare-with-maplibre",
+    "title": "Compare with MapLibre",
+    "phase": "features",
+    "category": "getting-started",
+    "description": "What OnlyMapJS adds to MapLibre GL JS, checked against the MapLibre documentation: projections, bathymetry, data formats, 3D, print and testing.",
+    "keywords": [
+      "maplibre",
+      "mapbox",
+      "comparison",
+      "alternatives",
+      "features",
+      "vs"
+    ]
+  },
+  {
+    "slug": "add-scatterplot-points",
+    "title": "Add scatterplot points",
+    "phase": "features",
+    "category": "layers",
+    "description": "Draw ScatterplotLayer points from a JSON file. The size shows population on a sqrt scale. The colour shows the category.",
+    "keywords": [
+      "points",
+      "circles",
+      "dots",
+      "markers",
+      "bubble map",
+      "proportional symbols"
+    ]
+  },
+  {
+    "slug": "cluster-points",
+    "title": "Cluster points",
+    "phase": "features",
+    "category": "layers",
+    "description": "Show 20,000 power plants with cluster=\"true\". Each bubble shows a count and the most common fuel. Bubbles split as you zoom. Click one to expand it.",
+    "keywords": [
+      "clustering",
+      "marker clustering",
+      "supercluster",
+      "aggregation",
+      "power plants",
+      "dense points"
+    ]
+  },
+  {
+    "slug": "create-a-choropleth",
+    "title": "Create a choropleth",
+    "phase": "features",
+    "category": "layers",
+    "description": "Colour real country boundaries by GDP per capita with GeoJsonLayer. A threshold scale gives the legend its classes.",
+    "keywords": [
+      "thematic map",
+      "polygons",
+      "countries",
+      "classification",
+      "colour scale",
+      "statistics",
+      "geojson"
+    ]
+  },
+  {
+    "slug": "draw-arcs-and-paths",
+    "title": "Draw arcs and paths",
+    "phase": "features",
+    "category": "layers",
+    "description": "Show the same five journeys two times. PathLayer follows the real road route. ArcLayer draws a curve between the two endpoints.",
+    "keywords": [
+      "lines",
+      "flows",
+      "routes",
+      "origin destination",
+      "od",
+      "connections",
+      "great circle"
+    ]
+  },
+  {
+    "slug": "animate-trips",
+    "title": "Animate trips",
+    "phase": "features",
+    "category": "layers",
+    "description": "Move 48 vehicles at the same time with TripsLayer. Each vehicle has its own start time, so traffic increases and decreases naturally.",
+    "keywords": [
+      "animation",
+      "vehicles",
+      "traffic",
+      "movement",
+      "trajectories",
+      "gps tracks",
+      "flows"
+    ]
+  },
+  {
+    "slug": "create-a-heatmap",
+    "title": "Create a heatmap",
+    "phase": "features",
+    "category": "layers",
+    "description": "HeatmapLayer turns thousands of points into a density surface. A weight makes one large event count more than many small ones.",
+    "keywords": [
+      "density",
+      "kernel density",
+      "hotspots",
+      "kde",
+      "intensity"
+    ]
+  },
+  {
+    "slug": "bin-points-into-hexagons",
+    "title": "Bin points into hexagons",
+    "phase": "features",
+    "category": "layers",
+    "description": "HexagonLayer puts points into hexagons and counts them. Colour and height both show the count. You can click a hexagon.",
+    "keywords": [
+      "hexbin",
+      "aggregation",
+      "density",
+      "3d bars",
+      "binning",
+      "extrusion"
+    ]
+  },
+  {
+    "slug": "add-icons-and-labels",
+    "title": "Add icons and labels",
+    "phase": "features",
+    "category": "layers",
+    "description": "Mark places with IconLayer icons from one image atlas. Then name them with TextLayer. A filter labels only the largest cities.",
+    "keywords": [
+      "markers",
+      "pins",
+      "symbols",
+      "sprites",
+      "text",
+      "labels",
+      "poi"
+    ]
+  },
+  {
+    "slug": "label-many-features",
+    "title": "Label many features",
+    "phase": "features",
+    "category": "layers",
+    "description": "PopupLayer draws a WebGL label on each earthquake of magnitude 5 or more. A heat map of all 1,960 earthquakes is below.",
+    "keywords": [
+      "labels",
+      "badges",
+      "callouts",
+      "annotations",
+      "earthquakes",
+      "dense labels"
+    ]
+  },
+  {
+    "slug": "aggregate-by-h3-cells",
+    "title": "Aggregate by H3 cells",
+    "phase": "features",
+    "category": "layers",
+    "description": "H3HexagonLayer draws data from a column of H3 cell ids: 45 years of cyclone tracks. H3ClusterLayer joins cells into outlines.",
+    "keywords": [
+      "h3",
+      "uber h3",
+      "hexagons",
+      "hex grid",
+      "binning",
+      "hurricanes",
+      "spatial index"
+    ]
+  },
+  {
+    "slug": "draw-spatial-index-cells",
+    "title": "Draw spatial index cells",
+    "phase": "features",
+    "category": "layers",
+    "description": "S2Layer, GeohashLayer, QuadkeyLayer and A5Layer draw cells from a column of ids. The map groups the same power stations in four ways.",
+    "keywords": [
+      "s2",
+      "geohash",
+      "quadkey",
+      "a5",
+      "dggs",
+      "grid cells",
+      "spatial index"
+    ]
+  },
+  {
+    "slug": "draw-3d-columns",
+    "title": "Draw 3D columns",
+    "phase": "features",
+    "category": "layers",
+    "description": "Put a ColumnLayer bar on each power station. The height shows capacity and the colour shows fuel. GridCellLayer draws square cells instead.",
+    "keywords": [
+      "bar chart",
+      "3d bars",
+      "extrusion",
+      "columns",
+      "energy",
+      "power plants"
+    ]
+  },
+  {
+    "slug": "overlay-an-image",
+    "title": "Overlay an image",
+    "phase": "features",
+    "category": "rasters",
+    "description": "Put one georeferenced image on the map with BitmapLayer. You give an image and a bounds box. You give no data rows.",
+    "keywords": [
+      "image overlay",
+      "georeference",
+      "bitmap",
+      "picture",
+      "historic map",
+      "png",
+      "jpeg"
+    ]
+  },
+  {
+    "slug": "add-a-raster-tile-layer",
+    "title": "Add a raster tile layer",
+    "phase": "features",
+    "category": "rasters",
+    "description": "TileLayer uses a {z}/{x}/{y} URL template to draw NASA satellite imagery. You can show, hide, fade and stack the layer.",
+    "keywords": [
+      "xyz",
+      "slippy map",
+      "satellite",
+      "imagery",
+      "raster",
+      "tms",
+      "nasa gibs",
+      "wmts"
+    ]
+  },
+  {
+    "slug": "add-a-wms-layer",
+    "title": "Add a WMS layer",
+    "phase": "features",
+    "category": "rasters",
+    "description": "A raster TileLayer gets each tile from a WMS. A time slider steps through NASA daily satellite imagery. A second WMS uses EPSG:4326.",
+    "keywords": [
+      "wms",
+      "ogc",
+      "getmap",
+      "wms-t",
+      "time",
+      "satellite",
+      "imagery",
+      "qgis",
+      "epsg:4326",
+      "web map service"
+    ]
+  },
+  {
+    "slug": "add-a-national-grid-wmts",
+    "title": "Add a national grid WMTS",
+    "phase": "features",
+    "category": "rasters",
+    "description": "Draw a WMTS that uses a national grid. The swisstopo map and aerial imagery in Swiss LV95 show on a Web Mercator map.",
+    "keywords": [
+      "wmts",
+      "ogc",
+      "tile matrix set",
+      "swisstopo",
+      "switzerland",
+      "lv95",
+      "epsg:2056",
+      "national grid",
+      "crs",
+      "qgis",
+      "aerial",
+      "orthophoto"
+    ]
+  },
+  {
+    "slug": "add-vector-tiles",
+    "title": "Add vector tiles",
+    "phase": "features",
+    "category": "rasters",
+    "description": "MVTLayer turns vector tiles into geometry that your own accessors style. The map shows OpenStreetMap data for Venice with no basemap.",
+    "keywords": [
+      "mvt",
+      "pbf",
+      "mapbox vector tiles",
+      "openstreetmap",
+      "osm",
+      "tiles"
+    ]
+  },
+  {
+    "slug": "display-a-geotiff",
+    "title": "Display a GeoTIFF",
+    "phase": "features",
+    "category": "rasters",
+    "description": "COGLayer loads a Cloud-Optimized GeoTIFF in parts with range requests. Recolour Grand Canyon elevation on the GPU and click to read a pixel.",
+    "keywords": [
+      "cog",
+      "geotiff",
+      "tiff",
+      "raster",
+      "dem",
+      "elevation",
+      "range requests",
+      "colormap"
+    ]
+  },
+  {
+    "slug": "compute-a-vegetation-index",
+    "title": "Compute a vegetation index",
+    "phase": "features",
+    "category": "rasters",
+    "description": "Do band math on a COG. index=\"vari\" or your own expr calculates one value per pixel from the bands. The map colours it like a single band.",
+    "keywords": [
+      "band math",
+      "ndvi",
+      "vari",
+      "vegetation index",
+      "index",
+      "expr",
+      "multispectral",
+      "sentinel-2",
+      "cog",
+      "geotiff",
+      "raster"
+    ]
+  },
+  {
+    "slug": "place-a-drone-photo",
+    "title": "Place a drone photo",
+    "phase": "features",
+    "category": "rasters",
+    "description": "ImageOverlay reads GPS, altitude and gimbal angles from the EXIF and XMP of a drone JPEG. Then it draws the photo on its ground footprint.",
+    "keywords": [
+      "drone",
+      "uav",
+      "dji",
+      "exif",
+      "aerial photo",
+      "georeference"
+    ]
+  },
+  {
+    "slug": "shade-your-own-dem",
+    "title": "Shade your own DEM",
+    "phase": "features",
+    "category": "rasters",
+    "description": "One shading attribute makes relief from your own GeoTIFF. The shading multiplies onto a colormap, so one layer gives coloured terrain.",
+    "keywords": [
+      "hillshade",
+      "geotiff",
+      "dem",
+      "relief",
+      "elevation",
+      "colormap"
+    ]
+  },
+  {
+    "slug": "slice-a-zarr-cube",
+    "title": "Slice a Zarr cube",
+    "phase": "features",
+    "category": "rasters",
+    "description": "ZarrLayer draws one 2D slice of a chunked N-dimensional array. Change select to step through forecast times, and click to read a cell.",
+    "keywords": [
+      "zarr",
+      "netcdf",
+      "climate",
+      "weather forecast",
+      "datacube",
+      "multidimensional"
+    ]
+  },
+  {
+    "slug": "place-a-3d-model",
+    "title": "Place a 3D model",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Put a glTF or GLB model at map coordinates with ScenegraphLayer. One file gives one model for each row. You do not need three.js.",
+    "keywords": [
+      "gltf",
+      "glb",
+      "3d model",
+      "scenegraph",
+      "mesh",
+      "object"
+    ]
+  },
+  {
+    "slug": "load-a-cityjson-model",
+    "title": "Load a CityJSON model",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Load 3D buildings from a CityJSON city model. Show real LoD 2.2 roof surfaces with SolidPolygonLayer and full3d, or show extruded footprints.",
+    "keywords": [
+      "3d buildings",
+      "citygml",
+      "digital twin",
+      "lod2",
+      "3dbag",
+      "plateau",
+      "roofs"
+    ]
+  },
+  {
+    "slug": "inspect-a-bim-model",
+    "title": "Inspect a BIM model",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "BIMLayer loads .ifc models in the browser with the ifc-loader widget. Select an element, isolate or ghost the others, and test two models for clashes.",
+    "keywords": [
+      "bim",
+      "ifc",
+      "building information",
+      "architecture",
+      "construction",
+      "aec",
+      "digital twin"
+    ]
+  },
+  {
+    "slug": "render-a-point-cloud",
+    "title": "Render a point cloud",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "PointCloudLayer draws rows that have a z value: 24,336 elevation samples of the Matterhorn. Size is in pixels and colour shows height.",
+    "keywords": [
+      "lidar",
+      "las",
+      "3d points",
+      "point cloud",
+      "elevation",
+      "survey"
+    ]
+  },
+  {
+    "slug": "light-the-scene",
+    "title": "Light the scene",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Light extruded buildings with lighting presets and lighting-* values. lighting-sun-date puts the sun where it is on a given date.",
+    "keywords": [
+      "lighting",
+      "shadows",
+      "sun position",
+      "3d buildings",
+      "extrusion",
+      "daylight"
+    ]
+  },
+  {
+    "slug": "google-3d-tiles",
+    "title": "Google Photorealistic 3D Tiles",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Show Google Photorealistic 3D Tiles with Tile3DLayer. You need a Map Tiles API key that is restricted to browsers.",
+    "keywords": [
+      "photorealistic",
+      "3d tiles",
+      "digital twin",
+      "cesium",
+      "buildings",
+      "3d city"
+    ]
+  },
+  {
+    "slug": "add-terrain",
+    "title": "Add terrain",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Show real terrain from a DEM that needs no key. Geographic layers follow the terrain surface automatically.",
+    "keywords": [
+      "3d",
+      "elevation",
+      "dem",
+      "mountains",
+      "relief",
+      "hillshade",
+      "terrain"
+    ]
+  },
+  {
+    "slug": "dive-the-seafloor",
+    "title": "Dive the seafloor",
+    "phase": "features",
+    "category": "terrain-3d",
+    "description": "Move down into Monterey Canyon. The camera stops above the seafloor. A multibeam survey shows above a regional grid, and colour shows the slope.",
+    "keywords": [
+      "bathymetry",
+      "ocean",
+      "underwater",
+      "seabed",
+      "marine",
+      "depth",
+      "multibeam"
+    ]
+  },
+  {
+    "slug": "build-a-map-story",
+    "title": "Build a map story",
+    "phase": "features",
+    "category": "stories",
+    "description": "Make a map into a guided tour. Steps send actions on a timeline. You can play, pause and move through the story.",
+    "keywords": [
+      "storytelling",
+      "story map",
+      "scrollytelling",
+      "tour",
+      "presentation",
+      "narrative",
+      "animation"
+    ]
+  },
+  {
+    "slug": "google-3d-flyby",
+    "title": "Google 3D Tiles flyby story",
+    "phase": "features",
+    "category": "stories",
+    "description": "Move a camera across photorealistic 3D Tiles in a scripted story. A player and a timeline slider control the story.",
+    "keywords": [
+      "photorealistic",
+      "3d tiles",
+      "flythrough",
+      "drone",
+      "camera path",
+      "video",
+      "cinematic"
+    ]
+  },
+  {
+    "slug": "shift-basemaps",
+    "title": "Shift basemaps on a timeline",
+    "phase": "features",
+    "category": "stories",
+    "description": "Change MapTiler basemap styles from a story timeline while the map runs. The layers and the camera stay the same.",
+    "keywords": [
+      "maptiler",
+      "basemap",
+      "style switch",
+      "story",
+      "animation"
+    ]
+  },
+  {
+    "slug": "design-a-print-sheet",
+    "title": "Design a print sheet — OnlyMapJS cartograph",
+    "phase": "features",
+    "category": "cartograph",
+    "description": "An A3 survey sheet for print, made in HTML. It has a live map, a locator map, a legend, a graticule, a scale bar and a north arrow. Export a 300 dpi PNG.",
+    "keywords": [
+      "print",
+      "cartography",
+      "layout",
+      "pdf",
+      "map sheet",
+      "legend",
+      "north arrow"
+    ]
+  },
+  {
+    "slug": "load-a-file",
+    "title": "Load a file",
+    "phase": "features",
+    "category": "sources",
+    "description": "Read GeoJSON, CSV, Shapefile, KML and GPX with one data attribute. The file extension selects the parser. Nothing else changes.",
+    "keywords": [
+      "geojson",
+      "csv",
+      "shapefile",
+      "kml",
+      "gpx",
+      "file formats",
+      "import",
+      "upload"
+    ]
+  },
+  {
+    "slug": "browse-a-stac-catalog",
+    "title": "Browse a STAC catalog",
+    "phase": "features",
+    "category": "sources",
+    "description": "Set data to a STAC catalog.json and the map draws each item's footprint. A sidebar lists the items in view: toggle a footprint or add its image.",
+    "keywords": [
+      "stac",
+      "catalog",
+      "collection",
+      "item",
+      "stac-geoparquet",
+      "footprints",
+      "imagery",
+      "cog",
+      "geotiff",
+      "offline",
+      "local",
+      "sentinel-2",
+      "landsat"
+    ]
+  },
+  {
+    "slug": "extend-the-data-layer",
+    "title": "Extend the data layer",
+    "phase": "features",
+    "category": "sources",
+    "description": "Add a format that the map does not include with registerFormat. Decode a live socket feed with registerSource.",
+    "keywords": [
+      "plugin",
+      "custom format",
+      "parser",
+      "websocket",
+      "decoder",
+      "extensibility"
+    ]
+  },
+  {
+    "slug": "load-columnar-data",
+    "title": "Load columnar data",
+    "phase": "features",
+    "category": "sources",
+    "description": "Load an Apache Arrow file with a GeoArrow geometry column, and CSV, Shapefile and KML files, on one map. The layer reads columns, not row objects.",
+    "keywords": [
+      "arrow",
+      "apache arrow",
+      "geoarrow",
+      "parquet",
+      "big data",
+      "csv",
+      "shapefile",
+      "kml"
+    ]
+  },
+  {
+    "slug": "color-and-size-by-data",
+    "title": "Colour and size by data",
+    "phase": "features",
+    "category": "styling",
+    "description": "Colour 243 cities in four ways with scale(): sequential, threshold and diverging colour ramps, categories, and sqrt sizes.",
+    "keywords": [
+      "data driven styling",
+      "colour ramp",
+      "color scale",
+      "graduated symbols",
+      "legend",
+      "categorical"
+    ]
+  },
+  {
+    "slug": "apply-a-print-finish",
+    "title": "Apply a print finish",
+    "phase": "features",
+    "category": "styling",
+    "description": "Add print finishes as markup. Change named presets with the effects widget. Each preset shows the list of operations that it uses.",
+    "keywords": [
+      "effects",
+      "post-processing",
+      "paper",
+      "texture",
+      "vintage",
+      "style"
+    ]
+  },
+  {
+    "slug": "write-accessor-scripts",
+    "title": "Write accessor scripts",
+    "phase": "features",
+    "category": "styling",
+    "description": "Put accessors together in a script type=\"om/accessors\" block. Add js to use full JavaScript for lookup tables and text operations.",
+    "keywords": [
+      "javascript",
+      "expressions",
+      "accessors",
+      "custom logic",
+      "lookup",
+      "code"
+    ]
+  },
+  {
+    "slug": "shade-the-terrain",
+    "title": "Shade the terrain",
+    "phase": "features",
+    "category": "styling",
+    "description": "Show shaded relief from global DEM tiles that need no key, on a flat map. Use up to four suns. A print finish also changes the terrain.",
+    "keywords": [
+      "hillshade",
+      "relief",
+      "shaded relief",
+      "dem",
+      "cartography",
+      "mountains"
+    ]
+  },
+  {
+    "slug": "filter-on-the-gpu",
+    "title": "Filter on the GPU",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Filter 21,337 points live with filter-field and filter-range. DataFilterExtension removes rows in the shader, so ctx.stats always agrees with the map.",
+    "keywords": [
+      "filter",
+      "range",
+      "slider",
+      "query",
+      "performance",
+      "gpu"
+    ]
+  },
+  {
+    "slug": "emit-and-register-actions",
+    "title": "Emit and register actions",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Send one custom action from a behavior, a data-emit button and ctx.emit. registerAction defines the name and the payload one time.",
+    "keywords": [
+      "events",
+      "custom actions",
+      "api",
+      "buttons",
+      "interaction",
+      "callbacks"
+    ]
+  },
+  {
+    "slug": "undo-and-redo",
+    "title": "Undo and redo",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Undo layer toggles, filters, basemap changes and drawings, and watch each step in a History panel. Click a step to go back to it.",
+    "keywords": [
+      "history",
+      "undo",
+      "redo",
+      "ctrl-z",
+      "editing"
+    ]
+  },
+  {
+    "slug": "routing-and-tracking",
+    "title": "Routing & Tracking",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Draw a styled route from a LineString with the Route layer. Move a Tracking marker smoothly between position fixes. Both become plain deck.gl layers.",
+    "keywords": [
+      "route",
+      "directions",
+      "navigation",
+      "gps",
+      "tracking",
+      "vehicle"
+    ]
+  },
+  {
+    "slug": "compute-a-route",
+    "title": "Compute a Route",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Click two points. A registered RoutingProvider gets the road route from OSRM. The click handler only sets the origin and destination attributes.",
+    "keywords": [
+      "routing",
+      "directions",
+      "osrm",
+      "navigation",
+      "driving",
+      "a to b"
+    ]
+  },
+  {
+    "slug": "time-series",
+    "title": "Time series",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Step through one month of USGS earthquakes. A custom slider widget controls a GPU filter.",
+    "keywords": [
+      "temporal",
+      "animation",
+      "timeline",
+      "slider",
+      "earthquakes",
+      "playback",
+      "date filter"
+    ]
+  },
+  {
+    "slug": "wire-up-behaviors-and-overlays",
+    "title": "Wire up behaviors and overlays",
+    "phase": "features",
+    "category": "interaction",
+    "description": "Click a neighborhood to show a popup. Hover over a bike rack to show a tooltip. Filter the points with a slider. You write no script.",
+    "keywords": [
+      "popup",
+      "tooltip",
+      "click",
+      "hover",
+      "interaction",
+      "events",
+      "info window"
+    ]
+  },
+  {
+    "slug": "add-widgets",
+    "title": "Add widgets",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Add a legend, zoom controls, a scale bar and a live Vega-Lite chart. You write no script.",
+    "keywords": [
+      "legend",
+      "ui",
+      "controls",
+      "chart",
+      "vega",
+      "dashboard",
+      "scale bar"
+    ]
+  },
+  {
+    "slug": "use-responsive-widget-manager",
+    "title": "Use the responsive widget manager",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Put widgets in eight named positions. On narrow screens, widgets stack, group together and move into drawers.",
+    "keywords": [
+      "mobile",
+      "responsive",
+      "layout",
+      "ui",
+      "drawer",
+      "small screens"
+    ]
+  },
+  {
+    "slug": "measure-distance-and-area",
+    "title": "Measure distance and area",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Measure distance and area on the map with the measure widget. It uses haversine lengths and spherical-excess areas. You can change the units.",
+    "keywords": [
+      "measure",
+      "ruler",
+      "distance",
+      "area",
+      "geodesic",
+      "tools"
+    ]
+  },
+  {
+    "slug": "draw-manually",
+    "title": "Draw manually",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Draw points, lines and polygons, then reshape, move or delete them. Snap to existing shapes, lock a corner angle and export GeoJSON.",
+    "keywords": [
+      "sketch",
+      "drawing",
+      "digitize",
+      "editing",
+      "annotate",
+      "geojson export",
+      "polygon"
+    ]
+  },
+  {
+    "slug": "annotate-a-site-plan",
+    "title": "Annotate a site plan",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Add, move, re-word and delete text pins on terrain with the Text and Edit tools. Every change is one undo step; a reload starts clean.",
+    "keywords": [
+      "annotate",
+      "annotation",
+      "text pin",
+      "label",
+      "note",
+      "markup",
+      "callout",
+      "om-pin",
+      "editing",
+      "undo",
+      "playground"
+    ]
+  },
+  {
+    "slug": "build-your-own-edit-tools",
+    "title": "Build your own edit tools",
+    "phase": "features",
+    "category": "widgets",
+    "description": "map.handles puts handles that you can drag on the map. The page builds four tools: extrude, rotate, resize a circle and move a valve on a line.",
+    "keywords": [
+      "handles",
+      "drag handle",
+      "custom tool",
+      "extrude",
+      "rotate",
+      "radius",
+      "buffer",
+      "gizmo",
+      "editing",
+      "drawing",
+      "undo"
+    ]
+  },
+  {
+    "slug": "measure-cut-fill-volume",
+    "title": "Cut/fill volume + elevation profile",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Measure cut and fill volume against real terrain, cell by cell, with a known error limit. Use six base surfaces and a live elevation profile.",
+    "keywords": [
+      "volume",
+      "earthworks",
+      "stockpile",
+      "cut and fill",
+      "terrain",
+      "survey",
+      "construction"
+    ]
+  },
+  {
+    "slug": "3d-snapping-cutting-tools",
+    "title": "3D snapping & cutting tools",
+    "phase": "features",
+    "category": "widgets",
+    "description": "Cut a BIM model with a clip box. Export the 3D content inside a drawn footprint as GLB. Snap drawing points to real wall corners.",
+    "keywords": [
+      "snapping",
+      "clip box",
+      "section",
+      "export",
+      "glb",
+      "bim",
+      "cad"
+    ]
+  },
+  {
+    "slug": "compose-an-atlas-plate",
+    "title": "Compose an atlas plate — OnlyMapJS",
+    "phase": "features",
+    "category": "cartography",
+    "description": "An A3 atlas plate in Albers Equal Area. It has warped shaded relief, curved river and range names, a coastal vignette and an SVG export you can edit.",
+    "keywords": [
+      "atlas",
+      "print",
+      "cartography",
+      "albers",
+      "relief",
+      "labels",
+      "map design"
+    ]
+  },
+  {
+    "slug": "map-data-in-a-national-grid",
+    "title": "Map data in a national grid",
+    "phase": "features",
+    "category": "cartography",
+    "description": "Map British National Grid shapefiles and CSV points on a standard basemap. Or show them on a projected map with warped satellite imagery.",
+    "keywords": [
+      "british national grid",
+      "osgb",
+      "epsg:27700",
+      "crs",
+      "reprojection",
+      "shapefile"
+    ]
+  },
+  {
+    "slug": "spin-a-globe",
+    "title": "Spin a globe",
+    "phase": "features",
+    "category": "cartography",
+    "description": "Turn a satellite globe and show great-circle routes from London. Change between globe and Mercator views while the map runs. Globe support is a preview.",
+    "keywords": [
+      "globe",
+      "3d globe",
+      "earth",
+      "great circle",
+      "flights",
+      "projection"
+    ]
+  },
+  {
+    "slug": "switch-the-projection",
+    "title": "Switch the projection",
+    "phase": "features",
+    "category": "cartography",
+    "description": "Change the whole map to Albers, LAEA, a national grid or Web Mercator with one button. The camera stays. Two Singapore baselines show each error.",
+    "keywords": [
+      "projection",
+      "crs",
+      "albers",
+      "laea",
+      "epsg",
+      "equal area",
+      "coordinate system"
+    ]
+  },
+  {
+    "slug": "live-european-airspace",
+    "title": "Live European airspace",
+    "phase": "examples",
+    "category": "transport-logistics",
+    "description": "Track real aircraft over Europe from a live ADS-B websocket. IconLayer updates rows by key, flush groups updates and transitions animate them.",
+    "keywords": [
+      "ads-b",
+      "flights",
+      "aircraft",
+      "aviation",
+      "real-time",
+      "websocket",
+      "planes"
+    ]
+  },
+  {
+    "slug": "bay-area-shipping",
+    "title": "Bay Area shipping",
+    "phase": "examples",
+    "category": "transport-logistics",
+    "description": "Simulated AIS ships move across San Francisco Bay from a websocket. Rows update by key, flush groups updates, and the connection restarts automatically.",
+    "keywords": [
+      "ais",
+      "ships",
+      "vessels",
+      "maritime",
+      "websocket",
+      "real-time",
+      "live data",
+      "streaming"
+    ]
+  },
+  {
+    "slug": "delivery-riders",
+    "title": "Delivery Riders",
+    "phase": "examples",
+    "category": "transport-logistics",
+    "description": "Three delivery riders move along real OSRM road routes at the same time. Each rider has its own Tracking layer, Route layer and progress bar.",
+    "keywords": [
+      "fleet",
+      "delivery",
+      "couriers",
+      "live tracking",
+      "routes",
+      "animation"
+    ]
+  },
+  {
+    "slug": "san-francisco-last-mile",
+    "title": "San Francisco last mile",
+    "phase": "examples",
+    "category": "transport-logistics",
+    "description": "Track a fleet with polled telematics. A REST snapshot updates vehicle positions, and configureData adds the bearer token.",
+    "keywords": [
+      "fleet",
+      "logistics",
+      "delivery",
+      "telematics",
+      "polling",
+      "rest api",
+      "auth"
+    ]
+  },
+  {
+    "slug": "utah-buildings",
+    "title": "Half a million buildings in Utah",
+    "phase": "examples",
+    "category": "urban-planning",
+    "description": "Show 500,000 real buildings from one 4.8 MB Arrow file. Colour shows footprint size and a GPU filter selects them. Live values show speed and counts.",
+    "keywords": [
+      "big data",
+      "large dataset",
+      "performance",
+      "500k",
+      "arrow",
+      "buildings",
+      "gpu"
+    ]
+  },
+  {
+    "slug": "singapore-rail-growth",
+    "title": "Singapore rail network, 1987–2026",
+    "phase": "examples",
+    "category": "urban-planning",
+    "description": "A year slider moves a filter-field range across GeoJsonLayer tracks and stations. The map shows 39 years of rail network growth.",
+    "keywords": [
+      "transit",
+      "railway",
+      "mrt",
+      "history",
+      "timeline",
+      "urban planning"
+    ]
+  },
+  {
+    "slug": "tornado-alley",
+    "title": "Tornado Alley, 1950–2024",
+    "phase": "examples",
+    "category": "climate-hazards",
+    "description": "One filter-range on a ScatterplotLayer controls the map, a ctx.stats casualty panel, a Vega-Lite histogram and undo. The data has 13,182 storms.",
+    "keywords": [
+      "dashboard",
+      "storms",
+      "weather",
+      "statistics",
+      "histogram",
+      "linked views",
+      "analytics"
+    ]
+  },
+  {
+    "slug": "onlymap-qgis-plugin",
+    "title": "QGIS2WebMap Plugin",
+    "phase": "integrations",
+    "category": "integrations",
+    "description": "Export a QGIS map as an interactive OnlyMapJS web map with the QGIS2WebMap plugin. Then publish the result on any web host.",
+    "keywords": [
+      "qgis2web",
+      "export",
+      "gis",
+      "desktop gis",
+      "plugin",
+      "publish",
+      "web map"
+    ]
+  }
+]

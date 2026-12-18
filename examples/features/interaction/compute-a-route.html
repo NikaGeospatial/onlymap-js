@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!--
+  A Route layer that computes its own path. You give only an origin and a
+  destination. A registered RoutingProvider returns the line that follows
+  the streets.
+
+  The provider here is the free public OSRM demo server. The page registers
+  it with OmMap.registerRoutingProvider. Other backends (a self-hosted OSRM,
+  Mapbox Directions) register the same way. OSRM can return GeoJSON
+  (geometries=geojson), so the adapter is about 15 lines.
+
+  Click the map two times to get a new route. The click handler only sets
+  the origin and destination attributes. The library does the rest: the
+  Route layer calls the provider again (and cancels a request that is still
+  running), and follow="fit-route" moves the camera to the new route.
+  There is no "reroute" function to call. You only set attributes.
+
+  The readout card listens for the map's om-route-resolved event. Each time
+  a Route layer resolves, the event gives the route: geometry,
+  distanceMeters, durationSec, legs and bounds.
+
+  The OSRM demo server is for light use, such as this page. Do not use it
+  for production traffic. Change the URL to a self-hosted server or a
+  provider with an API key before you ship.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Compute a Route</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.6.11/dist/onlymapjs.css" />
+  <script type="module">
+    import { OmMap } from "https://unpkg.com/@nika-js/onlymap@0.6.11/dist/onlymap.standalone.js";
+
+    OmMap.registerRoutingProvider("osrm", {
+      async computeRoute({ waypoints, profile }, opts) {
+        const coords = waypoints.map((w) => `${w.lng},${w.lat}`).join(";");
+        const res = await fetch(
+          `https://router.project-osrm.org/route/v1/${profile ?? "driving"}/${coords}?geometries=geojson&overview=full`,
+          { signal: opts?.signal },
+        );
+        if (!res.ok) throw new Error(`OSRM: HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.code !== "Ok" || !json.routes?.[0]) throw new Error(`OSRM: ${json.code ?? "no route"}`);
+        const r = json.routes[0];
+        return {
+          geometry: r.geometry,
+          distanceMeters: r.distance,
+          durationSec: r.duration,
+          legs: r.legs.map((l) => ({ distanceMeters: l.distance, durationSec: l.duration })),
+        };
+      },
+    });
+  </script>
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.6.11/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #11141b;
+      --om-widget-fg: #f4f7fc;
+      --om-widget-muted: #8a93a5;
+      --om-widget-border: #252c38;
+      --om-widget-hover-bg: #1c222b;
+    }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-122.416, 37.778]" zoom="13.5" basemap="dark-matter">
+
+    <!-- You write only the two endpoints. The provider computes the path
+         along the streets. Ferry Building → Golden Gate Park. -->
+    <om-layer id="trip" type="Route" provider="osrm" follow="fit-route"
+              origin="[-122.3937,37.7955]" destination="[-122.4862,37.7694]"></om-layer>
+
+    <om-widget position="top-left">
+      <style>
+        .panel { width: 250px; background: rgba(17,20,27,.92); color: #eef2f8;
+                 border: 1px solid #252c38; border-radius: 9px; padding: 12px 14px;
+                 font: 13px/1.5 system-ui, sans-serif; }
+        .panel h3 { margin: 0 0 6px; font: 650 14px system-ui, sans-serif; color: #22d3ee; }
+        .panel p { margin: 0 0 8px; color: #8a93a5; }
+        .row { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0; color: #8a93a5; }
+        .row b { color: #f4f7fc; font-variant-numeric: tabular-nums; }
+      </style>
+      <section class="panel" aria-live="polite">
+        <h3>Compute a Route</h3>
+        <p id="hint">Click the map to set a new start. Then click again to set the destination. OSRM computes the driving route.</p>
+        <div class="row"><span>Distance</span><b id="dist">—</b></div>
+        <div class="row"><span>Drive time</span><b id="dur">—</b></div>
+      </section>
+      <script type="om/widget">
+        // The map sends om-route-resolved each time a Route layer resolves.
+        // The event gives the distance and duration for the readout.
+        // route-hint is this page's own event: it changes the hint text.
+        this.watch = [];
+        document.querySelector("om-map").addEventListener("om-route-resolved", (e) => {
+          const { distanceMeters, durationSec } = e.detail.route;
+          if (!Number.isFinite(distanceMeters)) return;
+          this.$("#dist").textContent = distanceMeters >= 1000 ? (distanceMeters / 1000).toFixed(1) + " km" : Math.round(distanceMeters) + " m";
+          this.$("#dur").textContent = Math.round(durationSec / 60) + " min";
+        });
+        document.addEventListener("route-hint", (e) => {
+          this.$("#hint").textContent = e.detail;
+        });
+      </script>
+    </om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <script type="module">
+    // Two clicks set a new origin and destination. The handler only writes
+    // attributes. The library then calls the provider and moves the camera.
+    const mapEl = document.querySelector("om-map");
+    const trip = document.getElementById("trip");
+    const hint = (text) => document.dispatchEvent(new CustomEvent("route-hint", { detail: text }));
+    let pendingOrigin = null;
+    mapEl.addEventListener("om-map-point", (e) => {
+      const { coordinate, kind } = e.detail;
+      if (kind !== "click" || !coordinate) return;
+      const rounded = [Number(coordinate[0].toFixed(5)), Number(coordinate[1].toFixed(5))];
+      if (pendingOrigin === null) {
+        pendingOrigin = rounded;
+        hint("Start is set — now click the destination.");
+      } else {
+        trip.setAttribute("origin", JSON.stringify(pendingOrigin));
+        trip.setAttribute("destination", JSON.stringify(rounded));
+        pendingOrigin = null;
+        hint("Click the map to set a new start. Then click again to set the destination.");
+      }
+    });
+  </script>
+
+</body>
+</html>

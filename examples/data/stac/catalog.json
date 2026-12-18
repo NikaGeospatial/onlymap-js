@@ -1,0 +1,26 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.0.0",
+  "id": "grand-canyon-samples",
+  "title": "Grand Canyon samples",
+  "description": "A small self-contained STAC catalog over the sample GeoTIFFs in dev/data: every link is relative, so it works wherever the folder is served from.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "child",
+      "href": "./elevation/collection.json",
+      "type": "application/json",
+      "title": "Elevation"
+    },
+    {
+      "rel": "child",
+      "href": "./imagery/collection.json",
+      "type": "application/json",
+      "title": "Imagery"
+    }
+  ]
+}

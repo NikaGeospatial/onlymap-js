@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+  3D snapping and cutting tools: region export, a clip box, XY snapping and
+  hover picking with a real height. They work on a real, georeferenced IFC
+  model.
+
+  SNAPPING: `snap="vertex edge midpoint"` on <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg"> turns snapping on. When
+  you place a vertex, it locks onto the nearest vertex, edge or edge midpoint
+  of the feature under the cursor, within `snap-tolerance` pixels (20 here).
+  Snapping applies to every vector layer. Put `snap="off"` on a layer to
+  turn it off for that layer. It also applies to the outline of the BIM
+  model: its wall corners, wall edges and wall midpoints. To try it, click
+  the Polygon tool and place a vertex near a corner of the
+  building, along a wall, or at the middle of a wall. The vertex locks on,
+  and a small "Snapped: …" tip shows near the cursor. Hold Space to place a
+  vertex without snapping, as in most CAD and GIS tools. The model's
+  triangle mesh is not a snap target. Only its outline is.
+
+  Model: the buildingSMART Medical-Dental Clinic (IFC 2x3, CC-BY 4.0; see
+  dev/data/ifc-clinic/COPYRIGHT.md). The BIM workbench example uses the same
+  public sample. It is a real building with many storeys, which these tools
+  need: its walls give many corners and edges to snap to, and its dense
+  interior is a good test for the clip box. BIMLayer loads it from the .ifc
+  file in the browser, with no key.
+
+  Placement: the clinic gets its location from IfcSite's RefLatitude and
+  RefLongitude (Boston), not from a surveyed IfcMapConversion. So the model
+  has no `OrthogonalHeight`, which is its height above a vertical datum.
+  That is why this page sets `terrain="off"`. Over a real DEM, a model with
+  no height sits at Z=0, which is under the ground almost everywhere people
+  live, so the terrain would hide it.
+
+  Z-PICKING: the BIM layer sets `pickable="3d"`, not only `pickable`. With
+  it, the map finds the real surface under the cursor, so the hover tooltip
+  shows the height of the point as `{{z}}`. Hover over a wall, floor or roof
+  to see it. Here, only the BIM layer is pickable in 3D. So hovering over
+  the building shows a real height, and hovering past it shows nothing. The
+  `{{z}}` value is blank, not a wrong 0.
+
+  CUTTING: the clip box below starts in a position that cuts the building
+  horizontally and keeps the lower floors. Drag its 6 face handles (small
+  coloured dots: red = longitude, green = latitude, blue = elevation), or
+  type values in the Min/Max fields. Region export: outline a 2D footprint,
+  and the tool downloads the 3D content inside it as a GLB file.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — 3D snapping &amp; cutting tools</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.6.2/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.6.2/dist/onlymap.standalone.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map { display: block; height: 100vh; }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-71.06088722277778, 42.3598175]" zoom="19.4" pitch="58" bearing="30"
+          basemap="dark-matter" lighting="studio" terrain="off"
+          snap="vertex edge midpoint" snap-tolerance="20" validate>
+
+    <om-layer id="clinic" type="BIMLayer"
+              src="../../data/ifc-clinic/Clinic_Architectural.ifc"
+              label="Medical-Dental Clinic — architectural (IFC 2x3)"
+              feature-filter-field="ifcClass"
+              ghost-opacity="0.15"
+              pickable="3d"></om-layer>
+
+    <om-widget type="feature-inspector" layer="clinic" position="top-left"
+               title="Element" fields="ifcClass material container netVolume"></om-widget>
+
+    <!-- Z-picking. `layer="clinic"` limits the tooltip to the model. With
+         terrain off, no other surface is in the same place, so hovering
+         past the building shows nothing, not a z of 0. The header comment
+         tells how `pickable="3d"` and this template's {{z}} work together. -->
+    <om-behavior on="hover" layer="clinic" action="show-tooltip" template="#z-tooltip" anchor-offset="top-left"></om-behavior>
+
+    <!-- Region export: outline a footprint, and the tool downloads the 3D
+         content inside it as a GLB file. -->
+    <om-widget type="draw" modes="polygon" target="export-region" export-3d="glb"
+               fill-color="#0d948859" line-color="#0d9488" position="top-start"></om-widget>
+
+    <!-- The clip box. It starts in a position that cuts through the upper
+         floors. Drag the 6 face handles, or type values in Min/Max.
+         "Invert" shows the part outside the box. "Highlight" dims that part
+         instead of removing it. The clip box applies to every layer. -->
+    <om-widget type="clip-box" position="top-end" title="Clip Box"
+               default-min="[-71.06135, 42.35955, 0]"
+               default-max="[-71.06042, 42.36008, 6]"></om-widget>
+
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+    <om-widget type="attribution"
+               text="Model: buildingSMART Medical-Dental Clinic (CC-BY 4.0)"
+               position="bottom-left"></om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <!-- The hover behavior uses this template (template="#z-tooltip"). If a
+       pick has no real height, {{z}} is blank, not a wrong 0. -->
+  <template id="z-tooltip">
+    <div style="background:#14161c; color:#5eead4; border:1px solid #2c3040; padding:4px 8px; border-radius:4px; font:12px system-ui, sans-serif;">
+      Elevation: {{z}} m
+    </div>
+  </template>
+
+</body>
+</html>

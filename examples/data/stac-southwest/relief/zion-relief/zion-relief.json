@@ -1,0 +1,76 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "zion-relief",
+  "collection": "relief",
+  "bbox": [
+    -113.02,
+    37.215,
+    -112.88,
+    37.325
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -113.02,
+          37.215
+        ],
+        [
+          -112.88,
+          37.215
+        ],
+        [
+          -112.88,
+          37.325
+        ],
+        [
+          -113.02,
+          37.325
+        ],
+        [
+          -113.02,
+          37.215
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Zion Canyon relief",
+    "gsd": 27,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "visual": {
+      "href": "./zion-relief.tif",
+      "title": "Shaded relief (RGB)",
+      "roles": [
+        "visual"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

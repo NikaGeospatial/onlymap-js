@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "horseshoe-bend-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -111.67,
+    36.75,
+    -111.35,
+    37.01
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -111.67,
+          36.75
+        ],
+        [
+          -111.35,
+          36.75
+        ],
+        [
+          -111.35,
+          37.01
+        ],
+        [
+          -111.67,
+          37.01
+        ],
+        [
+          -111.67,
+          36.75
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Horseshoe Bend elevation",
+    "gsd": 111,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./horseshoe-bend-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}
