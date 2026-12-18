@@ -1,0 +1,76 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "canyon-de-chelly-relief",
+  "collection": "relief",
+  "bbox": [
+    -109.5,
+    36.075,
+    -109.36,
+    36.185
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -109.5,
+          36.075
+        ],
+        [
+          -109.36,
+          36.075
+        ],
+        [
+          -109.36,
+          36.185
+        ],
+        [
+          -109.5,
+          36.185
+        ],
+        [
+          -109.5,
+          36.075
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Canyon de Chelly relief",
+    "gsd": 27,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "visual": {
+      "href": "./canyon-de-chelly-relief.tif",
+      "title": "Shaded relief (RGB)",
+      "roles": [
+        "visual"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "type": "Collection",
+  "stac_version": "1.0.0",
+  "id": "elevation",
+  "title": "Elevation",
+  "description": "Terrain height in metres, about 110 m (Grand Canyon: 90 m).",
+  "license": "various",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -113.11,
+          34.74,
+          -108.3,
+          38.85
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2000-02-11T00:00:00Z",
+          "2024-01-01T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./grand-canyon-elevation/grand-canyon-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./zion-elevation/zion-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./bryce-elevation/bryce-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./capitol-reef-elevation/capitol-reef-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./arches-elevation/arches-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./canyonlands-elevation/canyonlands-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./monument-valley-elevation/monument-valley-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./horseshoe-bend-elevation/horseshoe-bend-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./canyon-de-chelly-elevation/canyon-de-chelly-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./mesa-verde-elevation/mesa-verde-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./sedona-elevation/sedona-elevation.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./meteor-crater-elevation/meteor-crater-elevation.json",
+      "type": "application/geo+json"
+    }
+  ]
+}

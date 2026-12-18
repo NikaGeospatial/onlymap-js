@@ -48,12 +48,13 @@ on the map.
 **NASA** — night-lights imagery from GIBS / VIIRS Black Marble. Public domain;
 NASA requests acknowledgement.
 
-**AWS Terrain Tiles** — elevation samples derived from SRTM and ASTER. Public
-domain.
+**AWS Terrain Tiles** — elevation samples derived from SRTM and ASTER, and the
+elevation and shaded-relief GeoTIFFs in `stac-southwest/` outside the Grand
+Canyon (built by its `gen-catalog.py`). Public domain.
 
-**World Resources Institute** — the Global Power Plant Database v1.3 and the
-spatial-index cell files binned from it. © World Resources Institute,
-CC BY 4.0.
+**World Resources Institute** — the Global Power Plant Database v1.3, the
+spatial-index cell files binned from it, and `coal-power-plants.csv` (its
+coal-fired rows only, unchanged). © World Resources Institute, CC BY 4.0.
 
 **3DBAG** — Dutch 3D building models. © 3DBAG (3dbag.nl), CC BY 4.0.
 

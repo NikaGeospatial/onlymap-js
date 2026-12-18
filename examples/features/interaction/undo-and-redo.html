@@ -12,9 +12,11 @@
   map, not the map. If undo recorded camera moves, the edits that you want
   back would be hard to reach.
 
-  The map shows the power stations of Europe. You can change it in four
-  ways. Make some changes. Then press ⟲ at the bottom right, or Cmd/Ctrl-Z.
-  Pan between edits: the history does not record the camera.
+  The map shows the coal power stations of Europe. You can change it in four
+  ways. Make some changes and watch the History panel on the right list each
+  one. Press ⟲ at the bottom right, or Cmd/Ctrl-Z, and the latest step greys
+  out; click any step to go back to it. Pan between edits: the history does
+  not record the camera.
 -->
 <html>
 <head>
@@ -41,17 +43,12 @@
   <om-map center="[9, 48.5]" zoom="4.2" basemap="dark-matter">
 
     <om-layer id="stations" type="ScatterplotLayer"
-              data="../../data/global-power-plants.csv"
-              label="Power stations" color="#fbbf24"
+              data="../../data/coal-power-plants.csv"
+              label="Coal power stations" color="#f43f5e"
               get-position="[$lon, $lat]"
-              get-fill-color="$fuel == 'Nuclear' ? '#22d3ee'
-                            : $fuel == 'Coal' ? '#f43f5e'
-                            : $fuel == 'Gas' ? '#fbbf24'
-                            : $fuel == 'Hydro' ? '#4ade80'
-                            : '#8b96a8'"
-              get-radius="scale($capacity_mw, sqrt, [2, 22], domain=[10, 22500])"
-              radius-units="pixels" opacity="0.88" pickable
-              filter-field="capacity_mw" filter-range="[10, 22500]"></om-layer>
+              get-radius="scale($capacity_mw, sqrt, [2, 18], domain=[10, 7000])"
+              radius-units="pixels" opacity="0.85" pickable
+              filter-field="capacity_mw" filter-range="[10, 7000]"></om-layer>
 
     <!-- Each control below writes an attribute. Only attribute writes can be
          undone. A control that keeps its own internal state changes the map
@@ -70,7 +67,7 @@
     <!-- A drag is ONE undo step, not two hundred. Writes to the same
          attribute within half a second merge into one step. -->
     <om-widget type="filter" layer="stations" field="capacity_mw" title="Capacity (MW)"
-               watch="layers data:stations" position="top-right" style="margin-top: 130px;"></om-widget>
+               watch="layers data:stations" position="top-right"></om-widget>
 
     <!-- The history also records scene attributes on <om-map>: basemap,
          lighting and terrain. It does not record camera attributes. -->
@@ -86,8 +83,7 @@
               point-radius-min-pixels="5" line-width-min-pixels="2"
               stroked filled pickable></om-layer>
 
-    <om-widget type="draw" target="sketch" modes="point line polygon" position="top-left"
-               style="margin-top: 148px;"></om-widget>
+    <om-widget type="draw" target="sketch" modes="point line polygon" position="top-left"></om-widget>
 
     <!-- The buttons emit the `undo` and `redo` actions. The keyboard also
          emits them: Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z work with no widget on
@@ -95,32 +91,70 @@
     <om-widget type="undo-redo" position="bottom-right"></om-widget>
     <om-widget type="zoom-controls" position="bottom-right"></om-widget>
 
-    <!-- ctx.history is { canUndo, canRedo }. The `history` watch token
-         renders the widget again when one of them changes. Use it for your
-         own undo buttons, a "you have unsaved changes" message, or a Save
-         button that is disabled. -->
-    <om-widget position="top-left" watch="history">
+    <!-- The History panel. ctx.history.steps is every step, oldest first:
+         { label, done }. `label` says what the step did ("Hide Coal power
+         stations", "Basemap: positron", "Draw a polygon"); `done` is false
+         for a step you undid, which redo would bring back. The `history`
+         watch token renders the panel again whenever the history changes.
+         A click on a row undoes or redoes until the map is at that step.
+         Undo, then make a new change: the undone steps are dropped, as in
+         any editor — redo has nothing to bring back. -->
+    <om-widget position="top-right">
       <style>
         .panel { width: 236px; box-sizing: border-box; background: rgba(18,21,29,.92); color: #eef2f9;
-                 border: 1px solid #262d39; border-radius: 9px; padding: 11px 14px;
-                 font: 12px/1.5 system-ui, sans-serif; }
-        .panel h3 { margin: 0 0 8px; font: 650 13px system-ui, sans-serif; color: #c084fc; }
-        .row { display: flex; justify-content: space-between; gap: 14px; margin: 3px 0; color: #8790a1; }
-        .row b { color: #f3f6fb; }
+                 border: 1px solid #262d39; border-radius: 9px; padding: 11px 12px;
+                 font: 12px/1.45 system-ui, sans-serif; }
+        .panel h3 { margin: 0 0 6px; font: 650 13px system-ui, sans-serif; color: #c084fc; }
+        .panel ol { list-style: none; margin: 0; padding: 0; max-height: 34vh; overflow: auto; }
+        .panel button { all: unset; box-sizing: border-box; display: flex; gap: 7px; width: 100%; padding: 4px 6px;
+                        border-radius: 6px; cursor: pointer; color: #f3f6fb; }
+        .panel button:hover, .panel button:focus-visible { background: #1c222c; }
+        .panel .n { width: 16px; flex: none; text-align: right; color: #8790a1; font-variant-numeric: tabular-nums; }
+        .panel .undone { color: #5d6678; text-decoration: line-through; }
+        .panel .undone .n { color: #5d6678; }
+        .panel [aria-current="step"] { background: #2a1f3d; box-shadow: inset 3px 0 #c084fc; }
         .hint { margin-top: 8px; padding-top: 7px; border-top: 1px solid #262d39; color: #8790a1; }
       </style>
-      <section class="panel" aria-live="polite">
+      <section class="panel">
         <h3>History</h3>
-        <div class="row"><span>Can undo</span><b id="can-undo">no</b></div>
-        <div class="row"><span>Can redo</span><b id="can-redo">no</b></div>
-        <div class="hint">Turn a layer on or off, drag the slider, change the basemap
-          or draw a shape. Then press Cmd/Ctrl-Z. Undo does not reverse a pan.</div>
+        <ol id="steps" aria-label="History"></ol>
+        <div class="hint">Turn a layer on or off, drag the slider, change the basemap or draw a shape.
+          Click a step to go back to it. A pan is not a step.</div>
       </section>
       <script type="om/widget">
         this.watch = ["history"];
-        this.render = (ctx) => {
-          this.$("#can-undo").textContent = ctx.history.canUndo ? "yes" : "no";
-          this.$("#can-redo").textContent = ctx.history.canRedo ? "yes" : "no";
+        let ctx;
+        // A row is a point in the history: "Start" is before every step, row n after step n.
+        this.$("#steps").addEventListener("click", (event) => {
+          const row = event.target.closest("button[data-at]");
+          if (!row || !ctx) return;
+          const at = Number(row.dataset.at);
+          const now = ctx.history.steps.filter((step) => step.done).length;
+          for (let i = now; i > at; i--) ctx.emit("undo");
+          for (let i = now; i < at; i++) ctx.emit("redo");
+        });
+        this.render = (current) => {
+          ctx = current;
+          const steps = ctx.history.steps;
+          const now = steps.filter((step) => step.done).length;
+          const row = (at, label, undone) => {
+            const li = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.at = String(at);
+            if (undone) button.className = "undone";
+            if (at === now) button.setAttribute("aria-current", "step");
+            const n = document.createElement("span");
+            n.className = "n";
+            n.textContent = at === 0 ? "" : String(at);
+            const text = document.createElement("span");
+            text.textContent = label;
+            button.append(n, text);
+            li.append(button);
+            return li;
+          };
+          this.$("#steps").replaceChildren(row(0, "Start", false), ...steps.map((step, i) => row(i + 1, step.label, !step.done)));
+          this.$("#steps [aria-current]")?.scrollIntoView({ block: "nearest" });
         };
       </script>
     </om-widget>
@@ -128,7 +162,7 @@
     <om-behavior on="hover" layer="stations" action="show-tooltip" template="#station-tip"></om-behavior>
 
     <om-widget type="attribution"
-               text="Power stations © World Resources Institute, Global Power Plant Database v1.3, CC BY 4.0"
+               text="Coal power stations © World Resources Institute, Global Power Plant Database v1.3, CC BY 4.0"
                position="bottom-start"></om-widget>
 
     <om-fallback>

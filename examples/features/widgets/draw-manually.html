@@ -3,7 +3,9 @@
   The <om-widget type="draw"> toolbar draws geometry directly on the map.
   Select a tool, then click to place. Each click adds one point. For lines
   and polygons, each click adds a vertex. A double-click or Enter finishes
-  the shape, and Esc cancels it. Each finished feature goes into the live
+  the shape, and Esc cancels it. Edit reshapes what you drew: click a shape,
+  drag a round handle to move a corner or the square one to move the whole
+  shape, and press Delete to remove it. Each finished feature goes into the live
   `draw:sketch` store. The ordinary <om-layer data="draw:sketch"> below draws
   that store with normal accessors. So you can pick, style and save the
   drawn features like any other GeoJSON layer.
@@ -48,10 +50,11 @@
 
     <!-- The capture toolbar. `target` names the store (draw:sketch); `save`
          picks how Export writes the file. Pick a tool, click to place;
+         Edit selects a drawn shape to reshape, move or delete;
          double-click or Enter closes a line/polygon, Esc cancels; re-click a
          tool to stop. -->
     <om-widget type="draw" target="sketch" position="top-left"
-                 modes="point line polygon" save="both"></om-widget>
+                 modes="point line polygon edit" save="both"></om-widget>
 
     <!-- The session, kept in this browser. With a session on the page the
          toolbar's Save saves it, and an Export button writes the GeoJSON. -->
@@ -65,7 +68,7 @@
   <p style="font:13px/1.5 system-ui,sans-serif; color:#444; max-width:60ch; margin:12px 14px;">
     Select <strong>Point</strong>, <strong>Line</strong> or <strong>Polygon</strong>. Then click on the map to
     place vertices. Draw one shape, then start another near its corner, edge or midpoint to snap to it. After placing two points, move the pointer to see the corner angle. Type an angle and press Enter to lock it. Scroll over the angle to adjust it by 1°, or hold Shift for 0.1°. To finish a line or polygon, double-click or press <kbd>Enter</kbd>.
-    <kbd>Esc</kbd> cancels the shape that you are drawing. <strong>Save</strong> keeps the sketch in this
+    <kbd>Esc</kbd> cancels the shape that you are drawing. Select <strong>Edit</strong> and click a shape to change it: drag a round handle to move a corner, or the square one to move the whole shape. <kbd>Delete</kbd> removes it, and <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> undoes any step. <strong>Save</strong> keeps the sketch in this
     browser. <strong>Export</strong> writes the sketch to a <code>.geojson</code> file.
   </p>
 

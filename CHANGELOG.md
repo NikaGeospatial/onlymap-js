@@ -8,6 +8,25 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.14 — 2026-12-18
+
+### Added
+- **Edit drawn shapes on `<om-map>`.** On a map with no `editable` layer, the draw widget's Edit button now selects a drawn shape, reshapes it by its corners, moves it and deletes it, each change one undo step, as React's `<OmDrawToolbar>` already did.
+- **A history panel of your own.** Every undo step now says what it did ("Hide Coal power stations", "Basemap: positron", "Draw a polygon"). Widget scripts read the list as `ctx.history.steps`, React as `useOmHistory().steps`, each step marked done or undone. Give your own steps a name with `record({ undo, redo, label })`.
+- **Hover-style actions that are not undo steps.** `emit(action, payload, { transient: true })` runs an action without adding it to the undo history, e.g. a list row that highlights its feature while the pointer is on it.
+- **A crosshair while a tool adds something.** The cursor turns into a crosshair over the map while a drawing tool, a measuring tool or the Text tool is on.
+
+### Changed
+- **Placing a text pin no longer opens a dialog.** A text box appears where you click, already focused: press Enter or click elsewhere to add the pin, or Escape to add nothing. "Edit text" still opens the dialog, with its "Hide when zoomed out" option.
+- **The draw toolbars show only the buttons their tools can use.** With only Edit and Text there is no Finish or Clear, and Delete removes the selected pin or feature. Save appears when there is something to save.
+- **React layers draw in JSX order,** as `<om-layer>` elements draw in document order. A layer rendered conditionally before another now draws beneath it; before, it landed on top.
+
+### Fixed
+- **Hiding features with a category filter no longer blanks the layer.** Adding `filter-category` / `filterCategories` to a layer already on the map made the whole layer disappear.
+- **`ctx.dataInViewport` and in-view statistics include a polygon you have zoomed into,** even when none of its corners is on screen.
+- **Zoom and undo buttons sharing a corner are full size again.** They had shrunk to about 21 px, with undo and redo squeezed side by side; they now stack in one column at the widget size.
+- **In React, Ctrl/Cmd+Z works right after clicking one of the map's widgets,** such as a toolbar button.
+
 ## 0.16.13 — 2026-12-18
 
 ### Fixed

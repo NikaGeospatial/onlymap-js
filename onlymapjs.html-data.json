@@ -3306,7 +3306,7 @@
         },
         {
           "name": "modes",
-          "description": "Draw widget: space-separated tools (point line polygon, plus edit — select and reshape features of editable layers and move, edit and delete editable text pins — and text — add text pins). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
+          "description": "Draw widget: space-separated tools (point line polygon, plus edit — select, reshape, move and delete the drawn shapes, or on a map with editable layers those layers' features, and move, edit and delete editable text pins — and text — add text pins). Measure widget: space-separated modes (distance area volume) — volume needs terrain on <om-map>.",
           "values": [
             {
               "name": "point line polygon"

@@ -7,13 +7,21 @@
 
   - Authored pins sit on the terrain, upright at any pitch, always on top.
     A pin can stand above the ground: position="[lng, lat, 120]" is 120 m up.
-  - The draw widget's Text mode adds pins: click the map, type, press Enter.
+  - The draw widget's Text mode adds pins: click the map (the cursor is a
+    crosshair), type in the box that opens there, press Enter — or click
+    elsewhere; Escape cancels.
     Drag a pin to move it, double-click (or Enter on it) to edit, Delete to
     remove; "Add here" places one at the centre and "Move" then a tap moves the
     selected one without dragging. Edit mode moves, edits and deletes pins too.
-  - Only pins carrying `editable` can be changed. The ones a reader adds get
-    it, and, unless "Hide when zoomed out" is cleared, hide three zooms out
-    from where they were placed so an overview does not crowd.
+  - Only pins carrying `editable` can be changed; every pin on this page has
+    it, so Edit mode moves, edits and deletes any of them. Drop the attribute
+    from a pin and it stays as written. The pins a reader adds get it, and
+    hide three zooms out from where they were placed so an overview does not
+    crowd; clear "Hide when zoomed out" in a pin's Edit text dialog to show
+    it at every zoom.
+  - The toolbar shows only what its tools can use: with Edit and Text there
+    is nothing to finish or clear, so it has neither, and Delete removes the
+    selected pin.
   - A playground: nothing is saved, so a reload starts clean. Every change is
     one undo step (Cmd/Ctrl+Z, or the undo button). To keep a reader's pins,
     add <om-state storage="browser"> (and import "@nika-js/onlymap/state"):
@@ -39,15 +47,16 @@
   <om-map center="[-112.112, 36.062]" zoom="13" pitch="50" bearing="10"
           terrain="mapterhorn" terrain-tint="slope" camera-target="terrain">
 
-    <!-- The author's labels: fixed, because they carry no `editable`. -->
-    <om-pin id="mather" position="[-112.1086, 36.0617]" text="Mather Point" font-weight="bold"></om-pin>
-    <om-pin id="yavapai" position="[-112.1173, 36.0659]" text="Yavapai Point&#10;geology museum" align="center-right"></om-pin>
+    <!-- The author's labels. `editable` lets the reader move, re-word or
+         delete them; an editable pin needs an id. -->
+    <om-pin id="mather" position="[-112.1086, 36.0617]" text="Mather Point" font-weight="bold" editable></om-pin>
+    <om-pin id="yavapai" position="[-112.1173, 36.0659]" text="Yavapai Point&#10;geology museum" align="center-right" editable></om-pin>
 
     <!-- A pin above the ground: 120 m over the rim. -->
     <om-pin id="drone" position="[-112.1035, 36.0555, 120]" text="Drone survey, 120 m" size="9pt"
-            color="#ffffff" background="#1d4ed8"></om-pin>
+            color="#ffffff" background="#1d4ed8" editable></om-pin>
 
-    <!-- A note the reader may move, edit or delete (an editable pin needs an id). -->
+    <!-- A note for the reader to deal with. -->
     <om-pin id="erosion" position="[-112.1205, 36.0566]" text="Check trail erosion" editable
             color="#ffffff" background="#b42318"></om-pin>
 

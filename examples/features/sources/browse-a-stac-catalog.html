@@ -3,17 +3,20 @@
   A STAC catalog is a folder of JSON files that describes imagery: a
   catalog.json that links to collections, which link to items, each with a
   footprint and the files it holds. Point `data` at the catalog and the map
-  follows those links itself and draws every item's footprint. Click one and
-  its image opens.
+  follows those links itself and draws every item's footprint.
 
   Nothing here needs the internet. The catalog's links are relative, so the
   folder can sit on a laptop or a network drive and be served from there, and
   the map has no basemap to fetch. That is the case this page is for: imagery
   that is not published anywhere.
 
-  The map: two items over the Grand Canyon, from two collections — an
-  elevation model and a small RGB test image. Hover a footprint for its name,
-  click it to open its image, and press Cmd/Ctrl-Z to close it again.
+  The map: twelve sites across the Colorado Plateau, from Zion to Mesa
+  Verde, in two collections — elevation over a wider box (blue outlines) and
+  a shaded relief over a smaller one (green). The sidebar lists the items
+  whose footprints are in view, and follows the map as you pan and zoom:
+  zoom in on one site and the list is down to its two items. For each item you can hide or show its
+  footprint, add its image to the map (and remove it again), or fly to it.
+  Hover a footprint for its name. Cmd/Ctrl-Z undoes each change.
 
   To serve a catalog of your own, use a server that answers Range requests,
   which is how the map reads part of a GeoTIFF without downloading all of it:
@@ -47,13 +50,14 @@
        `validate` here: anything the catalog got wrong (a file that failed, a
        link that was not followed, an item with no image a browser can draw)
        then shows in a panel on the map. The same messages go to the
-       browser console either way. -->
-  <om-map center="[-112.17, 36.2]" zoom="9.3" basemap="none">
+       browser console either way.
 
-    <!-- Where a clicked item's image opens. A hidden COG layer may wait
-         without a src: the click below fills it in. It sits first, so the
-         footprints stay on top of the image and can still be clicked. -->
-    <om-layer id="image" type="COGLayer" label="Opened image" visible="false"></om-layer>
+       widgets-dim="off": a widget an open overlay covers is dimmed, which
+       would hide the sidebar's highlight whenever the hover card reaches it. -->
+  <om-map center="[-111.3, 36.85]" zoom="6.3" basemap="none" widgets-dim="off">
+
+    <!-- The images you add from the sidebar go in here, one COGLayer each,
+         before this layer, so the footprints stay on top. -->
 
     <!-- data points at the catalog; nothing else says "STAC". The file names
          itself, and the map follows its child and item links to the items.
@@ -63,23 +67,20 @@
          copy: $eo_cloud_cover and {{eo_cloud_cover}}. $collection is the
          item's collection id.
 
+         The sidebar hides a footprint with a category filter on the item's
+         title: filter-category="title" and filter-categories lists the
+         titles still shown. It lights one up with the highlight-feature
+         action, which writes highlighted-id; highlight-color colours it.
+
          A catalog loads max-features items (2,000 by default) and keeps its
          place. When more remain, the load-more action, or
-         map.loadMore("scenes"), fetches the next page. This catalog has two
-         items, so there is nothing more to load. -->
+         map.loadMore("scenes"), fetches the next page. -->
     <om-layer id="scenes" type="GeoJsonLayer" label="Catalog items"
-              data="../../data/stac/catalog.json" pickable stroked filled
-              get-fill-color="$collection === 'imagery' ? [126, 224, 194, 28] : [122, 162, 255, 22]"
-              get-line-color="$collection === 'imagery' ? [126, 224, 194, 255] : [122, 162, 255, 255]"
+              data="../../data/stac-southwest/catalog.json" pickable stroked filled
+              get-fill-color="$collection === 'relief' ? [126, 224, 194, 24] : [122, 162, 255, 18]"
+              get-line-color="$collection === 'relief' ? [126, 224, 194, 255] : [122, 162, 255, 255]"
+              highlight-color="[255, 214, 102, 80]"
               line-width-min-pixels="2"></om-layer>
-
-    <!-- A click opens the item's image in the COG layer. With no asset= the
-         item's overview or visual image is taken, then its first data
-         GeoTIFF; asset="red" names one. The action also writes band-scale and
-         band-offset when the item states a scale or offset for that file,
-         which band math needs (Sentinel-2 states them only in its STAC
-         items, never in the files). -->
-    <om-behavior on="click" layer="scenes" action="show-stac-asset" target="image"></om-behavior>
 
     <om-overlay id="name" anchor-from="selection" selection-type="hover" visible="false">
       <div style="background: rgba(18,20,26,.92); color: #e8ebf2; padding: 6px 9px; border-radius: 6px; font: 12px/1.4 system-ui, sans-serif">
@@ -88,6 +89,164 @@
       </div>
     </om-overlay>
     <om-behavior on="hover" layer="scenes" action="show-overlay" target="name"></om-behavior>
+
+    <!-- The sidebar: the catalog items in view.
+
+         ctx.dataInViewport("scenes") is every footprint that meets the view
+         (a footprint you zoomed into counts, though none of its corners is
+         on screen); { filtered: false } keeps the ones you hid, so you can
+         show them again. Watching "viewport" re-runs it as the map moves,
+         and "layers" when a footprint is hidden or an image added — so the
+         list is always read from the map, and undo keeps it right.
+
+         Add to map: a new <om-layer type="COGLayer"> for the item, then the
+         show-stac-asset action points it at the item's image (its visual
+         GeoTIFF, else its first data GeoTIFF). The elevation images get one
+         colour ramp and one range, so two sites compare.
+
+         Hover a footprint and its row lights up: the hover is the map's
+         selection (the "selection" token), and its object carries the item's
+         title, which is unique in this catalog. Hover a row (or Tab to it)
+         and its footprint lights up: highlight-feature with
+         { transient: true }, so it is not an undo step, as a hover on the
+         map is not. -->
+    <om-widget position="top-left">
+      <style>
+        .side { background: rgba(18,20,26,.92); color: #e8ebf2; padding: 10px 12px; border-radius: 8px;
+                font: 12px/1.45 system-ui, sans-serif; width: 260px; max-height: 55vh; overflow: auto; }
+        .side h2 { font-size: 12px; font-weight: 600; margin: 0 0 6px; color: #7ee0c2; }
+        .side ul { list-style: none; margin: 0; padding: 0; }
+        .side li { padding: 6px 0; border-top: 1px solid #262a34; }
+        .side li.hot, .side li:hover { background: #1b1f28; box-shadow: inset 3px 0 #7ee0c2; margin: 0 -12px; padding: 6px 12px; }
+        .side .title { all: unset; cursor: pointer; font-weight: 600; }
+        .side .title:hover, .side .title:focus-visible { text-decoration: underline; }
+        .side .meta, .side .empty { color: #8a90a0; }
+        .side .actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+        .side label { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #b8c0d0; }
+        .side .add { margin-left: auto; font: inherit; color: #e8ebf2; background: #1b1f28; border: 1px solid #262a34;
+                     border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+        .side .add[aria-pressed="true"] { background: #7ee0c2; color: #0d1016; border-color: transparent; }
+      </style>
+      <div class="side">
+        <h2 id="in-view-title">In view</h2>
+        <ul id="in-view"></ul>
+      </div>
+      <script type="om/widget">
+        this.watch = ["viewport", "data:scenes", "layers", "selection"];
+        const map = this.closest("om-map");
+        const footprints = () => map.querySelector("om-layer#scenes");
+        const imageId = (item) => `image-${item.id}`;
+        const imageOf = (item) => map.querySelector(`om-layer#${CSS.escape(imageId(item))}`);
+
+        // The titles whose footprints are hidden, read from the layer's filter.
+        const hiddenTitles = (all) => {
+          const raw = footprints().getAttribute("filter-categories");
+          if (!raw) return new Set();
+          const shown = new Set(JSON.parse(raw));
+          return new Set(all.map((item) => item.properties.title).filter((title) => !shown.has(title)));
+        };
+        const setFootprint = (all, title, on) => {
+          const hidden = hiddenTitles(all);
+          if (on) hidden.delete(title);
+          else hidden.add(title);
+          const layer = footprints();
+          if (hidden.size === 0) {
+            layer.removeAttribute("filter-category");
+            layer.removeAttribute("filter-categories");
+            return;
+          }
+          const shown = all.map((item) => item.properties.title).filter((t) => !hidden.has(t));
+          layer.setAttribute("filter-category", "title");
+          // An empty list would mean "no filter", so hiding them all keeps one title no item has.
+          layer.setAttribute("filter-categories", JSON.stringify(shown.length ? shown : [""]));
+        };
+
+        const addImage = (item) => {
+          const image = document.createElement("om-layer");
+          image.id = imageId(item);
+          image.setAttribute("type", "COGLayer");
+          image.setAttribute("label", item.properties.title);
+          image.setAttribute("visible", "false"); // show-stac-asset shows it once its src is set
+          if (item.properties.collection === "elevation") {
+            image.setAttribute("colormap", "terrain");
+            image.setAttribute("min", "600");
+            image.setAttribute("max", "3300");
+            image.setAttribute("nodata", "-9999");
+          }
+          map.insertBefore(image, footprints());
+          ctx.emit("show-stac-asset", { layer: "scenes", collection: item.properties.collection, id: item.id, target: image.id });
+        };
+
+        let ctx;
+
+        // A row under the pointer or the keyboard focus lights up its footprint.
+        let lit = null;
+        const light = (id) => {
+          if (id === lit || !ctx) return;
+          lit = id;
+          ctx.emit("highlight-feature", { layer: "scenes", featureId: id }, { transient: true });
+        };
+        const rowId = (event) => event.target.closest("li[data-id]")?.dataset.id ?? null;
+        const list = this.$("#in-view");
+        list.addEventListener("pointerover", (event) => light(rowId(event)));
+        list.addEventListener("pointerleave", () => light(null));
+        list.addEventListener("focusin", (event) => light(rowId(event)));
+        list.addEventListener("focusout", () => light(null));
+
+        this.render = async (current) => {
+          ctx = current;
+          const all = await ctx.data("scenes", { filtered: false });
+          const items = await ctx.dataInViewport("scenes", { filtered: false });
+          const hidden = hiddenTitles(all);
+          this.$("#in-view-title").textContent = `${items.length} of ${all.length} items in view`;
+          const hot = ctx.selection?.layerId === "scenes" ? ctx.selection.object?.title : null;
+          const rows = items.map((item) => {
+            const p = item.properties;
+            const row = document.createElement("li");
+            row.dataset.id = item.id;
+            if (p.title === hot) row.className = "hot";
+
+            const title = document.createElement("button");
+            title.type = "button";
+            title.className = "title";
+            title.title = "Fly to this item";
+            title.textContent = p.title;
+            title.addEventListener("click", () => ctx.emit("zoom-to-feature", { feature: item, duration: 800 }));
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            meta.textContent = `${p.collection} · ${p.gsd} m · ${p.datetime.slice(0, 10)}`;
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const label = document.createElement("label");
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = !hidden.has(p.title);
+            box.addEventListener("change", () => setFootprint(all, p.title, box.checked));
+            label.append(box, "Footprint");
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "add";
+            const added = imageOf(item) !== null;
+            add.textContent = added ? "Remove image" : "Add to map";
+            add.setAttribute("aria-pressed", String(added));
+            add.addEventListener("click", () => (added ? imageOf(item).remove() : addImage(item)));
+            actions.append(label, add);
+
+            row.append(title, meta, actions);
+            return row;
+          });
+          if (rows.length === 0) {
+            const empty = document.createElement("li");
+            empty.className = "empty";
+            empty.textContent = "No items here. Zoom out to find them.";
+            rows.push(empty);
+          }
+          this.$("#in-view").replaceChildren(...rows);
+          this.$("#in-view li.hot")?.scrollIntoView({ block: "nearest" });
+        };
+      </script>
+    </om-widget>
 
     <om-widget type="legend" title="Layers" position="top-right"></om-widget>
     <om-widget type="zoom-controls" position="bottom-right"></om-widget>
@@ -101,7 +260,7 @@
       </style>
       <div class="panel">
         <strong>A catalog on your own machine</strong>
-        <div>Each outline is one item in the catalog. Click an outline to open its image. The larger outline is elevation data. The smaller outline is a test picture.</div>
+        <div>Each outline is one item in the catalog: blue for elevation, green for shaded relief. The list shows the items in view. Zoom in on a site and it gets shorter. Add an item's image to the map from the list.</div>
       </div>
     </om-widget>
 
