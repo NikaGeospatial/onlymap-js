@@ -8,6 +8,19 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.16.15 — 2026-12-21
+
+### Added
+- **Tools that write OnlyMap pages can name themselves.** An exporter or plugin adds `<meta name="onlymap-generator" content="my-tool/1.2.0">` to the pages it writes, or calls `OmMap.configureTelemetry({ generator: "my-tool/1.2.0" })`, and usage reports carry that label. It names the tool, never the page or its visitors.
+
+### Changed
+- **Usage reports can now count developers.** On a local dev server (`http://localhost:<port>`), a report carries a random ID kept in that browser, so we can tell how many people build with the library. It is never created on a published page, so the people who view your maps are never given one, and turning telemetry off globally deletes it. `docs/telemetry.md` has the full rules, and LICENSE.md §11 is updated to match.
+- **Reports say which license plan is in use and whether a test tool is driving the page.** The plan was always reported as free before, and test runs could not be told from real use.
+- **Links back to nikaplanet.com say where they were clicked.** The badge, the row-limit and expired-key notices and the license-limit messages add fixed `utm_` tags naming that surface and the library version. Nothing about your page goes into the link.
+
+### Fixed
+- **Packaged apps are no longer reported as development pages.** A mobile or desktop app serves its pages from `localhost`, so its users were counted as developers, and a country was looked up for their reports, which is meant for development pages only.
+
 ## 0.16.14 — 2026-12-18
 
 ### Added
