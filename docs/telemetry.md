@@ -18,6 +18,7 @@ The payload is **deployment-scoped**: it describes the page's use of the library
   "origin": "dashboard.example.com",   // hostname ONLY — never the path or query
   "platform": "web",                   // "ios"/"android" when a native adapter declares it
   "appId": null,                       // packaged-app id from native build metadata; replaces origin when set
+  "generator": null | "qgis2webmap/0.3.4",  // the tool that wrote the page, if it declared itself (see below)
   "frontend": "html",                  // html | react | programmatic
   "renderer": "maplibre" | "standalone",
   "dev": false,                        // true on localhost / *.local
@@ -29,6 +30,16 @@ The payload is **deployment-scoped**: it describes the page's use of the library
 ```
 
 What is **never** collected: page paths or URLs, your data or its contents, coordinates, IP addresses in the payload, cookies, or any persistent visitor identifier. `pageLoadId` is regenerated on every page load and cannot link visits. Snapshots are also never sent from `headless` maps, so test suites stay silent.
+
+## `generator` — which tool wrote the page
+
+A tool that *writes* OnlyMap pages (an exporter, a plugin) can say so, so usage can be told apart from hand-written pages:
+
+```html
+<meta name="onlymap-generator" content="qgis2webmap/0.3.4">
+```
+
+or `OmMap.configureTelemetry({ generator: "qgis2webmap/0.3.4" })` for programmatic hosts. It is a label for the artifact — the tool's name and optionally its version, lowercase, at most 40 characters — in the same category as `map-id`: author-assigned, never about a visitor. Anything not shaped like that is dropped, on the page and again at the server. A page that declares nothing reports `null`. A page opts out the same way as everything else here (`telemetry="off"`), or by not declaring one.
 
 ## Library-error reporting
 
@@ -60,6 +71,10 @@ An optional authored attribute:
 In React it is the `mapId` prop (`<OmMap mapId="…">`), on a `MapController` the `mapId` option.
 
 It identifies the **map artifact** — the same id on every visit by every visitor — so usage can distinguish "one popular dashboard" from "many different maps". It is the same category as an analytics measurement id in page source: author-controlled, nothing stored on the visitor's device. **Opt out by deleting or changing it**; it is never required, and validation never asks for it. The VS Code `!map` snippet generates one automatically.
+
+## Links back to nikaplanet.com
+
+The attribution badge, the row-cap and expired-key notices and the licence-limit messages link to nikaplanet.com. Those links carry fixed tags — `utm_source=onlymap-js`, `utm_medium` (`badge`, `quota-notice`, `expired-notice` or `license-error`), `utm_content` (the library version) and, when the page declared a [`generator`](#generator--which-tool-wrote-the-page), `utm_campaign` (the tool's name) — so a visit can be traced to the surface that was clicked and the tool that made the page. Nothing about your page goes into the link: no hostname, path or map content. They are ordinary links followed only when someone clicks; `telemetry="off"` does not change them, because they send nothing until clicked.
 
 ## Opting out
 
