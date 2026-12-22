@@ -192,6 +192,26 @@ Two layers over the same place, one tagged for each side. The divider appears by
 
 Use two maps with `sync-camera` instead when each side needs its own basemap, widgets or legend.
 
+## Imagery Cut to Its Footprint (`clip-bounds`)
+
+A tile layer draws whole tiles, so the tiles on the edge of a dataset reach past it. Give the layer the footprint's rectangle and it is drawn, picked and requested inside that rectangle only. Never cut the tiles yourself, and do not use `extent` for this (it limits requests and cuts nothing).
+
+```html
+<om-map center="[103.85, 1.35]" zoom="11" basemap="positron">
+  <om-layer id="ortho" type="TileLayer" label="Orthophoto 2024"
+            data="https://tiles.example.org/ortho/{z}/{x}/{y}.png"
+            clip-bounds="[103.6, 1.2, 104.1, 1.5]"></om-layer>
+</om-map>
+```
+
+```tsx
+<OmMap center={[103.85, 1.35]} zoom={11} basemap="positron">
+  <OmLayer id="ortho" type="TileLayer" data="https://tiles.example.org/ortho/{z}/{x}/{y}.png" clipBounds={[103.6, 1.2, 104.1, 1.5]} />
+</OmMap>
+```
+
+The order is west, south, east, north, in degrees. The same attribute works on `COGLayer`, `ZarrLayer`, `ImageOverlay` and `BitmapLayer`. It is a rectangle, not a polygon, and it is not applied on a `crs` map.
+
 ## Dense Labels with PopupLayer
 
 ```html

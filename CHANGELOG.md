@@ -8,6 +8,30 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.17.1 — 2026-12-22
+
+### Added
+- **Ask what became of your license key.** `getLicenseStatus()` (`OmMap.getLicenseStatus()`; React: `useOmLicense()`) says whether the key is valid, expired, issued for another site or app, or not a key at all, with the reason, the plan the page runs on and the moment the key ends. `configureLicense()` now resolves to it, `subscribeLicense()` tells you when it changes, and `<om-map>` dispatches `om-license-changed`.
+- **A week's notice before a key ends.** In a key's last 7 days the map shows a dismissible notice ("Your API key expires in 5 days…"), the console warns once, and the status says `expiresSoon`. Nothing is taken away early. A page left open gets the notice when the last week begins, and falls back to the free plan when the key ends.
+- **Linear layer opacity.** Add `opacity-curve="linear"` to `<om-map>` (React: `<OmMap opacityCurve="linear">`, or `controller.setOpacityCurve("linear")`) and a layer at `opacity="0.5"` is an equal blend of the layer and what is under it, the way CSS and OpenLayers blend. It applies to every layer on that map and can be switched live. The default is unchanged: existing maps keep deck.gl's curve, where 0.5 shows a layer at about 73%. If you compensated by hand with `opacity ** 2.2`, remove that when you turn it on.
+- **Cut imagery to a rectangle.** `clip-bounds="[west, south, east, north]"` (React: `<OmLayer clipBounds={[w, s, e, n]} />`) stops tiles on the edge of your imagery's footprint from being drawn past it: nothing outside can be clicked, and tiles wholly outside are not requested. Works on `TileLayer`, `BitmapLayer`, `ImageOverlay`, `COGLayer` and `ZarrLayer`, tilted or rotated, over a basemap, on a globe and with swipe; changing it on a running map reloads no tiles. A rectangle only, and not applied on projected (`crs`) maps.
+- **Works under a strict Content-Security-Policy.** Widgets, the basemap picker, the drawing and measuring tools, dialogs, the swipe divider, drag handles, overlays, the badge and the notices no longer need `'unsafe-inline'` styles or inline style attributes, in HTML and in React. Accessors also work without `'unsafe-eval'`, whether they are functions, constants or expression strings. On a page that blocks code generation, function accessors run at full speed and expression strings stay fast: about 5 billionths of a second per row for a field or a position, and a colour scale costs the same as on any other page. That cost is paid when a layer's data loads, not on every frame. `OmMap.configureCsp({ nonce })` passes your nonce for older browsers, and `configureCsp({ unsafeEval: false })` tells the library your policy up front so the browser has nothing to report.
+- **A list of what is bundled, for vulnerability scanners.** The package now ships `sbom.cdx.json` (CycloneDX) beside `THIRD-PARTY-LICENSES.md`, listing every bundled package and version, and `SECURITY.md`, which says how to report a problem and where advisories are published.
+
+### Changed
+- **A license key that is not accepted is no longer quiet.** The map still draws, on the free plan, but now says so: a dismissible notice on the map, a console error, and a structured error every map on the page reports once (`onRuntimeError` in React). Before, it was a single console warning.
+- **The agent skill is no longer inside the npm package.** Install it when you want it with `npx -y skills add NikaGeospatial/onlymapjs --skill onlymapjs`. `llms.txt` still ships.
+- **`THIRD-PARTY-LICENSES.md` is complete.** It now lists both versions of a package that is bundled twice, and two packages it had missed.
+
+### Fixed
+- **React maps on pages without `'unsafe-eval'`.** A map whose accessors were all functions could still fail there, because every point layer's built-in defaults were compiled; and a constant such as `getRadius: 5` failed validation.
+- **Next.js and webpack builds no longer trip over a `data:` reference in the bundle.** A line of ours was built into a 33 KB `data:` address that Next.js refused; with it gone, the workaround of turning off URL parsing for the package is no longer needed.
+- **Server-rendered React maps no longer trigger inline style reports.** Under a strict policy, size `<OmMap>` from a stylesheet. Your own `style` prop still appears in the HTML and can trigger a report. The map restores it on hydration in Chromium and Firefox.
+
+### Security
+- **MapLibre GL JS is updated to 5.24.1** (CVE-2026-85061: attribution text from a basemap style could carry a script). Update if your maps load a basemap style or attribution text you do not control.
+- **Updated the XML parsers behind KML, GPX and WMS** (`@xmldom/xmldom` 0.8.15, `fast-xml-parser` 5.12.1) and `fflate` 0.7.5: a hostile file could make the parser hang the tab.
+
 ## 0.17.0 — 2026-12-22
 
 ### Added

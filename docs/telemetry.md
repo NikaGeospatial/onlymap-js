@@ -63,7 +63,7 @@ or `OmMap.configureTelemetry({ generator: "qgis2webmap/0.3.4" })` for programmat
 
 ## Library-error reporting
 
-Unexpected exceptions **from the library's own code** — never your page scripts, never other libraries (the stack must point into OnlyMapJS's own bundle), and never manifest/validation mistakes (those are surfaced to you in the dev error panel instead) — are reported so bugs get fixed:
+Unexpected exceptions **from the library's own code** — never your page scripts, never other libraries (the error must have been **thrown in** OnlyMapJS's own files — an exception thrown by your callback or accessor is yours, even though the library called it — and only where those files can be told from yours: the package's own `dist/` loaded from a CDN or served with its package path, or the single-file standalone bundle. In an application bundle, where a bundler mixes the library into your app's own files, they cannot be told apart, so **no error is reported at all**), and never manifest/validation mistakes (those are surfaced to you in the dev error panel instead) — are reported so bugs get fixed:
 
 ```jsonc
 {

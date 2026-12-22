@@ -44,11 +44,14 @@ The same architecture means the two authoring surfaces share every contract: lay
 | Built-in widgets | `<om-widget type="legend" interactive>` | `<OmWidget type="legend" interactive onToggleLayer={…} />` — the same widget; what it changes comes back as a callback |
 | Basemap picker (open it from a button, embed its grid) | `data-emit="open-basemap-picker"`, `map.emit(…)`, `om-basemap-picker-open` / `-close` events; `OmMap.mountBasemapGallery(el, map)` or `<om-widget type="basemap-switcher" look="grid">` | `useBasemapPicker()` → `{ open, close, toggle, isOpen, basemap, setBasemap, options }`, `controller.openBasemapPicker()`, `<OmWidget onOpenChange>`; `<OmBasemapGallery />` |
 | Your own widgets | `<script type="om/widget">` | `<OmWidget>` + your JSX + `useOmMap()` |
+| A nonce for a strict Content-Security-Policy | `OmMap.configureCsp({ nonce })` | `configureCsp({ nonce })` from `@nika-js/onlymap/react`, once in client code before the first `<OmMap>` renders |
+| License key and its status | `license-key` on `<om-map>` or `OmMap.configureLicense(key)`; `OmMap.getLicenseStatus()`, `OmMap.subscribeLicense(fn)`, the `om-license-changed` event | `configureLicense(key)` once at start-up (no `licenseKey` prop: the license belongs to the page); `useOmLicense()` → `{ key, reason, exempt, plan, limited, keyId, expiresAt, expiresSoon }`, re-rendering when it changes |
 | Popups/tooltips | `<om-overlay>` + `show-overlay` | `<OmOverlay>` (projection, rAF tracking, culling managed) |
 | Highlight a feature | `highlight-feature` action | `highlightedObjectIndex` prop (deck.gl-idiomatic) |
 | Your own edit tools (drag handles) | `map.handles.add({ at, drag })` | `<OmHandle at={…} onDrag={…} />`, or `ref.current.handles` |
 | Two maps that move together | `sync-camera="<id>"` on one of them | `<OmMap syncCamera={otherController} />`, or `syncCameras(a, b, …)` |
 | A swipe between two layers in one map | `swipe="left"` / `swipe="right"` on two `<om-layer>`s | `<OmLayer swipe="left" />` + `<OmMap swipePosition={…} onSwipe={…} />` |
+| Imagery cut to a rectangle | `clip-bounds="[west, south, east, north]"` on an imagery `<om-layer>` | `<OmLayer clipBounds={[west, south, east, north]} />` |
 | Snapping for a drawing tool | `snap="vertex edge midpoint"` on `<om-map>` | `<OmMap snap="vertex edge midpoint" onMapPoint={…} onSnap={…} />`, or `controller.setSnap()` / `snapAt(pixel)` |
 | Draw widget | `<om-widget type="draw">` | `<OmDrawToolbar />` with `<OmDraw />`, or `useOmDraw()` / `controller.draw`. Both toolbars show and lock corner angles, and both toolbars' Edit reshapes, moves and deletes the drawn shapes (on a map with `editable` layers, those layers' features instead). |
 | Text pins | `<om-pin>` children; the reader's edits change the document (one undo step each) | `<OmPin>` children, controlled: the reader's edits come back through `onChange` / `onDelete` / `<OmMap onPinAdd>` and your state draws them |
@@ -88,6 +91,7 @@ Actions that mutate manifest attributes (`toggle-layer`, `show-overlay`, `fade`,
 | `effects` | The `<om-effect>` children's twin: `[{ preset: "night" }]`, `[{ preset: "riso", "grain-amount": 0.4 }, { op: "vignette", amount: 0.6 }]` (overrides keep their `"<op>-<param>"` names), or `{ module, uniforms }`. Compared by value. `ref.current.setEffectChain(…)` takes the same and `getEffectChain()` reads it back (a story's `set-effect` step replaces only the preset entry); `setEffects()` takes raw deck.gl Effects. |
 | `clipBox` `clipBoxEditing` `onClipBoxChange` | The 3D clip box, the `clip-box-min` / `clip-box-max` / `clip-box-invert` / `clip-box-highlight` attributes' twin: `{ min: [lng, lat, elevation], max: […], invert?, highlight? }` cuts every layer to what is inside (a layer opts out with `clip="off"`). `clipBoxEditing` shows its six face handles; a drag applies at once and calls `onClipBoxChange(box)` — keep the box in your state. Compared by value. `ref.current.setClipBox` / `getClipBox` / `setClipBoxEditing` / `watchClipBox`, and the `set-clip-box` / `clip-box-edit` actions, do the same. |
 | `cameraTarget` `cameraClearance` `seaSurface` | The `camera-target`, `camera-clearance` and `sea-surface` attributes' twins: orbit the ground instead of sea level, the least height above the ground in metres, and a water surface colour over terrain below sea level. Live. |
+| `opacityCurve` | `"linear"` or `"perceptual"` (default), the `opacity-curve` attribute's twin: how every layer's `opacity` is drawn. deck.gl draws opacity on a curve, so `<OmLayer opacity={0.5}>` shows the layer at about 73%; with `opacityCurve="linear"` 0.5 is an equal mix of the layer and what is under it, the way CSS and OpenLayers blend. For every layer of the map (images, raster tiles, COG and Zarr rasters, vector layers, 3D models) and for opacity that a story step or your own animation moves. Live, without reloading anything; omit it and the map draws as every earlier release did. The `opacity` you pass stays what `getLayers()` reports, so drop any `opacity ** 2.2` of your own when you turn it on. Also `controller.setOpacityCurve()` / `getOpacityCurve()`. |
 | `onPinAdd` | `(pin, change)`: the reader placed a text pin (Text mode, Add here, `emit("add-annotation")`, or an undo bringing a deleted one back). Add it to your pins state; see [`<OmPin>`](#text-pins-ompin). |
 | `validate` `onValidation` | Live validation, the `validate` attribute's twin: `true` shows the same error panel `<om-map validate>` shows (a badge that opens the problems, each with its fix); `"silent"` only reports. Your `<OmLayer>` props are checked as `OmMap.validate` checks a manifest — `OmMap.validateDescriptors(descriptors)` runs the same validator on them — and merged with what the map reported while running; each run reaches `onValidation({ valid, errors, warnings })`. `ref.current.validate()` returns the report on demand. A function accessor is not checked (it is what draws); an expression string is, and one that does not compile is reported and left out, as on `<om-layer>`. |
 | `mapId` `telemetry` | The `map-id` and `telemetry` attributes' twins. A React map sends the same anonymous map-ready usage beacon an `<om-map>` sends (marked `frontend: "react"`; a headless map never does); `telemetry="off"` stops it for this map, `OmMap.configureTelemetry({ disabled: true })` everywhere. What it contains: docs/telemetry.md. |
@@ -173,6 +177,11 @@ To use a control of your own instead of the built-in divider, hide it with CSS (
 - Any deck.gl prop in camelCase — accessors as plain functions. deck.gl ignores accessor *identity*, so pass `updateTriggers={{ getFillColor: theme }}` when an accessor's output changes.
 - `label` / `color` — legend metadata (`ctx.layers`).
 - `swipe` — `"left"` or `"right"`: draw this layer on that side of the map's swipe divider only. See [Swipe comparison](#swipe-comparison).
+- `clipBounds` — `[west, south, east, north]` in degrees, the `clip-bounds` attribute's twin, on the imagery types (`TileLayer`, `BitmapLayer`, `ImageOverlay`, `COGLayer`, `ZarrLayer`): the layer is drawn inside that rectangle only, and `onClick` / `onHover` do not fire for it outside. A `TileLayer` with no `extent` prop of its own also requests no tile wholly outside it. West greater than east is a rectangle across the antimeridian. The cut follows the map when tilted or rotated, with or without a basemap, on a globe and on terrain, and works with `swipe` and `opacity`. Keep the rectangle in state and change it freely: on a `TileLayer` setting, changing or dropping the prop reloads no tile (on the other types a change reloads nothing; setting or dropping it rebuilds that layer once). A rectangle only, not a polygon; not applied on a projected map (`crs`), where a console warning says so. `validateDescriptors()` reports a value that is not a rectangle.
+
+  ```tsx
+  <OmLayer id="ortho" type="TileLayer" data="https://tiles.example.org/ortho/{z}/{x}/{y}.png" clipBounds={[103.6, 1.2, 104.1, 1.5]} />
+  ```
 - `maxFeatures`, `transforms`, `anchor` — the `max-features` attribute, the `<om-transform>` children (in order) and `anchor="surface"`.
 - `highlightedId` — highlight the row with this feature id, the `highlighted-id` attribute's twin (what `highlight-feature` sets); `highlightedObjectIndex` is the index form.
 - Where deck names a prop differently from the attribute, either name works: COGLayer `src` or `geotiff`, `min`/`max` or `rescaleMin`/`rescaleMax`, `nodata` or `nodataOverride`, `maxCacheBytes` or `maxCacheByteSize`; ImageOverlay `depthTest`; Tile3DLayer `tileset` or `data` (the root URL goes to deck unfetched), `maximumScreenSpaceError`. Deck's name wins if both are given.
@@ -323,6 +332,52 @@ const site = useMemo(() => [{ at: centre }], [centre]);
 - A `label` may change on every render (it usually shows the value being dragged). Changing `axis`, `step`, `snap`, `name`, `group` or the rest of `look` replaces the handle, which ends a drag in progress, so keep those constant during one.
 - Without JSX, the `ref` has the same engine an `<om-map>` has: `ref.current.handles.add({ at: () => position, drag: (e) => … })`, with `clear()`, `refresh()` and `list()`.
 - **A handle that changes a feature.** With an `<OmLayer editable>` on the map, `target={{ layer, index }}` points a handle at one of its features, and `onDrag` returns the feature as it should now be (`e.start` is the feature when the drag began): the drag previews on the layer, is one undo step on release, and an `onEdit` layer is handed the result. A handle mounted before the layer's rows arrive waits for them. On the ref, `handles.commit([{ layer, index, feature }])` makes one change without a drag, and `handles.record(undo, redo)` puts a step of your own on the map's history.
+
+### The license: `configureLicense()`, `useOmLicense()`
+
+The license belongs to the page, not to one map, so there is no `licenseKey` prop. Configure the key once when the app starts, and read what became of it anywhere, inside or outside `<OmMap>`:
+
+```tsx
+import { configureLicense, useOmLicense } from "@nika-js/onlymap/react";
+
+void configureLicense(process.env.NEXT_PUBLIC_ONLYMAP_KEY!);   // once, in client code
+
+function LicenseGate({ children }: { children: React.ReactNode }) {
+  const license = useOmLicense();
+  if (license.key === "verifying") return null;
+  if (license.key !== "valid") return <p role="alert">Map license problem: {license.reason ?? "no key configured"}</p>;
+  return <>{children}</>;
+}
+```
+
+`useOmLicense()` returns `{ key, reason, exempt, plan, limited, keyId, expiresAt, expiresSoon }` and re-renders the component when the license changes. A refused key never breaks the map: it runs on the free plan, where a layer past the fifth is not drawn. So an app that must not run that way checks `key` and says so itself, as above.
+
+- `key` is `none`, `verifying`, `valid`, `expired`, `wrong-domain`, `wrong-app`, `invalid` or `unverifiable` (the page is not a secure context); `reason` says why in words.
+- `plan` is the plan in effect. On localhost it is `"dev"` and the free limits are lifted, so test `key`, not `plan`.
+- `exempt: true` means the key names another site and is honored only because the page is on localhost; it will be `wrong-domain` once hosted.
+- `expiresAt` is the instant the key stops working, as an ISO 8601 string in UTC. `expiresSoon` is `true` in a valid key's last 7 days.
+- The map itself is not silent either: `<OmMap>` shows the same dismissible notices `<om-map>` shows (a key in its last week, an expired key, a key that was not accepted), and a key that was not accepted also arrives on `onRuntimeError`.
+
+Outside React, `getLicenseStatus()` returns the same object and `subscribeLicense(fn)` calls back when it changes; `await configureLicense(key)` resolves to the status. The README's "License" section has the full table.
+
+### Content Security Policy: `configureCsp()`
+
+`<OmMap>`, the built-in widgets, the toolbars, `<OmOverlay>`, `<OmHandle>` and `<OmPin>` run under `style-src 'self'; style-src-attr 'none'` with nothing refused and styled as with no policy: the components' `style={{…}}` props are applied by React through the CSS object model, and the widgets' stylesheets are constructed in script. Import `@nika-js/onlymap/onlymapjs.css` so your bundler emits it as a file.
+
+```tsx
+import { configureCsp } from "@nika-js/onlymap/react";
+
+configureCsp({ nonce });   // once, in client code, before the first <OmMap> renders
+```
+
+The nonce is only used in a browser without constructable stylesheets (Safari before 16.4, Firefox before 101), where the widgets' stylesheets become `<style>` elements. Without the call, the library uses the nonce already on a stylesheet or script tag of the page, which is where Next.js puts it.
+
+Two things to know:
+
+- **Server rendering.** Keep server rendering enabled in Next.js. `<OmMap>` sends only its outer box, with your `className` and any `style` you supply. The map adds its own styles during hydration, so they cause no policy reports. Size the box in a stylesheet for a strict policy. A `style` prop sizes it before hydration on pages that allow it. If the browser refuses that attribute it can report it, and the map restores the style on hydration.
+- **Accessors.** Functions (`getFillColor={d => …}`), constants (`getRadius={5}`) and expression strings (`getFillColor="scale($mag, …)"`) all work without `'unsafe-eval'`. Only pages that block code generation use the fallback for expression strings. Function accessors run at full speed. In Node 22 the fallback took 4–6 ns per row for fields and positions, 10 ns for a nested colour rule and about 180 ns for a sequential colour scale. Layers pay that cost when building attributes, not on every frame. This also covers built-in expressions such as cluster labels. Call `configureCsp({ unsafeEval: false })` before the first `<OmMap>` to avoid the one reported attempt to generate code.
+
+The tested policies and what a policy must still allow (workers, connections): [offline.md](offline.md#content-security-policy).
 
 ### Drawing: `<OmDraw>`, `<OmDrawToolbar>`, `useOmDraw()`
 

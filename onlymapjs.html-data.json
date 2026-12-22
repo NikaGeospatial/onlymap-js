@@ -34,6 +34,18 @@
           ]
         },
         {
+          "name": "opacity-curve",
+          "description": "How every layer's opacity becomes the alpha it is drawn with. \"perceptual\" (default): deck.gl's curve — opacity 0.5 draws at about 73%, as in every earlier release. \"linear\": the opacity is the alpha — 0.5 is an equal blend of the layer with what is under it, as in CSS and OpenLayers. For the whole map; live. The opacity attribute you read back is always the one you wrote.",
+          "values": [
+            {
+              "name": "perceptual"
+            },
+            {
+              "name": "linear"
+            }
+          ]
+        },
+        {
           "name": "terrain-tint",
           "description": "Colour the terrain by its shape — \"slope\", \"depth\", or both (\"slope depth\"). slope: by TRUE slope (exaggeration divided out), flat ground terrain-tint-flat, steep ground terrain-tint-steep, blended 15°–35°. depth: the seabed as if seen through water, terrain-tint-shallow at the coast fading to terrain-tint-deep by terrain-tint-max-depth (true metres, square-root ramp); land untouched. Applied before lighting, so it also tints a terrain-texture.",
           "values": [
@@ -1033,6 +1045,10 @@
         {
           "name": "tile-matrix-set",
           "description": "TileLayer: the national grid a {TileMatrix}/{TileRow}/{TileCol} WMTS template addresses — an OGC tile matrix set, the WMTS TileMatrixSet from GetCapabilities, or {crs, origin, resolutions, tileSize}, as JSON."
+        },
+        {
+          "name": "clip-bounds",
+          "description": "Imagery layers (TileLayer, BitmapLayer, ImageOverlay, COGLayer, ZarrLayer): draw the layer inside a rectangle only — \"[west, south, east, north]\" in degrees, e.g. \"[103.6, 1.2, 104.1, 1.5]\". Nothing is drawn or picked outside it, and a TileLayer with no extent of its own requests no tile that lies wholly outside it. West greater than east is a rectangle across the antimeridian. Follows the map when tilted or rotated, works over a basemap, on a globe and with swipe; changing or removing it re-applies without reloading tiles. A rectangle only, not a footprint polygon. Not applied on a projected map (crs)."
         },
         {
           "name": "cors-fallback",

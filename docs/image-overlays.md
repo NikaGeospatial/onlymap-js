@@ -14,6 +14,8 @@
 </om-map>
 ```
 
+`opacity` is drawn on deck.gl's curve by default, so 0.8 shows the photo a little stronger than 80% (and 0.5 at about 73%). For a straight blend with the map underneath, where 0.5 is half the photo and half the map, put `opacity-curve="linear"` on `<om-map>` (React: `<OmMap opacityCurve="linear">`); it applies to every layer of that map.
+
 The JPEG must contain finite GPS latitude/longitude, positive `RelativeAltitude`, image dimensions, `GimbalYawDegree`, and `GimbalPitchDegree`. `GimbalRollDegree` defaults to zero. Focal length comes from EXIF; it is never guessed.
 
 Known DJI/Parrot cameras use the bundled sensor database. The release path has been verified in Chromium against original DJI FC300S and M30T photos, including M30T files carrying the 180° roll correction. For another camera, supply the physical sensor dimensions and, if EXIF lacks it, focal length:
@@ -69,6 +71,26 @@ The React/programmatic twin uses the same camel-case props:
   sensorHeightMm={8.8}
 />
 ```
+
+## Showing part of the image
+
+`clip-bounds="[west, south, east, north]"` (degrees) draws an overlay inside that rectangle only — to trim a photo's ragged border, or to show the part inside an area of interest. Nothing is drawn or picked outside it. It works on `ImageOverlay` and on a bare `BitmapLayer`, follows the map when it is tilted or rotated, and can be changed while the map is running without reloading the image (setting or removing it rebuilds the layer once).
+
+```html
+<om-layer id="survey-photo"
+          type="ImageOverlay"
+          src="./processed-survey.jpg"
+          bounds="[103.8490, 1.2890, 103.8510, 1.2910]"
+          clip-bounds="[103.8494, 1.2893, 103.8506, 1.2907]"></om-layer>
+```
+
+```tsx
+<OmLayer id="survey-photo" type="ImageOverlay" src="./processed-survey.jpg"
+         bounds={[103.849, 1.289, 103.851, 1.291]}
+         clipBounds={[103.8494, 1.2893, 103.8506, 1.2907]} />
+```
+
+The cut is a longitude/latitude rectangle, not the photo's own (possibly rotated) outline, and it is not applied on a projected map (`crs` on `<om-map>`). The same attribute cuts `TileLayer`, `COGLayer` and `ZarrLayer`.
 
 ## Accuracy boundary
 
