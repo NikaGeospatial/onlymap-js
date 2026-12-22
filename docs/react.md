@@ -42,6 +42,7 @@ The same architecture means the two authoring surfaces share every contract: lay
 | Draw order | the order of the `<om-layer>` elements, the first at the bottom | the order of the `<OmLayer>`s in JSX, the first at the bottom — also for one rendered conditionally later, or a reordered keyed list |
 | Toggle / filter a layer | `toggle-layer` / `filter-layer` actions | state → `visible` / `filterRange` props |
 | Built-in widgets | `<om-widget type="legend" interactive>` | `<OmWidget type="legend" interactive onToggleLayer={…} />` — the same widget; what it changes comes back as a callback |
+| Basemap picker (open it from a button, embed its grid) | `data-emit="open-basemap-picker"`, `map.emit(…)`, `om-basemap-picker-open` / `-close` events; `OmMap.mountBasemapGallery(el, map)` or `<om-widget type="basemap-switcher" look="grid">` | `useBasemapPicker()` → `{ open, close, toggle, isOpen, basemap, setBasemap, options }`, `controller.openBasemapPicker()`, `<OmWidget onOpenChange>`; `<OmBasemapGallery />` |
 | Your own widgets | `<script type="om/widget">` | `<OmWidget>` + your JSX + `useOmMap()` |
 | Popups/tooltips | `<om-overlay>` + `show-overlay` | `<OmOverlay>` (projection, rAF tracking, culling managed) |
 | Highlight a feature | `highlight-feature` action | `highlightedObjectIndex` prop (deck.gl-idiomatic) |
@@ -209,7 +210,7 @@ const [basemap, setBasemap] = useState("positron");
 |---|---|---|
 | `legend` (`interactive`), `layer-switcher` | `onToggleLayer(layerId, visible)` | `<OmLayer visible>` |
 | `filter`, `time-slider` (with `layer` + `field`) | `onFilterChange(layerId, { field, range?, categories? })` | `<OmLayer filterRange>` / `filterCategories` |
-| `basemap-switcher` | `onBasemapChange(basemap)` | `<OmMap basemap>` |
+| `basemap-switcher` (the picture picker; `options`, `basemaps`, `look`, `title` props; `onOpenChange(open)` hears its popover) | `onBasemapChange(basemap)` | `<OmMap basemap>` |
 | `lighting` | `onLightingChange(lighting \| null)` — merged as `set-lighting` merges attributes | `<OmMap lighting>` |
 | `effects` | `onEffectsChange(effects)` — the one preset entry swapped, the rest of the chain kept | `<OmMap effects>` |
 | `widgets-toggle` | `onWidgetsHiddenChange(hidden)` | `<OmMap widgetsHidden>` |
@@ -225,6 +226,29 @@ Each widget reads the map's current state as on `<om-map>`: layers, legends and 
 - `clip-box` shows `<OmMap clipBox>` and reports through `onClipBoxChange(box | null)` (Clear is `null`) and `onClipBoxEditingChange(editing)` — feed them to `clipBox` / `clipBoxEditing`.
 - **The BIM panels** `ifc-browser` / `ifc-legend`, `ifc-loader` and `ifc-clash` work through `<OmWidget type>` too. They read and write `<om-layer>` elements (isolate, hide and ghost are attributes; a loaded model is new elements), so on a React map they run on the controller's layer stage — stand-ins of your `<OmLayer>`s, the same stage a story's steps write to: what they change is laid over your props (your state is never written), and a model the loader adds is drawn after your layers. `feature-inspector` / `ifc-inspector` work as they are.
 - **Not available through `type`** (a console warning names the route): `draw` (use `<OmDrawToolbar>`), `measure` (use `<OmMeasureToolbar>`), `player` (use `<OmStoryPlayer>`).
+
+### The basemap picker: `<OmWidget type="basemap-switcher">`, `useBasemapPicker()`, `<OmBasemapGallery>`
+
+`<OmWidget type="basemap-switcher">` is the same picture picker `<om-widget type="basemap-switcher">` is — a square showing the basemap in use that opens a gallery (a bottom sheet on a narrow map) — with `options`, `basemaps` (an array of `{ value, label?, thumbnail?, tiles?, needsKey? }`), `look` (`gallery` default, `grid`, `list`), `title`, `position` and the usual layout props. A pick comes back as `onBasemapChange(basemap)`; `onOpenChange(open)` hears the popover open and close. See [docs/basemaps.md](basemaps.md) for the look, the pictures and the keyboard.
+
+Open it from your own UI, and read and set the basemap, with the hook:
+
+```tsx
+function BasemapButton() {
+  const { toggle, isOpen, basemap } = useBasemapPicker();   // inside <OmMap>
+  return <button onClick={toggle} aria-expanded={isOpen}>Basemap: {basemap}</button>;
+}
+```
+
+`useBasemapPicker({ controller?, options?, basemaps? })` returns `{ open, close, toggle, isOpen, basemap, setBasemap, options }`. Outside `<OmMap>` (an app sidebar), pass the controller from `<OmMap ref>` — the hook is inert until it is not `null`. `open()` returns `false` (and warns once) when the map has no `basemap-switcher` widget to open; with several pickers it opens the first to mount, or the one whose `<OmWidget id="…">` you pass (`open("settings-picker")`); `onOpenChange` on a widget hears only that widget's popover. In React, put key URLs straight in the `basemaps` prop — the `"@basemap-style-1"` attribute references in the HTML `basemaps` attribute are for HTML a hosting platform rewrites ([docs/basemaps.md](basemaps.md), "Hosted maps and keyed URLs"). `setBasemap(name)` is `controller.setBasemap(name)`; keep your `basemap` state in step with `<OmMap onBasemapChange>`. `options` lists the basemaps the picker offers, each `{ value, label, thumbnail?, tiles?, needsKey }`.
+
+The same grid inline, in a panel of your own — always shown, following the map's basemap, switching it on a pick:
+
+```tsx
+<aside><OmBasemapGallery controller={map} options={["positron", "liberty", "satellite"]} title="Style" /></aside>
+```
+
+On the controller: `openBasemapPicker()`, `closeBasemapPicker()`, `toggleBasemapPicker()`, `isBasemapPickerOpen()`, `onBasemapPickerChange(listener)` and `getBasemapOptions({ options?, basemaps? })`; `controller.emit("open-basemap-picker")` (and `close-` / `toggle-`) reach the same state. The popover's state is the map's UI state, not its document: it is not undoable and not part of the saved session.
 
 ### Time: `<OmMap time>`, `<OmTimeSlider>`
 

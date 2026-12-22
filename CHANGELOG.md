@@ -8,6 +8,19 @@ Note: npm collapsed a few closely-spaced releases — the GPX/FlatGeobuf (0.5.4)
 and GeoParquet (0.5.5) work shipped to npm together as **0.5.6**, so npm's
 version list jumps 0.5.3 → 0.5.6. Each logical version is listed here regardless.
 
+## 0.17.0 — 2026-12-22
+
+### Added
+- **Pick the basemap from pictures.** The `basemap-switcher` widget is now a picture picker: a square showing the basemap in use, which opens a grid with a picture and a name for each basemap. On a phone-sized map it opens as a bottom sheet instead. Up to nine basemaps show at once and a longer list scrolls. It works with the keyboard and with screen readers. Six built-in presets (`liberty`, `bright`, `positron`, `dark-matter`, `voyager`, `osm`) come with their own pictures, which cost no request and work offline.
+- **Your own basemaps in the picker.** The new `basemaps` attribute (React: the `basemaps` prop) lists entries with a `label`, a `thumbnail` picture, a `tiles` template to take the picture from, and a `needsKey` flag that shows a "Needs key" badge. `OmMap.registerBasemap()` takes a `thumbnail` too.
+- **Open the picker from a button of your own.** Use the `open-basemap-picker`, `close-basemap-picker` and `toggle-basemap-picker` actions, `controller.openBasemapPicker()` and its `close` / `toggle` twins, or React's `useBasemapPicker()`. The map says when it opens and closes: `om-basemap-picker-open` / `om-basemap-picker-close` events, or `<OmWidget onOpenChange>` in React.
+- **Put the grid in a panel of your own.** `look="grid"`, `OmMap.mountBasemapGallery(el, map)` and React's `<OmBasemapGallery>` draw the grid alone, always shown, for a settings sidebar or a dialog.
+- **`<om-map>` announces a basemap change.** The `om-basemap-changed` event fires however the basemap changed (a pick, an action, a hand edit, undo), as React's `onBasemapChange` already did.
+- **Two new examples:** "Pick a basemap" and "Basemap grid in a panel".
+
+### Changed
+- **Every `basemap-switcher` already on a page looks different.** The small panel with a radio per basemap becomes the picture square and its popover. The same `options` are offered, a pick does the same thing, and `position`, `order`, `fold` and `title` work as before (`title` is now the popover's heading). Add `look="list"` to keep the radio list.
+
 ## 0.16.15 — 2026-12-21
 
 ### Added

@@ -3025,6 +3025,15 @@
               "name": "set-basemap"
             },
             {
+              "name": "open-basemap-picker"
+            },
+            {
+              "name": "close-basemap-picker"
+            },
+            {
+              "name": "toggle-basemap-picker"
+            },
+            {
               "name": "set-projection"
             },
             {
@@ -3446,7 +3455,26 @@
         },
         {
           "name": "options",
-          "description": "Basemap-switcher: space-separated preset names to offer (default: every keyless registered preset)."
+          "description": "Basemap-switcher: space-separated preset names (or style URLs) to offer (default: every keyless registered preset)."
+        },
+        {
+          "name": "basemaps",
+          "description": "Basemap-switcher: your own entries beside (or instead of) options — a JSON array of { value, label?, thumbnail?, tiles?, needsKey? }: a preset name or style URL, its name, its picture address, a raster tile template to take the picture from, and a \"Needs key\" badge. An entry for a preset in options refines it. value, thumbnail and tiles can be \"@basemap-style-1\" (an @ and the name of an attribute of this widget), and an entry with none of its own takes basemap-style-N / basemap-thumbnail-N / basemap-tiles-N for its place N in the list: read when used (an unusable entry keeps its place in the list, so entry i always takes the attributes numbered i+1), so a URL a hosting platform rewrote (adding a key to a whole-URL attribute) is the one requested."
+        },
+        {
+          "name": "look",
+          "description": "Basemap-switcher: \"gallery\" (default) is the picture square that opens a popover (a bottom sheet on a narrow map); \"grid\" the picture grid alone, always shown, for a panel of your own (position=\"manual\"); \"list\" the plain radio list the switcher used to be. It can be changed while the page is running.",
+          "values": [
+            {
+              "name": "gallery"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "list"
+            }
+          ]
         },
         {
           "name": "fields",
@@ -3698,6 +3726,15 @@
             },
             {
               "name": "set-basemap"
+            },
+            {
+              "name": "open-basemap-picker"
+            },
+            {
+              "name": "close-basemap-picker"
+            },
+            {
+              "name": "toggle-basemap-picker"
             },
             {
               "name": "set-projection"

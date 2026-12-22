@@ -8375,3 +8375,25 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+
+---
+
+## Bundled images and data
+
+The basemap picker (`<om-widget type="basemap-switcher">`) ships one small sample picture (128 × 128 WebP, inlined as
+a data URI in the bundle) for each of the built-in vector presets `liberty`, `bright`, `positron`, `dark-matter` and
+`voyager`. Each is that preset's own style drawn over the same area (the Golden Gate and the Bay) with every text and
+symbol layer left out. A sixth, for `osm`, is one standard OpenStreetMap tile of the same area (labels included), fetched
+once from tile.openstreetmap.org when the picture was generated and resized; the picker never asks OpenStreetMap's servers
+for a picture. The pictures contain map data and style design from:
+
+- **Map data: © OpenStreetMap contributors**, available under the Open Database License (ODbL 1.0) —
+  https://www.openstreetmap.org/copyright. The `osm` picture is a tile of OpenStreetMap's standard map style (the
+  OpenStreetMap Foundation's tile server; tiles © OpenStreetMap contributors, https://operations.osmfoundation.org/policies/tiles/).
+- **`liberty`, `bright`, `positron`:** OpenFreeMap (https://openfreemap.org) styles over OpenMapTiles-schema tiles —
+  © OpenMapTiles (https://openmaptiles.org, CC BY 4.0) and the styles' own licences (BSD-3-Clause / CC BY 4.0 as published with
+  the OpenMapTiles styles).
+- **`dark-matter`, `voyager`:** CARTO basemap styles (https://github.com/CartoDB/basemap-styles, CC BY 4.0) — © CARTO.
+
+The pictures are previews of those styles, not maps a reader uses; the live basemaps carry their own attribution control.

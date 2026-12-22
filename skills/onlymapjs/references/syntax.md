@@ -16,8 +16,8 @@ Vite/npm project:
 Static CDN page (raw-file CDNs only — unpkg/jsDelivr; never esm.sh or another rebundling CDN, which duplicates the WebGL runtime and breaks layer shaders):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.15/dist/onlymapjs.css">
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.15"></script>
+<link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.17.0/dist/onlymapjs.css">
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.17.0"></script>
 ```
 
 Always include `onlymapjs.css` — it carries the MapLibre basemap styles and the no-JS fallback rules (`<om-fallback>` / default banner). For the fallback to work in script-disabled previews it must load without JavaScript: a real `<link rel="stylesheet">` or inlined `<style>` on no-build pages (a bundler-emitted stylesheet is fine in npm projects).
@@ -790,7 +790,7 @@ Built-ins:
 - `vega-lite`
 - `dynamic-chart` — same Vega-Lite rendering as `vega-lite`, but data-driven by a live DOM event instead of a layer/`ctx.data`: `on="<event-name>"` (required — the event to listen for on `<om-map>`), `series-field="<name>"` (default `series`) reads `event.detail[seriesField]` as the chart's `data.values` and re-embeds on every event where that field is a present array; `width` (fixed, default 280) and `title` work the same as `vega-lite`. The child `<script type="application/json">` spec is the same Vega-Lite mark/encoding shape, minus `data` (supplied live). A feature "freezes" the chart for free by simply not including the field on a later event (e.g. switching modes) — the widget has no separate pause API, it just does nothing when the field is absent. Built for a feature that computes its own series as the user interacts (a drawn line's elevation profile updating vertex-by-vertex) and has no layer of its own to bind to.
 - `player`
-- `basemap-switcher` — radio list of presets; `options="positron dark-matter osm"` (default: every keyless registered preset)
+- `basemap-switcher` — the basemap PICTURE PICKER: an 80 px square showing the basemap in use that opens a 300 px popover (a bottom sheet on a map under 600 px wide, in a folded drawer, or too short) with a picture per basemap; `options="positron dark-matter osm"` (default: every keyless registered preset), `basemaps='[{"value":"<preset or style URL>","label":"…","thumbnail":"<address>","tiles":"<{z}/{x}/{y} template>","needsKey":true}]'` for your own entries (refines an option of the same value; `value`/`thumbnail`/`tiles` may be `"@basemap-style-1"` — the name of an attribute of the widget, read when used, for a platform that rewrites whole-URL attributes — and an entry with none takes `basemap-style-N` / `basemap-thumbnail-N` / `basemap-tiles-N`), `title` (the popover heading), `look="gallery|grid|list"` (default gallery; `grid` = the grid alone, always shown, for a panel of your own with `position="manual"`; `list` = the old radio list). Pictures: the entry's `thumbnail`, else the built-in preset's stored one (`osm`, and any basemap whose `tiles` are OpenStreetMap's own server, get a stored picture: OSM refuses a request with no Referer, i.e. from a file page), else one tile at the map's centre ~2 zooms out for another raster basemap, else a swatch; they load when the popover first opens. Takes any `position`; the popover opens upward from a bottom slot, downward from a top one. Drive it from anywhere: `data-emit="open-basemap-picker|close-basemap-picker|toggle-basemap-picker"` (or `map.emit(...)`, `<om-behavior action=…>`; `{ widget: "<id>" }` names one of several pickers, else the first to mount); events `om-basemap-picker-open` / `om-basemap-picker-close` (`detail.open`) and `om-basemap-changed` (`detail.basemap`) on `<om-map>`; the grid alone anywhere on the page: `OmMap.mountBasemapGallery(element, mapElement, { options, basemaps, title })`
 - `lighting` — scene-lighting controller: preset radios (Off/daylight/studio/flat/custom) + ambient/sun/azimuth/elevation/camera sliders, all over the lighting* attributes via `set-lighting` (undoable; re-syncs when anything else writes them). A bare preset click is a clean RESET (stale lighting-* overrides removed); a slider edit flips to `custom` and sets only the touched key.
 - `widgets-toggle` — one button hiding/showing all OTHER widgets (`widgets-hidden` attribute / `set-widgets-visible {visible}` action; bare payload toggles). Hidden = visibility, never removal — widget state survives; attribution and the toggle itself never hide. Transient (not an undo step), story-scrub-capturable.
 - `undo-redo` — undo/redo buttons over the manifest history (layer toggles, filters, basemap switches, element edits, drawn sketches). Keyboard works without the widget: Cmd/Ctrl-Z, Shift-Cmd/Ctrl-Z, Ctrl-Y. Camera moves, hover effects, and story playback are not undo steps.
@@ -1100,6 +1100,7 @@ Common built-in actions:
 - `zoom-to-feature`
 - `filter-layer`
 - `set-basemap` — payload `{ basemap }`; writes the `<om-map basemap>` attribute
+- `open-basemap-picker`, `close-basemap-picker`, `toggle-basemap-picker` — open/close the `basemap-switcher` widget's popover (no payload; not undoable, not saved; warns once and does nothing on a map with no picker)
 - `undo`, `redo` — step the manifest history (no payload)
 - `zoom-in`, `zoom-out`
 - `fly-to`
@@ -1267,7 +1268,7 @@ map.addEventListener("om-state-changed", (e) => {
 Keep a reader's session in a file beside the page, so closing and reopening it brings everything back: sketches, edits to `editable` layers, the reader's text pins, the camera, layer toggles and filter values, and where each story was. The HTML stays as authored; the session lives in its own JSON file.
 
 ```html
-<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.15/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
+<script type="module" src="https://unpkg.com/@nika-js/onlymap@0.17.0/dist/state.js"></script>  <!-- or: import "@nika-js/onlymap/state" -->
 <om-map …>
   <om-layer id="parcels" … editable id-field="parcel_id"></om-layer>
   <om-widget type="draw" modes="edit polygon"></om-widget>
