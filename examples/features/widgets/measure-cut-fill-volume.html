@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  Cut/fill volume: the third mode of the measure widget, after distance and
+  area. Select "Measure volume". Click the map to outline a footprint, one
+  vertex at a time. Double-click (or press Enter) to close it. The footprint
+  turns solid teal: it is ready. A double-headed arrow shows at its centre.
+  Drag the arrow up to add fill, or down to cut. The panel shows these
+  values as you drag:
+  - Cut, Fill, Net (fill − cut, with a sign) and Total (cut + fill).
+  - Area and Perimeter.
+  These are RAW geometric values. They always show, and density, swell and
+  shrink never change them. They tell you if the ground reaches the target
+  elevation, and that answer must not depend on the material you set.
+
+  `density`, `swell` and `shrink` (here 1.6 t/m³, 1.25× and 0.9×) add a
+  separate "Material" section below. It gives Bank, Loose and Compacted
+  Cut/Fill and the tonnage, as is usual in earthworks:
+  - Adjusted Cut = raw × swell. Dug material contains more air, so the loose
+    volume to haul is LARGER than the bank volume that you removed.
+  - Adjusted Fill = raw ÷ shrink. The raw fill is the compacted volume. The
+    loose material that you must bring in is also LARGER, because it
+    settles after you place it.
+  - Tonnage always uses the RAW volume. Swell and shrink change the volume
+    of air, not the mass of the soil, so each side has one real tonnage.
+  Remove the three attributes: the Material section goes away (it shows
+  only when you set at least one of them). Cut/Fill/Net/Total do not change.
+
+  The calculation is a REAL grid integration, not a flat estimate. When you
+  close the footprint, the tool loads the DEM tiles under it. It puts a
+  metric grid over the polygon, in a local frame at its centre. The cell
+  size is the DEM's own ground-sample distance (GSD) at this latitude. Then
+  it compares terrain and base for each cell. So on uneven ground, one
+  footprint can give cut AND fill at the same time. Each value has an error
+  margin (cell area × 1.5 × GSD per cell; the "±" values in the panel) and
+  the cell size used. When you drag the arrow, the tool sums the saved grid
+  again at once. That is why the tool NEEDS terrain: on a flat basemap there
+  is no elevation surface to measure against. If "volume" is in `modes` and
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg"> has no terrain=, the validator warns. Try to remove terrain below:
+  the tool then uses a flat-plane estimate with no error values, because it
+  has no true values to give.
+
+  The `base-surface` attribute selects the reference surface:
+  - "custom" (default): the target plane that you drag with the arrow.
+  - Surfaces made from the footprint's boundary, for stockpiles, with no
+    arrow: "triangulated" (a TIN over the boundary elevations that follows
+    the toe of a pile all the way around; the usual choice in drone
+    surveys), "plane" (a least-squares fit), "lowest", "highest" and
+    "average".
+  Try base-surface="triangulated" on the widget below, then outline a hill.
+  When you close the footprint, the panel at once shows the volume of the
+  mound above its own boundary. You do not need to drag.
+
+  Elevation profile (the `profile` attribute, next to `modes`): with
+  `profile` set, closing a volume footprint ALSO samples the elevation
+  along the footprint's perimeter. The measure widget shows it as a chart in
+  its own panel, so you do not need a second widget. It is not a separate
+  mode: the shape that you outlined for cut/fill IS the line. For the
+  clearest chart, draw on a slope (not flat ground and not a cliff). The
+  chart clears when you change to "Measure distance" or "Measure area", or
+  click Clear, because those modes have no footprint to profile.
+
+  The map: the South Rim of the Grand Canyon. The relief is clear, so the
+  elevation profile is useful. It is not a cliff everywhere, so a footprint
+  of medium size still gives sensible cut/fill values. The terrain is
+  mapterhorn (a keyless global DEM).
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Cut/fill volume + elevation profile</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.6.2/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.6.2/dist/onlymap.standalone.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map { display: block; height: 100vh; }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-112.11, 36.06]" zoom="13" pitch="50" bearing="0"
+          terrain="mapterhorn" validate>
+
+    <!-- `volume` is next to the distance and area modes. For those two
+         alone, with no terrain, see
+         examples/features/widgets/measure-distance-and-area.html.
+         `profile` is an ATTRIBUTE, not a mode or a button: when you close a
+         volume footprint, it also samples the elevation along the
+         footprint's perimeter. `density`, `swell` and `shrink` apply only
+         to volume. A `deadband` (m³) is also available: it sets small
+         values near h=0 to zero while you drag. This page does not set it,
+         because the footprint is large enough. -->
+    <om-widget type="measure" modes="distance area volume" profile units="metric"
+               density="1.6" swell="1.25" shrink="0.9" position="top-start"></om-widget>
+
+    <om-widget type="scale-bar" units="metric" position="bottom-start"></om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+</body>
+</html>

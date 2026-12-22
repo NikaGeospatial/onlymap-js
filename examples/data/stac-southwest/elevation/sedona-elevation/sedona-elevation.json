@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "sedona-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -111.93,
+    34.74,
+    -111.61,
+    35.0
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -111.93,
+          34.74
+        ],
+        [
+          -111.61,
+          34.74
+        ],
+        [
+          -111.61,
+          35.0
+        ],
+        [
+          -111.93,
+          35.0
+        ],
+        [
+          -111.93,
+          34.74
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Sedona elevation",
+    "gsd": 114,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./sedona-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

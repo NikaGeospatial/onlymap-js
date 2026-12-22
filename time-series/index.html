@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time series — OnlyMapJS</title>
+<meta name="description" content="Step through one month of USGS earthquakes. A custom slider widget controls a GPU filter.">
+<link rel="canonical" href="https://onlymap.nikaplanet.com/time-series/">
+<link rel="icon" href="../brand/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnlyMapJS">
+<meta property="og:title" content="Time series — OnlyMapJS">
+<meta property="og:description" content="Step through one month of USGS earthquakes. A custom slider widget controls a GPU filter.">
+<meta property="og:url" content="https://onlymap.nikaplanet.com/time-series/">
+<meta property="og:image" content="https://onlymap.nikaplanet.com/thumbs/time-series.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time series — OnlyMapJS">
+<meta name="twitter:description" content="Step through one month of USGS earthquakes. A custom slider widget controls a GPU filter.">
+<meta name="twitter:image" content="https://onlymap.nikaplanet.com/thumbs/time-series.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"OnlyMapJS","item":"https://onlymap.nikaplanet.com/"},{"@type":"ListItem","position":2,"name":"Time series"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}
+:root[data-theme="light"]{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+*{box-sizing:border-box}
+/* Both filters (gallery cards, sidebar items) work by setting .hidden. The UA
+   rule for [hidden] lives at UA origin, so ANY author display rule outranks
+   it — .card{display:block} alone silently defeated the gallery search. */
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 "Space Grotesk",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--h:53px}
+/* Fixed, not absolute — no repaint on scroll. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;background:var(--wash)}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;z-index:99;background:var(--card);border:1px solid var(--accent);border-radius:0 0 8px 0;padding:9px 15px}
+.skip:focus{left:0}
+header{position:sticky;top:0;z-index:30;height:var(--h);border-bottom:1px solid var(--line);background:var(--bg);padding:0 18px;display:flex;gap:14px;align-items:center}
+/* The wordmark is wrapped in <b> on purpose: bare text nodes become anonymous
+   flex items, so the gap would space out "Only | Map | JS". */
+header .brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-size:17.5px;color:inherit;text-decoration:none}
+header .brand b{font-weight:inherit}
+header .brand span{color:var(--accent)}
+/* The source art has NO alpha — its rounded corners are filled black. Clipping
+   at the artwork's own ~22% radius is what hides them. */
+header .brand img{border-radius:22%;flex:0 0 auto}
+/* Live badge — shields re-queries GitHub, so it is not baked at build time.
+   Reserved width/height so it cannot shift the header as it loads. */
+header .ver{display:inline-flex;flex:0 0 auto;line-height:0}
+header .ver img{display:block;height:20px;width:auto}
+header a:not(.brand){font-size:15px;text-decoration:none}
+header a:not(.brand):hover{text-decoration:underline}
+
+/* --- shell: sticky sidebar + fluid main --- */
+.layout{display:flex;align-items:flex-start}
+#sidebar{position:sticky;top:var(--h);flex:0 0 292px;width:292px;height:calc(100vh - var(--h));overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--bg);padding:13px 11px 48px}
+main{flex:1;min-width:0;max-width:1180px;margin:0 auto;padding:26px 30px 90px}
+
+/* --- sidebar nav --- */
+/* Tier switch. Both segments start pressed — the default is the WHOLE tree,
+   and the control narrows it rather than choosing between two halves. */
+.tier{display:flex;margin:7px 1px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tier button{flex:1;border:0;border-radius:0;background:none;padding:6px 8px;font-size:13.5px;color:var(--muted)}
+.tier button+button{border-left:1px solid var(--line)}
+.tier button:hover{background:var(--hover);color:var(--fg)}
+.tier button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
+#navq{width:100%;max-width:none;margin:0 0 10px;font-size:14.5px;padding:7px 10px}
+.nav-group{margin:0 0 4px}
+.nav-sep{border:0;border-top:1px solid var(--line);margin:12px 8px 0}
+/* Tier heading, and a link to that tier's section on the gallery. Same rule as
+   the category headings: styled as a heading, since the site-wide
+   a{color:accent} would otherwise light up every label in the tree. */
+.nav-phase{display:block;font:12px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin:13px 8px 7px;padding:3px 0;text-decoration:none}
+a.nav-phase:hover{color:var(--accent)}
+/* The tree is always fully expanded — every example is one scroll away, never
+   one click away. Category headings stick to the top of the scroll box so the
+   reader keeps their place in a ~60-row list. */
+#sidebar .nav-cat{margin:0}
+/* The heading is a link to the gallery's section anchor, so a category is
+   reachable as a wall of cards from anywhere. Styled as a heading, not as a
+   link — the site-wide a{color:accent} rule would otherwise make twelve
+   headings compete with the current-page marker. */
+#sidebar .nav-cat-h{position:sticky;top:-1px;z-index:1;display:block;background:var(--bg);margin:0;padding:5px 8px;border-radius:6px;font-size:14.5px;font-weight:600;color:var(--fg);text-decoration:none}
+#sidebar a.nav-cat-h:hover{background:var(--hover);color:var(--accent)}
+#sidebar ul{list-style:none;margin:1px 0 5px;padding:0 0 0 13px;border-left:1px solid var(--line)}
+#sidebar a.item,#sidebar a.top{display:block;padding:4.5px 9px;border-radius:6px;font-size:14.5px;line-height:1.35;color:var(--muted);text-decoration:none}
+#sidebar a.top{font-weight:600;color:var(--fg)}
+#sidebar a.item:hover,#sidebar a.top:hover{background:var(--hover);color:var(--fg)}
+#sidebar a[aria-current=page]{background:var(--hover);color:var(--accent);font-weight:600;box-shadow:inset 2.5px 0 0 var(--brand)}
+#sidebar .navempty{color:var(--muted);font-size:14px;padding:10px 9px}
+
+/* --- theme switch (3-state: light / dark / follow the OS) --- */
+/* flex-shrink:0 is load-bearing — the header is a flex row, and without it a
+   narrow viewport squeezes this box while overflow:hidden silently clips the
+   third button off the end. */
+.theme{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.theme button{flex:0 0 auto;border:0;border-radius:0;background:none;padding:6px 9px;color:var(--muted);line-height:0;display:inline-flex}
+.theme button+button{border-left:1px solid var(--line)}
+.theme button:hover{background:var(--hover);color:var(--fg)}
+.theme button[aria-pressed=true]{background:var(--hover);color:var(--accent)}
+/* A handle on the sidebar's own edge rather than a control in the header —
+   it sits where the thing it moves is. Fixed, so it holds its place while the
+   tree scrolls, and it rides the edge from 292px to the margin as the column
+   collapses. */
+#navtoggle{position:fixed;top:calc(var(--h) + 14px);left:calc(292px - 7px);z-index:28;
+  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;
+  border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);
+  box-shadow:0 2px 10px var(--scrim);transition:left .18s,color .15s}
+#navtoggle:hover{color:var(--accent);border-color:var(--brand)}
+body.nav-collapsed #navtoggle{left:14px}
+#scrim{position:fixed;inset:var(--h) 0 0;z-index:25;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .18s}
+
+/* Under 900px the sidebar becomes an overlay drawer — a 264px fixed column
+   plus a 728px iframe does not fit a phone, and squeezing both is worse than
+   hiding one. */
+@media(max-width:900px){
+  /* Below 900px the same button drives an overlay drawer instead. */
+  #sidebar{position:fixed;top:var(--h);left:0;z-index:26;width:290px;flex-basis:290px;transform:translateX(-100%);transition:transform .18s;box-shadow:0 10px 40px var(--scrim)}
+  body.nav-open #sidebar{transform:none}
+  #navtoggle{left:14px}
+  body.nav-open #navtoggle{left:calc(290px - 7px)}
+  body.nav-open #scrim{opacity:1;pointer-events:auto}
+  main{padding:22px 18px 80px}
+  header .ver{display:none}
+}
+/* The header links duplicate the sidebar's Resources block — drop them first
+   when space runs out, rather than letting the brand or the theme switch go. */
+@media(max-width:560px){header a:not(.brand){display:none}}
+@media(min-width:901px){
+  #scrim{display:none}
+  /* flex-basis AND width — the sidebar sets both, so one alone leaves a stripe. */
+  body.nav-collapsed #sidebar{flex-basis:0;width:0;padding-left:0;padding-right:0;border-right:0;overflow:hidden}
+  body.nav-collapsed #sidebar>*{display:none}
+}
+@media(prefers-reduced-motion:reduce){#sidebar,#scrim,.card{transition:none}}
+
+/* --- content --- */
+h1{font-size:31px;font-weight:600;letter-spacing:-.028em;margin:0 0 7px}
+/* Parent-brand provenance, not advertising: the Nika wordmark plus a mono
+   descriptor, the pattern NIKA's own system prescribes for metadata. The dot
+   is #eba941 — the same amber as --brand, straight off NIKA's favicon. */
+/* First in the header, one rule ahead of the OnlyMapJS logo: the parent brand
+   reads as the thing the product sits under, not as a badge hung off it.
+   Higher specificity than the header's own link rule, which would otherwise
+   reset the tracking. */
+header a.nika{flex:0 0 auto;border-right:1px solid var(--line);padding-right:13px;margin-right:1px;font-size:15px;letter-spacing:.06em}
+header a.nika:hover{color:var(--accent);text-decoration:none}
+/* The wordmark, copied value-for-value from nika-site's own
+   components/ui/wordmark.tsx — Space Grotesk 600 / 15px / +0.06em, 4px gap,
+   and a 5px dot nudged up 2px so it sits on the cap line, not the baseline. */
+.nika{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--fg);text-decoration:none;white-space:nowrap}
+/* The dot follows the theme the way NIKA's own --accent does: lime on dark,
+   brass on light. The light value is #eba941, which is both this site's
+   --brand and the dot colour in NIKA's favicon.svg. */
+.nika i{width:5px;height:5px;border-radius:50%;background:var(--nika);display:inline-block;margin-bottom:2px;flex:0 0 auto}
+.site-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:64px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
+.site-foot a.out{margin-left:auto;font-size:13.5px}
+/* Not decorative: the 560px rule drops every header link, so on a phone
+   this is the only way left to reach a person. */
+.site-foot a.foot-help{font-size:13.5px}
+img.banner{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 18px}
+h2,h3{letter-spacing:-.015em}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+p.lede.intro{max-width:none}
+input[type=search]{flex:1;min-width:180px;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;font-size:15.5px;padding:8px 12px;outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+h2.cat{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 12px;font-weight:600}
+/* A rule cannot compete with a grid of full-colour thumbnails, so a tier
+   header is a PLATE: its own tinted band, full column width, amber edge. The
+   cards are var(--card) — the band is var(--hover), which is what stops it
+   reading as one more card. */
+section.phase{margin-top:58px}
+section.phase:first-of-type{margin-top:30px}
+.phase-head{margin:0 0 26px;padding:20px 24px 22px;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:0 12px 12px 0;background:var(--hover)}
+.phase-head .kicker{margin:0 0 9px;font:11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+.phase-head h2{font-size:34px;font-weight:700;letter-spacing:-.032em;margin:0 0 7px}
+.phase-head p.lede{margin:0}
+/* Deep links (/#examples, /#terrain-3d) land under the sticky header without
+   this — the browser scrolls the target to y=0, which the header covers. */
+section[id]{scroll-margin-top:calc(var(--h) + 14px)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .shot{aspect-ratio:16/10;background:linear-gradient(135deg,var(--line),var(--card));display:block;width:100%;object-fit:cover}
+span.shot{display:flex;align-items:center;justify-content:center;color:var(--muted);font:12px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;padding:0 12px}
+span.shot::after{content:attr(data-placeholder) " — no screenshot yet"}
+.card .body{padding:11px 13px}
+.card h3{font-size:16px;margin:0 0 3px}
+.card p{font-size:14px;color:var(--muted);margin:0}
+.frame{width:100%;height:728px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* Cross-link to a sibling page, above the demo. Reads as a signpost rather
+   than a banner — an accent edge and the card background, no fill. */
+p.related{margin:0 0 12px;padding:9px 13px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;background:var(--card);font-size:14.5px}
+p.related a{text-decoration:none;font-weight:600}
+p.related a:hover{text-decoration:underline}
+.row{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+button,.btn{background:var(--card);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:14.5px;padding:7px 13px;border-radius:7px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--brand);color:var(--accent)}
+button.ok,button.ok:hover{border-color:var(--ok);color:var(--ok)}
+button:disabled,button:disabled:hover{opacity:.5;cursor:default;border-color:var(--line);color:var(--fg)}
+/* HTML | React switch for the source panel — the sidebar's tier control, reused. */
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lang button{border:0;border-radius:0;background:none;padding:7px 13px;color:var(--muted)}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button:hover{background:var(--hover);color:var(--fg)}
+.lang button[aria-selected=true]{background:var(--hover);color:var(--accent);font-weight:600}
+.react-none{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;font-size:15px}
+.react-none p{margin:0 0 6px}
+.react-none p:last-child{margin:0;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+pre code{font:inherit;background:none;padding:0}
+/* highlight.js token colours, mapped to theme variables rather than one of its
+   stock stylesheets: those are single-mode, and this site's code background
+   flips with the theme switch. Anything unmapped inherits --fg, so a token we
+   never styled stays readable instead of vanishing. */
+.hljs-comment,.hljs-quote{color:var(--syn-comment);font-style:italic}
+.hljs-tag,.hljs-name,.hljs-selector-tag,.hljs-keyword,.hljs-doctag{color:var(--syn-tag)}
+.hljs-attr,.hljs-attribute,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-id{color:var(--syn-attr)}
+.hljs-string,.hljs-meta .hljs-string{color:var(--syn-str)}
+.hljs-number,.hljs-literal,.hljs-built_in,.hljs-title,.hljs-title.function_{color:var(--syn-lit)}
+nav.pager{display:flex;justify-content:space-between;margin-top:34px;gap:12px;font-size:15px}
+.empty{color:var(--muted);padding:30px 0}</style>
+<script>try{var t=localStorage.getItem("om-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init("phc_r5on8xhfZztB89PBu8rK5fcN9xsAm7FbmCBFgGXC59dk",{
+  api_host:"https://us.i.posthog.com",
+  defaults:"2026-05-30",
+  cookieless_mode:"always",
+  autocapture:false,
+  capture_pageview:false,
+  capture_pageleave:true,
+  person_profiles:"never"
+});
+// Manual, because init()'s automatic pageview would fire before register().
+posthog.register({"page_kind":"demo","slug":"time-series","phase":"features","category":"interaction"});
+posthog.capture("$pageview");
+</script>
+<script>
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest&&ev.target.closest("a[href],button");
+  if(!t)return;
+  if(t.id==="copy-src")return posthog.capture("copy_source");
+  if(t.id==="copy-agent")return posthog.capture("copy_agent");
+  if(t.tagName!=="A")return;
+  var u;try{u=new URL(t.href,location.href)}catch(e){return}
+  if(u.host===location.host&&u.pathname.indexOf("/examples/")===0)return posthog.capture("open_fullscreen");
+  // /blob/ is this example's file, not the header's repo link or release badge.
+  if(u.host==="github.com"&&u.pathname.indexOf("/blob/")>0)return posthog.capture("view_source_github");
+  if(u.host!==location.host)posthog.capture("outbound_link_clicked",{host:u.host,href:u.href});
+},true);
+// #navq is the sidebar filter, #q the gallery's own.
+["navq","q"].forEach(function(id){
+  var b=document.getElementById(id),timer;
+  if(!b)return;
+  b.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){
+    var q=b.value.trim();
+    if(q.length>2)posthog.capture("gallery_filtered",{query:q.slice(0,60),where:id});
+  },900)});
+});
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="nika hdr" href="https://nikaplanet.com" title="Built by NIKA">NIKA<i></i></a>
+  <a class="brand" href="../"><img src="../brand/logo.webp" alt="" width="28" height="28"><b>Only<span>Map</span>JS</b></a>
+  <a class="ver" href="https://github.com/NikaGeospatial/onlymap-js/releases/latest" title="Latest release on GitHub"><img src="https://img.shields.io/github/v/release/NikaGeospatial/onlymap-js?style=flat-square&amp;label=release&amp;color=eba941&amp;labelColor=3a2a44" alt="Latest release" width="104" height="20" loading="lazy"></a>
+  <span style="flex:1"></span>
+  <div class="theme" role="group" aria-label="Colour theme">
+    <button data-theme-set="light" title="Light" aria-label="Light theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path stroke-linecap="round" d="M8 .9v1.8M8 13.3v1.8M.9 8h1.8M13.3 8h1.8M2.9 2.9l1.3 1.3M11.8 11.8l1.3 1.3M13.1 2.9l-1.3 1.3M4.2 11.8l-1.3 1.3"/></svg></button>
+    <button data-theme-set="dark" title="Dark" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linejoin="round" d="M13.4 9.7A5.8 5.8 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1Z"/></svg></button>
+    <button data-theme-set="system" title="Match the system" aria-label="Match the system theme" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.4"/><path stroke-linecap="round" d="M5.5 14h5"/></svg></button>
+  </div>
+  <a href="https://discord.gg/bDXEGvtjCv">Discord</a>
+  <a href="https://github.com/NikaGeospatial/onlymap-js">GitHub</a>
+  <a href="https://docs.nikaplanet.com/onlymap/overview">Docs</a>
+</header>
+<button id="navtoggle" aria-label="Toggle navigation" aria-expanded="true" aria-controls="sidebar" title="Toggle navigation"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M6.4 2.75v10.5"/><rect x="1.75" y="2.75" width="4.65" height="10.5" rx="2" fill="currentColor" stroke="none" opacity=".3"/></svg></button>
+<div class="layout">
+<aside id="sidebar" aria-label="Examples" data-phase="features">
+  <input type="search" id="navq" placeholder="Search examples…" autocomplete="off" aria-label="Search examples">
+  <nav id="navtree">
+    <a class="top" href="../">OnlyMapJS Gallery</a>
+    <div class="tier" role="group" aria-label="Filter by tier">
+      <button type="button" data-tier="features" aria-pressed="true">Features</button>
+      <button type="button" data-tier="examples" aria-pressed="true">Examples</button>
+      <button type="button" data-tier="integrations" aria-pressed="true">Integrations</button>
+    </div>
+    <div class="nav-group" data-phase="features">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#features">Features</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#getting-started">Getting started</a>
+        <ul>
+        <li><a class="item" href="../display-a-map/" data-hay="display a map the smallest complete onlymapjs page: one map element, one layer and inline data. set the camera with center, zoom, pitch and bearing. getting started hello world getting started quickstart minimal camera pitch bearing first map">Display a map</a></li>
+        <li><a class="item" href="../choose-a-basemap/" data-hay="choose a basemap change between free maplibre basemap presets while the map runs. the layers and the camera stay the same. getting started base map background map positron dark mode satellite osm style tiles">Choose a basemap</a></li>
+        <li><a class="item" href="../build-with-an-ai-agent/" data-hay="build with an ai agent use claude code, codex, cursor or a different agent. click copy for your agent on an example. then ask the agent to build your own map. getting started ai llm claude chatgpt codex cursor agent prompt">Build with an AI agent</a></li>
+        <li><a class="item" href="../compare-with-maplibre/" data-hay="compare with maplibre what onlymapjs adds to maplibre gl js, checked against the maplibre documentation: projections, bathymetry, data formats, 3d, print and testing. getting started maplibre mapbox comparison alternatives features vs">Compare with MapLibre</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#layers">Layers</a>
+        <ul>
+        <li><a class="item" href="../add-scatterplot-points/" data-hay="add scatterplot points draw scatterplotlayer points from a json file. the size shows population on a sqrt scale. the colour shows the category. layers points circles dots markers bubble map proportional symbols">Add scatterplot points</a></li>
+        <li><a class="item" href="../cluster-points/" data-hay="cluster points show 20,000 power plants with cluster="true". each bubble shows a count and the most common fuel. bubbles split as you zoom. click one to expand it. layers clustering marker clustering supercluster aggregation power plants dense points">Cluster points</a></li>
+        <li><a class="item" href="../create-a-choropleth/" data-hay="create a choropleth colour real country boundaries by gdp per capita with geojsonlayer. a threshold scale gives the legend its classes. layers thematic map polygons countries classification colour scale statistics geojson">Create a choropleth</a></li>
+        <li><a class="item" href="../draw-arcs-and-paths/" data-hay="draw arcs and paths show the same five journeys two times. pathlayer follows the real road route. arclayer draws a curve between the two endpoints. layers lines flows routes origin destination od connections great circle">Draw arcs and paths</a></li>
+        <li><a class="item" href="../animate-trips/" data-hay="animate trips move 48 vehicles at the same time with tripslayer. each vehicle has its own start time, so traffic increases and decreases naturally. layers animation vehicles traffic movement trajectories gps tracks flows">Animate trips</a></li>
+        <li><a class="item" href="../create-a-heatmap/" data-hay="create a heatmap heatmaplayer turns thousands of points into a density surface. a weight makes one large event count more than many small ones. layers density kernel density hotspots kde intensity">Create a heatmap</a></li>
+        <li><a class="item" href="../bin-points-into-hexagons/" data-hay="bin points into hexagons hexagonlayer puts points into hexagons and counts them. colour and height both show the count. you can click a hexagon. layers hexbin aggregation density 3d bars binning extrusion">Bin points into hexagons</a></li>
+        <li><a class="item" href="../add-icons-and-labels/" data-hay="add icons and labels mark places with iconlayer icons from one image atlas. then name them with textlayer. a filter labels only the largest cities. layers markers pins symbols sprites text labels poi">Add icons and labels</a></li>
+        <li><a class="item" href="../label-many-features/" data-hay="label many features popuplayer draws a webgl label on each earthquake of magnitude 5 or more. a heat map of all 1,960 earthquakes is below. layers labels badges callouts annotations earthquakes dense labels">Label many features</a></li>
+        <li><a class="item" href="../aggregate-by-h3-cells/" data-hay="aggregate by h3 cells h3hexagonlayer draws data from a column of h3 cell ids: 45 years of cyclone tracks. h3clusterlayer joins cells into outlines. layers h3 uber h3 hexagons hex grid binning hurricanes spatial index">Aggregate by H3 cells</a></li>
+        <li><a class="item" href="../draw-spatial-index-cells/" data-hay="draw spatial index cells s2layer, geohashlayer, quadkeylayer and a5layer draw cells from a column of ids. the map groups the same power stations in four ways. layers s2 geohash quadkey a5 dggs grid cells spatial index">Draw spatial index cells</a></li>
+        <li><a class="item" href="../draw-3d-columns/" data-hay="draw 3d columns put a columnlayer bar on each power station. the height shows capacity and the colour shows fuel. gridcelllayer draws square cells instead. layers bar chart 3d bars extrusion columns energy power plants">Draw 3D columns</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#rasters">Rasters &amp; tiles</a>
+        <ul>
+        <li><a class="item" href="../overlay-an-image/" data-hay="overlay an image put one georeferenced image on the map with bitmaplayer. you give an image and a bounds box. you give no data rows. rasters &amp; tiles image overlay georeference bitmap picture historic map png jpeg">Overlay an image</a></li>
+        <li><a class="item" href="../add-a-raster-tile-layer/" data-hay="add a raster tile layer tilelayer uses a {z}/{x}/{y} url template to draw nasa satellite imagery. you can show, hide, fade and stack the layer. rasters &amp; tiles xyz slippy map satellite imagery raster tms nasa gibs wmts">Add a raster tile layer</a></li>
+        <li><a class="item" href="../add-a-wms-layer/" data-hay="add a wms layer a raster tilelayer gets each tile from a wms. a time slider steps through nasa daily satellite imagery. a second wms uses epsg:4326. rasters &amp; tiles wms ogc getmap wms-t time satellite imagery qgis epsg:4326 web map service">Add a WMS layer</a></li>
+        <li><a class="item" href="../add-a-national-grid-wmts/" data-hay="add a national grid wmts draw a wmts that uses a national grid. the swisstopo map and aerial imagery in swiss lv95 show on a web mercator map. rasters &amp; tiles wmts ogc tile matrix set swisstopo switzerland lv95 epsg:2056 national grid crs qgis aerial orthophoto">Add a national grid WMTS</a></li>
+        <li><a class="item" href="../add-vector-tiles/" data-hay="add vector tiles mvtlayer turns vector tiles into geometry that your own accessors style. the map shows openstreetmap data for venice with no basemap. rasters &amp; tiles mvt pbf mapbox vector tiles openstreetmap osm tiles">Add vector tiles</a></li>
+        <li><a class="item" href="../display-a-geotiff/" data-hay="display a geotiff coglayer loads a cloud-optimized geotiff in parts with range requests. recolour grand canyon elevation on the gpu and click to read a pixel. rasters &amp; tiles cog geotiff tiff raster dem elevation range requests colormap">Display a GeoTIFF</a></li>
+        <li><a class="item" href="../compute-a-vegetation-index/" data-hay="compute a vegetation index do band math on a cog. index="vari" or your own expr calculates one value per pixel from the bands. the map colours it like a single band. rasters &amp; tiles band math ndvi vari vegetation index index expr multispectral sentinel-2 cog geotiff raster">Compute a vegetation index</a></li>
+        <li><a class="item" href="../place-a-drone-photo/" data-hay="place a drone photo imageoverlay reads gps, altitude and gimbal angles from the exif and xmp of a drone jpeg. then it draws the photo on its ground footprint. rasters &amp; tiles drone uav dji exif aerial photo georeference">Place a drone photo</a></li>
+        <li><a class="item" href="../shade-your-own-dem/" data-hay="shade your own dem one shading attribute makes relief from your own geotiff. the shading multiplies onto a colormap, so one layer gives coloured terrain. rasters &amp; tiles hillshade geotiff dem relief elevation colormap">Shade your own DEM</a></li>
+        <li><a class="item" href="../slice-a-zarr-cube/" data-hay="slice a zarr cube zarrlayer draws one 2d slice of a chunked n-dimensional array. change select to step through forecast times, and click to read a cell. rasters &amp; tiles zarr netcdf climate weather forecast datacube multidimensional">Slice a Zarr cube</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#terrain-3d">3D, terrain &amp; lighting</a>
+        <ul>
+        <li><a class="item" href="../place-a-3d-model/" data-hay="place a 3d model put a gltf or glb model at map coordinates with scenegraphlayer. one file gives one model for each row. you do not need three.js. 3d, terrain &amp; lighting gltf glb 3d model scenegraph mesh object">Place a 3D model</a></li>
+        <li><a class="item" href="../load-a-cityjson-model/" data-hay="load a cityjson model load 3d buildings from a cityjson city model. show real lod 2.2 roof surfaces with solidpolygonlayer and full3d, or show extruded footprints. 3d, terrain &amp; lighting 3d buildings citygml digital twin lod2 3dbag plateau roofs">Load a CityJSON model</a></li>
+        <li><a class="item" href="../inspect-a-bim-model/" data-hay="inspect a bim model bimlayer loads .ifc models in the browser with the ifc-loader widget. select an element, isolate or ghost the others, and test two models for clashes. 3d, terrain &amp; lighting bim ifc building information architecture construction aec digital twin">Inspect a BIM model</a></li>
+        <li><a class="item" href="../render-a-point-cloud/" data-hay="render a point cloud pointcloudlayer draws rows that have a z value: 24,336 elevation samples of the matterhorn. size is in pixels and colour shows height. 3d, terrain &amp; lighting lidar las 3d points point cloud elevation survey">Render a point cloud</a></li>
+        <li><a class="item" href="../light-the-scene/" data-hay="light the scene light extruded buildings with lighting presets and lighting-* values. lighting-sun-date puts the sun where it is on a given date. 3d, terrain &amp; lighting lighting shadows sun position 3d buildings extrusion daylight">Light the scene</a></li>
+        <li><a class="item" href="../google-3d-tiles/" data-hay="google photorealistic 3d tiles show google photorealistic 3d tiles with tile3dlayer. you need a map tiles api key that is restricted to browsers. 3d, terrain &amp; lighting photorealistic 3d tiles digital twin cesium buildings 3d city">Google Photorealistic 3D Tiles</a></li>
+        <li><a class="item" href="../add-terrain/" data-hay="add terrain show real terrain from a dem that needs no key. geographic layers follow the terrain surface automatically. 3d, terrain &amp; lighting 3d elevation dem mountains relief hillshade terrain">Add terrain</a></li>
+        <li><a class="item" href="../dive-the-seafloor/" data-hay="dive the seafloor move down into monterey canyon. the camera stops above the seafloor. a multibeam survey shows above a regional grid, and colour shows the slope. 3d, terrain &amp; lighting bathymetry ocean underwater seabed marine depth multibeam">Dive the seafloor</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#stories">Stories &amp; animation</a>
+        <ul>
+        <li><a class="item" href="../build-a-map-story/" data-hay="build a map story make a map into a guided tour. steps send actions on a timeline. you can play, pause and move through the story. stories &amp; animation storytelling story map scrollytelling tour presentation narrative animation">Build a map story</a></li>
+        <li><a class="item" href="../google-3d-flyby/" data-hay="google 3d tiles flyby story move a camera across photorealistic 3d tiles in a scripted story. a player and a timeline slider control the story. stories &amp; animation photorealistic 3d tiles flythrough drone camera path video cinematic">Google 3D Tiles flyby story</a></li>
+        <li><a class="item" href="../shift-basemaps/" data-hay="shift basemaps on a timeline change maptiler basemap styles from a story timeline while the map runs. the layers and the camera stay the same. stories &amp; animation maptiler basemap style switch story animation">Shift basemaps on a timeline</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartograph">Print &amp; cartographs</a>
+        <ul>
+        <li><a class="item" href="../design-a-print-sheet/" data-hay="design a print sheet — onlymapjs cartograph an a3 survey sheet for print, made in html. it has a live map, a locator map, a legend, a graticule, a scale bar and a north arrow. export a 300 dpi png. print &amp; cartographs print cartography layout pdf map sheet legend north arrow">Design a print sheet — OnlyMapJS cartograph</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#sources">Sources</a>
+        <ul>
+        <li><a class="item" href="../load-a-file/" data-hay="load a file read geojson, csv, shapefile, kml and gpx with one data attribute. the file extension selects the parser. nothing else changes. sources geojson csv shapefile kml gpx file formats import upload">Load a file</a></li>
+        <li><a class="item" href="../browse-a-stac-catalog/" data-hay="browse a stac catalog set data to a stac catalog.json and the map draws each item's footprint. a sidebar lists the items in view: toggle a footprint or add its image. sources stac catalog collection item stac-geoparquet footprints imagery cog geotiff offline local sentinel-2 landsat">Browse a STAC catalog</a></li>
+        <li><a class="item" href="../extend-the-data-layer/" data-hay="extend the data layer add a format that the map does not include with registerformat. decode a live socket feed with registersource. sources plugin custom format parser websocket decoder extensibility">Extend the data layer</a></li>
+        <li><a class="item" href="../load-columnar-data/" data-hay="load columnar data load an apache arrow file with a geoarrow geometry column, and csv, shapefile and kml files, on one map. the layer reads columns, not row objects. sources arrow apache arrow geoarrow parquet big data csv shapefile kml">Load columnar data</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#styling">Styling</a>
+        <ul>
+        <li><a class="item" href="../color-and-size-by-data/" data-hay="colour and size by data colour 243 cities in four ways with scale(): sequential, threshold and diverging colour ramps, categories, and sqrt sizes. styling data driven styling colour ramp color scale graduated symbols legend categorical">Colour and size by data</a></li>
+        <li><a class="item" href="../apply-a-print-finish/" data-hay="apply a print finish add print finishes as markup. change named presets with the effects widget. each preset shows the list of operations that it uses. styling effects post-processing paper texture vintage style">Apply a print finish</a></li>
+        <li><a class="item" href="../write-accessor-scripts/" data-hay="write accessor scripts put accessors together in a script type="om/accessors" block. add js to use full javascript for lookup tables and text operations. styling javascript expressions accessors custom logic lookup code">Write accessor scripts</a></li>
+        <li><a class="item" href="../shade-the-terrain/" data-hay="shade the terrain show shaded relief from global dem tiles that need no key, on a flat map. use up to four suns. a print finish also changes the terrain. styling hillshade relief shaded relief dem cartography mountains">Shade the terrain</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#interaction">Interaction</a>
+        <ul>
+        <li><a class="item" href="../filter-on-the-gpu/" data-hay="filter on the gpu filter 21,337 points live with filter-field and filter-range. datafilterextension removes rows in the shader, so ctx.stats always agrees with the map. interaction filter range slider query performance gpu">Filter on the GPU</a></li>
+        <li><a class="item" href="../emit-and-register-actions/" data-hay="emit and register actions send one custom action from a behavior, a data-emit button and ctx.emit. registeraction defines the name and the payload one time. interaction events custom actions api buttons interaction callbacks">Emit and register actions</a></li>
+        <li><a class="item" href="../undo-and-redo/" data-hay="undo and redo undo layer toggles, filters, basemap changes and drawings, and watch each step in a history panel. click a step to go back to it. interaction history undo redo ctrl-z editing">Undo and redo</a></li>
+        <li><a class="item" href="../routing-and-tracking/" data-hay="routing &amp; tracking draw a styled route from a linestring with the route layer. move a tracking marker smoothly between position fixes. both become plain deck.gl layers. interaction route directions navigation gps tracking vehicle">Routing &amp; Tracking</a></li>
+        <li><a class="item" href="../compute-a-route/" data-hay="compute a route click two points. a registered routingprovider gets the road route from osrm. the click handler only sets the origin and destination attributes. interaction routing directions osrm navigation driving a to b">Compute a Route</a></li>
+        <li><a class="item" href="../time-series/" data-hay="time series step through one month of usgs earthquakes. a custom slider widget controls a gpu filter. interaction temporal animation timeline slider earthquakes playback date filter" aria-current="page">Time series</a></li>
+        <li><a class="item" href="../wire-up-behaviors-and-overlays/" data-hay="wire up behaviors and overlays click a neighborhood to show a popup. hover over a bike rack to show a tooltip. filter the points with a slider. you write no script. interaction popup tooltip click hover interaction events info window">Wire up behaviors and overlays</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#widgets">Widgets</a>
+        <ul>
+        <li><a class="item" href="../add-widgets/" data-hay="add widgets add a legend, zoom controls, a scale bar and a live vega-lite chart. you write no script. widgets legend ui controls chart vega dashboard scale bar">Add widgets</a></li>
+        <li><a class="item" href="../use-responsive-widget-manager/" data-hay="use the responsive widget manager put widgets in eight named positions. on narrow screens, widgets stack, group together and move into drawers. widgets mobile responsive layout ui drawer small screens">Use the responsive widget manager</a></li>
+        <li><a class="item" href="../pick-a-basemap/" data-hay="pick a basemap pick the basemap from a gallery of pictures. the picker sits in a corner of the widget layout, and a button of your own can open it. widgets basemap base map picker gallery thumbnail switcher style mobile bottom sheet">Pick a basemap</a></li>
+        <li><a class="item" href="../basemap-grid-in-a-panel/" data-hay="basemap grid in a panel put the basemap picker's grid in a panel of your own, such as a settings sidebar, instead of a corner of the map. widgets basemap base map picker gallery grid embed sidebar settings panel thumbnail">Basemap grid in a panel</a></li>
+        <li><a class="item" href="../measure-distance-and-area/" data-hay="measure distance and area measure distance and area on the map with the measure widget. it uses haversine lengths and spherical-excess areas. you can change the units. widgets measure ruler distance area geodesic tools">Measure distance and area</a></li>
+        <li><a class="item" href="../draw-manually/" data-hay="draw manually draw points, lines and polygons, then reshape, move or delete them. snap to existing shapes, lock a corner angle and export geojson. widgets sketch drawing digitize editing annotate geojson export polygon">Draw manually</a></li>
+        <li><a class="item" href="../annotate-a-site-plan/" data-hay="annotate a site plan add, move, re-word and delete text pins on terrain with the text and edit tools. every change is one undo step; a reload starts clean. widgets annotate annotation text pin label note markup callout om-pin editing undo playground">Annotate a site plan</a></li>
+        <li><a class="item" href="../build-your-own-edit-tools/" data-hay="build your own edit tools map.handles puts handles that you can drag on the map. the page builds four tools: extrude, rotate, resize a circle and move a valve on a line. widgets handles drag handle custom tool extrude rotate radius buffer gizmo editing drawing undo">Build your own edit tools</a></li>
+        <li><a class="item" href="../measure-cut-fill-volume/" data-hay="cut/fill volume + elevation profile measure cut and fill volume against real terrain, cell by cell, with a known error limit. use six base surfaces and a live elevation profile. widgets volume earthworks stockpile cut and fill terrain survey construction">Cut/fill volume + elevation profile</a></li>
+        <li><a class="item" href="../3d-snapping-cutting-tools/" data-hay="3d snapping &amp; cutting tools cut a bim model with a clip box. export the 3d content inside a drawn footprint as glb. snap drawing points to real wall corners. widgets snapping clip box section export glb bim cad">3D snapping &amp; cutting tools</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartography">cartography</a>
+        <ul>
+        <li><a class="item" href="../compose-an-atlas-plate/" data-hay="compose an atlas plate — onlymapjs an a3 atlas plate in albers equal area. it has warped shaded relief, curved river and range names, a coastal vignette and an svg export you can edit. cartography atlas print cartography albers relief labels map design">Compose an atlas plate — OnlyMapJS</a></li>
+        <li><a class="item" href="../map-data-in-a-national-grid/" data-hay="map data in a national grid map british national grid shapefiles and csv points on a standard basemap. or show them on a projected map with warped satellite imagery. cartography british national grid osgb epsg:27700 crs reprojection shapefile">Map data in a national grid</a></li>
+        <li><a class="item" href="../spin-a-globe/" data-hay="spin a globe turn a satellite globe and show great-circle routes from london. change between globe and mercator views while the map runs. globe support is a preview. cartography globe 3d globe earth great circle flights projection">Spin a globe</a></li>
+        <li><a class="item" href="../switch-the-projection/" data-hay="switch the projection change the whole map to albers, laea, a national grid or web mercator with one button. the camera stays. two singapore baselines show each error. cartography projection crs albers laea epsg equal area coordinate system">Switch the projection</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="examples">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#examples">Examples</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#transport-logistics">Transport &amp; logistics</a>
+        <ul>
+        <li><a class="item" href="../live-european-airspace/" data-hay="live european airspace track real aircraft over europe from a live ads-b websocket. iconlayer updates rows by key, flush groups updates and transitions animate them. transport &amp; logistics ads-b flights aircraft aviation real-time websocket planes">Live European airspace</a></li>
+        <li><a class="item" href="../bay-area-shipping/" data-hay="bay area shipping simulated ais ships move across san francisco bay from a websocket. rows update by key, flush groups updates, and the connection restarts automatically. transport &amp; logistics ais ships vessels maritime websocket real-time live data streaming">Bay Area shipping</a></li>
+        <li><a class="item" href="../delivery-riders/" data-hay="delivery riders three delivery riders move along real osrm road routes at the same time. each rider has its own tracking layer, route layer and progress bar. transport &amp; logistics fleet delivery couriers live tracking routes animation">Delivery Riders</a></li>
+        <li><a class="item" href="../san-francisco-last-mile/" data-hay="san francisco last mile track a fleet with polled telematics. a rest snapshot updates vehicle positions, and configuredata adds the bearer token. transport &amp; logistics fleet logistics delivery telematics polling rest api auth">San Francisco last mile</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#urban-planning">Urban planning</a>
+        <ul>
+        <li><a class="item" href="../utah-buildings/" data-hay="half a million buildings in utah show 500,000 real buildings from one 4.8 mb arrow file. colour shows footprint size and a gpu filter selects them. live values show speed and counts. urban planning big data large dataset performance 500k arrow buildings gpu">Half a million buildings in Utah</a></li>
+        <li><a class="item" href="../singapore-rail-growth/" data-hay="singapore rail network, 1987–2026 a year slider moves a filter-field range across geojsonlayer tracks and stations. the map shows 39 years of rail network growth. urban planning transit railway mrt history timeline urban planning">Singapore rail network, 1987–2026</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#climate-hazards">Climate &amp; hazards</a>
+        <ul>
+        <li><a class="item" href="../tornado-alley/" data-hay="tornado alley, 1950–2024 one filter-range on a scatterplotlayer controls the map, a ctx.stats casualty panel, a vega-lite histogram and undo. the data has 13,182 storms. climate &amp; hazards dashboard storms weather statistics histogram linked views analytics">Tornado Alley, 1950–2024</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="integrations">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#integrations">Integrations</a>
+      <div class="nav-cat">
+        <ul>
+        <li><a class="item" href="../onlymap-qgis-plugin/" data-hay="qgis2webmap plugin export a qgis map as an interactive onlymapjs web map with the qgis2webmap plugin. then publish the result on any web host. integrations qgis2web export gis desktop gis plugin publish web map">QGIS2WebMap Plugin</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="navempty" hidden>No match.</p>
+  </nav>
+</aside>
+<main id="main">
+
+<p style="font-size:14.5px;margin:0 0 4px"><a href="../">← OnlyMapJS Gallery</a> <span style="color:var(--muted)">/ Interaction</span></p>
+<h1>Time series</h1>
+<p class="lede">Step through one month of USGS earthquakes. A custom slider widget controls a GPU filter.</p>
+
+
+<iframe class="frame" src="../examples/features/interaction/time-series.html" title="Time series — live demo" loading="lazy"></iframe>
+<div class="row">
+  <div class="lang" role="tablist" aria-label="Source">
+    <button type="button" role="tab" id="tab-html" data-lang="html" aria-selected="true" aria-controls="src">HTML</button>
+    <button type="button" role="tab" id="tab-react" data-lang="react" aria-selected="false" aria-controls="src-react">React</button>
+  </div>
+  <button id="copy-src">Copy source</button>
+  <button id="copy-agent">Copy for your agent</button>
+  <a class="btn" href="../examples/features/interaction/time-series.html" target="_blank" rel="noopener">Open full screen ↗</a>
+  <a class="btn" href="https://github.com/NikaGeospatial/onlymap-js/blob/main/examples/features/interaction/time-series.html">View source ↗</a>
+</div>
+<pre id="src" role="tabpanel" aria-labelledby="tab-html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!--
+  A time filter is a usual filter on a field that holds a date. For a
+  filter that does not move, use the built-in widget with no script:
+  type="filter" with format="date" shows its handles as dates. For date
+  labels in other places, use get-text="formatDate($time, 'datetime', 'UTC')".
+  Write a widget script only when the control must MOVE. Here, the playback
+  controller moves a two-handle window across the month. It emits the same
+  public filter-layer action. deck.gl applies the window on the GPU, and
+  ctx.stats reads the same filter. So the map and the statistics always
+  agree.
+
+  The map shows one month of USGS M2.5+ earthquakes. The data is a fixed
+  copy of the official feed from 2026-07-24. Press Play on the timeline to
+  move the window through the month. You can also drag it.
+--&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;title&gt;OnlyMapJS — Time series example&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" /&gt;
+  &lt;script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map { display: block; height: 100vh; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;om-map center="[12, 18]" zoom="1.35" basemap="positron"&gt;
+
+    &lt;om-layer id="earthquakes" type="GeoJsonLayer"
+              data="../../data/usgs-earthquakes-month.geojson"
+              label="M2.5+ earthquakes" color="#dc2626"
+              get-fill-color="scale($mag, sequential, ['#fde68a', '#dc2626'], domain=[2.5, 7.5])"
+              get-point-radius="scale($mag, sqrt, [3, 22], domain=[2.5, 7.5])"
+              point-radius-units="pixels" point-radius-min-pixels="3"
+              opacity="0.82" filled stroked="false" pickable visible="false"
+              filter-field="time" filter-range="[0, 9999999999999]"&gt;&lt;/om-layer&gt;
+
+    &lt;om-widget id="magnitude-legend" type="legend" title="Magnitude" position="top-right"
+               style="display:none;" aria-hidden="true"&gt;&lt;/om-widget&gt;
+
+    &lt;om-widget id="time-series-title" position="top-left" order="-10"&gt;
+      &lt;style&gt;
+        .series-title { width:245px; box-sizing:border-box; padding:10px 14px;
+                        border:1px solid rgba(255,255,255,.45); border-radius:10px;
+                        background:rgba(17,24,39,.9); color:#fff;
+                        box-shadow:0 4px 18px rgba(0,0,0,.22);
+                        font:700 15px/1.25 system-ui,sans-serif; letter-spacing:.01em;
+                        backdrop-filter:blur(8px); }
+        @media (max-width:480px) {
+          .series-title { width:160px; padding-inline:11px; }
+        }
+      &lt;/style&gt;
+      &lt;div class="series-title"&gt;Time Series Visualization on OnlyMapJS&lt;/div&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- This statistics widget watches `layers`, because a move of the time
+         window changes filter-range, not the data. --&gt;
+    &lt;om-widget id="time-series-stats" position="top-left" watch="data:earthquakes layers"
+               style="display:none;" aria-hidden="true"&gt;
+      &lt;style&gt;
+        .stats { width: 245px; box-sizing: border-box; padding: 12px 14px; border-radius: 10px;
+                 background: rgba(255,255,255,.94); color: #172033; box-shadow: 0 3px 14px rgba(0,0,0,.2);
+                 font: 12px/1.35 system-ui, sans-serif; backdrop-filter: blur(8px); }
+        .stats h3 { margin: 0 0 8px; font-size: 14px; }
+        .row { display: flex; justify-content: space-between; gap: 18px; margin: 4px 0; }
+        .row b { font-variant-numeric: tabular-nums; }
+        .source { display: block; margin-top: 9px; padding-top: 7px; border-top: 1px solid #d8deea;
+                  color: #475569; font-size: 10px; }
+        .source a { color: #3157c8; }
+        @media (max-width: 480px) {
+          .stats { width: 160px; padding-inline: 11px; }
+          .row { gap: 7px; }
+        }
+      &lt;/style&gt;
+      &lt;section class="stats" aria-live="polite"&gt;
+        &lt;h3&gt;Active date range&lt;/h3&gt;
+        &lt;div class="row"&gt;&lt;span&gt;Time span&lt;/span&gt;&lt;b id="timespan"&gt;—&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;span&gt;Earthquakes&lt;/span&gt;&lt;b id="event-count"&gt;—&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;span&gt;Maximum&lt;/span&gt;&lt;b id="max-mag"&gt;—&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;span&gt;Average&lt;/span&gt;&lt;b id="mean-mag"&gt;—&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="row"&gt;&lt;span&gt;Most recent&lt;/span&gt;&lt;b id="latest-time"&gt;—&lt;/b&gt;&lt;/div&gt;
+        &lt;small class="source"&gt;
+          Source: &lt;a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php"
+                     target="_blank" rel="noopener"&gt;U.S. Geological Survey&lt;/a&gt;&lt;br/&gt;
+          M2.5+ monthly feed snapshot · 24 Jul 2026
+        &lt;/small&gt;
+      &lt;/section&gt;
+      &lt;script type="om/widget"&gt;
+        this.watch = ["data:earthquakes", "layers"];
+        this.render = (ctx) =&gt; {
+          const range = ctx.layers.find((layer) =&gt; layer.id === "earthquakes")?.filter?.find((d) =&gt; d.field === "time")?.range;
+          const magnitude = ctx.stats("earthquakes", "mag");
+          const time = ctx.stats("earthquakes", "time");
+          const duration = range ? Math.max(0, range[1] - range[0]) : 0;
+          const totalHours = Math.round(duration / 3600000);
+          const days = Math.floor(totalHours / 24);
+          const hours = totalHours % 24;
+          this.$("#timespan").textContent = range
+            ? [days &amp;&amp; days + (days === 1 ? " day" : " days"), hours &amp;&amp; hours + (hours === 1 ? " hour" : " hours")]
+                .filter(Boolean).join(" ") || "0 hours"
+            : "—";
+          this.$("#event-count").textContent = String(magnitude.count);
+          this.$("#max-mag").textContent = magnitude.count ? "M " + magnitude.max.toFixed(1) : "—";
+          this.$("#mean-mag").textContent = magnitude.count ? "M " + magnitude.mean.toFixed(2) : "—";
+          this.$("#latest-time").textContent = time.count
+            ? new Date(time.max).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" })
+            : "—";
+        };
+      &lt;/script&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- The time axis and playback. The margin puts this bottom-center
+         widget above the story player, the attribution and the license
+         badge, on wide and narrow screens. --&gt;
+    &lt;om-widget id="time-series-controls" position="bottom-center"
+               style="display:none; margin-bottom:82px;" aria-hidden="true"
+               watch="data:earthquakes"&gt;
+      &lt;style&gt;
+        .timeline { width: min(680px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 14px;
+                    border-radius: 12px; background: rgba(17,24,39,.94); color: #f8fafc;
+                    box-shadow: 0 4px 20px rgba(0,0,0,.3); font: 12px/1.3 system-ui, sans-serif;
+                    backdrop-filter: blur(10px); }
+        .headline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .headline strong { font-size: 13px; }
+        #window-label { color: #bfdbfe; font-variant-numeric: tabular-nums; text-align: right; }
+        .controls { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 11px; }
+        #play { min-width: 82px; border: 0; border-radius: 7px; padding: 7px 11px; cursor: pointer;
+                background: #3b82f6; color: #fff; font: 600 12px system-ui, sans-serif; }
+        #play:hover { background: #2563eb; }
+        .range-sliders { display:grid; gap:5px; }
+        .range-row { display:grid; grid-template-columns:34px 1fr 88px; align-items:center; gap:7px; }
+        .range-row &gt; span { color:#cbd5e1; font-size:10px; font-weight:600; text-transform:uppercase; }
+        .range-row output { color:#bfdbfe; font-size:10px; text-align:right; font-variant-numeric:tabular-nums; }
+        .range-row input { width:100%; min-width:0; accent-color:#60a5fa; cursor:ew-resize; }
+        .axis { display: flex; justify-content: space-between; margin: 5px 0 0 93px; color: #94a3b8;
+                font-size: 10px; font-variant-numeric: tabular-nums; }
+        @media (max-width: 560px) {
+          .headline { align-items: flex-start; flex-direction: column; gap: 3px; }
+          .controls { grid-template-columns: 1fr; }
+          #play { width: 100%; }
+          .axis { margin-left: 0; }
+        }
+      &lt;/style&gt;
+      &lt;section class="timeline"&gt;
+        &lt;div class="headline"&gt;
+          &lt;strong&gt;Earthquakes through time&lt;/strong&gt;
+          &lt;span id="window-label"&gt;Loading the month of data…&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="controls"&gt;
+          &lt;button id="play" type="button" aria-label="Play earthquake timeline"&gt;▶ Play&lt;/button&gt;
+          &lt;div class="range-sliders"&gt;
+            &lt;label class="range-row"&gt;
+              &lt;span&gt;Start&lt;/span&gt;
+              &lt;input id="start-slider" type="range" aria-label="Earthquake date range start" /&gt;
+              &lt;output id="start-value" for="start-slider"&gt;—&lt;/output&gt;
+            &lt;/label&gt;
+            &lt;label class="range-row"&gt;
+              &lt;span&gt;End&lt;/span&gt;
+              &lt;input id="end-slider" type="range" aria-label="Earthquake date range end" /&gt;
+              &lt;output id="end-value" for="end-slider"&gt;—&lt;/output&gt;
+            &lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="axis"&gt;&lt;span id="axis-start"&gt;—&lt;/span&gt;&lt;span id="axis-end"&gt;—&lt;/span&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;script type="om/widget"&gt;
+        this.watch = ["data:earthquakes"];
+        this.render = async (ctx) =&gt; {
+          if (this.state.ready) return;
+          const rows = await ctx.data("earthquakes", { filtered: false });
+          const times = rows
+            .map((row) =&gt; Number(row?.properties?.time))
+            .filter(Number.isFinite)
+            .sort((a, b) =&gt; a - b);
+          if (!times.length) return;
+
+          const HOUR = 60 * 60 * 1000;
+          const WINDOW = 48 * HOUR;
+          const STEP = 6 * HOUR;
+          const min = times[0];
+          const max = times[times.length - 1];
+          const startSlider = this.$("#start-slider");
+          const endSlider = this.$("#end-slider");
+          const button = this.$("#play");
+          const label = this.$("#window-label");
+          const shortDate = (ms) =&gt; new Date(ms).toLocaleDateString(
+            "en", { month: "short", day: "numeric", timeZone: "UTC" }
+          );
+          const dateTime = (ms) =&gt; new Date(ms).toLocaleString(
+            "en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }
+          ) + " UTC";
+          const sliderDate = (ms) =&gt; new Date(ms).toLocaleString(
+            "en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }
+          );
+
+          for (const slider of [startSlider, endSlider]) {
+            slider.min = String(min);
+            slider.max = String(max);
+            slider.step = String(STEP);
+          }
+          startSlider.value = String(min);
+          endSlider.value = String(Math.min(max, min + WINDOW));
+          this.$("#axis-start").textContent = shortDate(min);
+          this.$("#axis-end").textContent = shortDate(max);
+
+          const applyWindow = (changed) =&gt; {
+            let start = Number(startSlider.value);
+            let end = Number(endSlider.value);
+            if (start &gt; end) {
+              if (changed === "start") {
+                end = start;
+                endSlider.value = String(end);
+              } else {
+                start = end;
+                startSlider.value = String(start);
+              }
+            }
+            label.textContent = dateTime(start) + " — " + dateTime(end);
+            this.$("#start-value").textContent = sliderDate(start);
+            this.$("#end-value").textContent = sliderDate(end);
+            ctx.emit("filter-layer", { layer: "earthquakes", field: "time", range: [start, end] });
+          };
+          const stop = (ended = false) =&gt; {
+            if (this.state.timer) clearInterval(this.state.timer);
+            this.state.timer = null;
+            this.state.playing = false;
+            button.textContent = ended ? "↻ Replay" : "▶ Play";
+            button.setAttribute("aria-label", ended ? "Replay earthquake timeline" : "Play earthquake timeline");
+            if (ended) {
+              this.dispatchEvent(new CustomEvent("time-series-playback-ended"));
+            }
+          };
+          const tick = () =&gt; {
+            if (!this.isConnected) return stop();
+            const start = Number(startSlider.value);
+            const end = Number(endSlider.value);
+            const duration = end - start;
+            const nextEnd = Math.min(max, end + STEP);
+            const nextStart = Math.max(min, nextEnd - duration);
+            startSlider.value = String(nextStart);
+            endSlider.value = String(nextEnd);
+            applyWindow();
+            if (nextEnd &gt;= max) stop(true);
+          };
+
+          startSlider.addEventListener("input", () =&gt; {
+            stop();
+            applyWindow("start");
+          });
+          endSlider.addEventListener("input", () =&gt; {
+            stop();
+            applyWindow("end");
+          });
+          button.addEventListener("click", () =&gt; {
+            if (this.state.playing) {
+              stop();
+              return;
+            }
+            if (Number(endSlider.value) &gt;= max) {
+              const duration = Number(endSlider.value) - Number(startSlider.value);
+              startSlider.value = String(min);
+              endSlider.value = String(Math.min(max, min + duration));
+            }
+            this.state.playing = true;
+            button.textContent = "❚❚ Pause";
+            button.setAttribute("aria-label", "Pause earthquake timeline");
+            tick();
+            if (this.state.playing) this.state.timer = setInterval(tick, 120);
+          });
+
+          this.state.ready = true;
+          applyWindow();
+        };
+      &lt;/script&gt;
+    &lt;/om-widget&gt;
+
+    &lt;!-- The tour. Each card shows a short, highlighted part of the real
+         markup or script above. The tour explains the page with the code
+         that runs it. --&gt;
+    &lt;om-overlay id="time-series-intro" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { width:min(390px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
+                border-radius:11px; background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13px/1.4 system-ui,sans-serif;
+                text-align:center; }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;OnlyMapJS shows data that changes over time.&lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-overlay id="time-series-layer-card" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { transform:translate(calc(50vw - 207px),calc(-50vh + 248px));
+                width:min(390px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
+                border-radius:11px; background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:13px/1.4 system-ui,sans-serif; }
+        .caption { margin-bottom:10px; font-weight:650; }
+        pre { margin:0; padding:11px 12px; border-radius:8px; overflow:auto; white-space:pre-wrap;
+              background:#111827; color:#dbeafe; font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+        .tag { color:#7dd3fc; } .attr { color:#c4b5fd; } .value { color:#86efac; }
+        .key { color:#fbbf24; font-weight:700; }
+        @media (max-width:700px) { .card { transform:translate(0,35px); } }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;
+        &lt;div class="caption"&gt;The &lt;code&gt;om-layer&lt;/code&gt; element makes this layer.&lt;/div&gt;
+        &lt;pre&gt;&lt;code&gt;&lt;span class="tag"&gt;&amp;lt;om-layer&lt;/span&gt; &lt;span class="attr"&gt;id&lt;/span&gt;=&lt;span class="value"&gt;"earthquakes"&lt;/span&gt;
+  &lt;span class="attr"&gt;type&lt;/span&gt;=&lt;span class="key"&gt;"GeoJsonLayer"&lt;/span&gt;
+  &lt;span class="attr"&gt;data&lt;/span&gt;=&lt;span class="value"&gt;"usgs-earthquakes.geojson"&lt;/span&gt;
+  &lt;span class="attr"&gt;get-fill-color&lt;/span&gt;=&lt;span class="value"&gt;"scale($mag, sequential, …)"&lt;/span&gt;
+  &lt;span class="attr"&gt;filter-field&lt;/span&gt;=&lt;span class="key"&gt;"time"&lt;/span&gt;
+  &lt;span class="attr"&gt;filter-range&lt;/span&gt;=&lt;span class="value"&gt;"[start, end]"&lt;/span&gt;&lt;span class="tag"&gt;&amp;gt;
+&amp;lt;/om-layer&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-overlay id="time-series-stats-card" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { transform:translate(calc(-50vw + 484px),calc(-50vh + 258px));
+                width:min(430px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
+                border-radius:11px; background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:13px/1.4 system-ui,sans-serif; }
+        .caption { margin-bottom:10px; font-weight:650; }
+        pre { margin:0; padding:11px 12px; border-radius:8px; overflow:auto; white-space:pre-wrap;
+              background:#111827; color:#dbeafe; font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+        .tag { color:#7dd3fc; } .attr { color:#c4b5fd; } .value { color:#86efac; }
+        .key { color:#fbbf24; font-weight:700; } .method { color:#f9a8d4; }
+        @media (max-width:700px) { .card { transform:translate(0,35px); } }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;
+        &lt;div class="caption"&gt;Widgets can be customized to display whatever you want about your data in the current range.&lt;/div&gt;
+        &lt;pre&gt;&lt;code&gt;&lt;span class="tag"&gt;&amp;lt;om-widget&lt;/span&gt;
+  &lt;span class="attr"&gt;watch&lt;/span&gt;=&lt;span class="key"&gt;"data:earthquakes layers"&lt;/span&gt;&lt;span class="tag"&gt;&amp;gt;&lt;/span&gt;
+  &lt;span class="tag"&gt;&amp;lt;script&lt;/span&gt; &lt;span class="attr"&gt;type&lt;/span&gt;=&lt;span class="value"&gt;"om/widget"&lt;/span&gt;&lt;span class="tag"&gt;&amp;gt;&lt;/span&gt;
+    &lt;span class="key"&gt;this.render&lt;/span&gt; = (ctx) =&amp;gt; {
+      const stats = ctx.&lt;span class="method"&gt;stats&lt;/span&gt;(
+        &lt;span class="value"&gt;"earthquakes"&lt;/span&gt;, &lt;span class="value"&gt;"mag"&lt;/span&gt;
+      );
+    };
+  &lt;span class="tag"&gt;&amp;lt;/script&amp;gt;
+&amp;lt;/om-widget&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-overlay id="time-series-slider-card" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { transform:translate(0,calc(50vh - 343px));
+                width:min(500px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
+                border-radius:11px; background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:13px/1.4 system-ui,sans-serif; }
+        .caption { margin-bottom:10px; font-weight:650; }
+        pre { margin:0; padding:11px 12px; border-radius:8px; overflow:auto; white-space:pre-wrap;
+              background:#111827; color:#dbeafe; font:10.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+        .tag { color:#7dd3fc; } .attr { color:#c4b5fd; } .value { color:#86efac; }
+        .key { color:#fbbf24; font-weight:700; } .method { color:#f9a8d4; }
+        @media (max-width:700px) { .card { transform:translate(0,35px); } }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;
+        &lt;div class="caption"&gt;You can even set the date range interactively using natively supported interfaces.&lt;/div&gt;
+        &lt;pre&gt;&lt;code&gt;&lt;span class="tag"&gt;&amp;lt;input&lt;/span&gt; &lt;span class="attr"&gt;id&lt;/span&gt;=&lt;span class="value"&gt;"start-slider"&lt;/span&gt;
+  &lt;span class="attr"&gt;type&lt;/span&gt;=&lt;span class="key"&gt;"range"&lt;/span&gt;&lt;span class="tag"&gt; /&amp;gt;&lt;/span&gt;
+&lt;span class="tag"&gt;&amp;lt;input&lt;/span&gt; &lt;span class="attr"&gt;id&lt;/span&gt;=&lt;span class="value"&gt;"end-slider"&lt;/span&gt;
+  &lt;span class="attr"&gt;type&lt;/span&gt;=&lt;span class="key"&gt;"range"&lt;/span&gt;&lt;span class="tag"&gt; /&amp;gt;&lt;/span&gt;
+
+ctx.&lt;span class="method"&gt;emit&lt;/span&gt;(&lt;span class="value"&gt;"filter-layer"&lt;/span&gt;, {
+  field: &lt;span class="key"&gt;"time"&lt;/span&gt;, range: [start, end]
+});&lt;/code&gt;&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-overlay id="time-series-action-card" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { width:min(390px,calc(100vw - 32px)); box-sizing:border-box; padding:14px;
+                border-radius:11px; background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:650 13px/1.4 system-ui,sans-serif;
+                text-align:center; }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;Now see it work:&lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-overlay id="time-series-cta-card" anchor="[12, 18]" anchor-offset="center" visible="false"&gt;
+      &lt;style&gt;
+        .card { display:grid; grid-template-columns:minmax(175px,.85fr) minmax(235px,1.15fr);
+                gap:14px; align-items:center; width:min(520px,calc(100vw - 32px));
+                box-sizing:border-box; padding:14px 18px; border-radius:11px;
+                background:rgba(255,255,255,.97); color:#172033;
+                box-shadow:0 6px 24px rgba(0,0,0,.28); font:14px/1.4 system-ui,sans-serif; }
+        .package { color:#2d5be3; font-weight:700; }
+        pre { margin:0; padding:10px 12px; border-radius:8px; overflow:auto; white-space:pre-wrap;
+              background:#111827; color:#dbeafe; font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+        .command { color:#fbbf24; } .package-code { color:#86efac; font-weight:700; }
+        @media (max-width:700px) { .card { grid-template-columns:1fr; width:min(340px,calc(100vw - 32px)); } }
+      &lt;/style&gt;
+      &lt;div class="card"&gt;
+        &lt;div&gt;Install OnlyMapJS from npm: &lt;span class="package"&gt;@nika-js/onlymap&lt;/span&gt;&lt;/div&gt;
+        &lt;pre&gt;&lt;code&gt;&lt;span class="command"&gt;npm install&lt;/span&gt; &lt;span class="package-code"&gt;@nika-js/onlymap&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/om-overlay&gt;
+
+    &lt;om-story id="time-series-tour" interrupt="pause"&gt;
+      &lt;om-step duration="3500ms" action="show-overlay" target="time-series-intro"&gt;&lt;/om-step&gt;
+      &lt;om-step action="hide-overlay" target="time-series-intro"&gt;&lt;/om-step&gt;
+      &lt;om-step action="toggle-layer" layer="earthquakes" visible="true"&gt;&lt;/om-step&gt;
+      &lt;om-step duration="4500ms" action="show-overlay" target="time-series-layer-card"&gt;&lt;/om-step&gt;
+      &lt;om-step action="hide-overlay" target="time-series-layer-card"&gt;&lt;/om-step&gt;
+      &lt;om-step duration="4500ms" action="show-overlay" target="time-series-stats-card"&gt;&lt;/om-step&gt;
+      &lt;om-step action="hide-overlay" target="time-series-stats-card"&gt;&lt;/om-step&gt;
+      &lt;om-step duration="4500ms" action="show-overlay" target="time-series-slider-card"&gt;&lt;/om-step&gt;
+      &lt;om-step action="hide-overlay" target="time-series-slider-card"&gt;&lt;/om-step&gt;
+      &lt;om-step duration="2000ms" action="show-overlay" target="time-series-action-card"&gt;&lt;/om-step&gt;
+      &lt;om-step action="hide-overlay" target="time-series-action-card"&gt;&lt;/om-step&gt;
+    &lt;/om-story&gt;
+
+    &lt;om-widget type="player" story="time-series-tour" position="bottom-left"&gt;&lt;/om-widget&gt;
+
+    &lt;om-behavior on="hover" layer="earthquakes" action="show-tooltip"
+                 template="#earthquake-tooltip"&gt;&lt;/om-behavior&gt;
+
+  &lt;/om-map&gt;
+
+  &lt;template id="earthquake-tooltip"&gt;
+    &lt;div style="max-width:260px; padding:7px 10px; border-radius:7px; background:#111827; color:#fff;
+                box-shadow:0 3px 12px rgba(0,0,0,.3); font:12px/1.35 system-ui,sans-serif;"&gt;
+      &lt;strong&gt;M {{mag}}&lt;/strong&gt; · {{place}}
+    &lt;/div&gt;
+  &lt;/template&gt;
+
+  &lt;script type="module"&gt;
+    // The story player is the only control that is always visible. Each
+    // part that the tour explains starts hidden. It appears at the same time
+    // as its code card.
+    await customElements.whenDefined("om-story");
+    const tour = document.querySelector("#time-series-tour");
+    const callToAction = document.querySelector("#time-series-cta-card");
+    const stagedWidgets = {
+      legend: document.querySelector("#magnitude-legend"),
+      stats: document.querySelector("#time-series-stats"),
+      controls: document.querySelector("#time-series-controls"),
+    };
+    const setVisible = (widget, visible) =&gt; {
+      widget.style.display = visible ? "" : "none";
+      widget.setAttribute("aria-hidden", String(!visible));
+    };
+    const revealStage = (time) =&gt; {
+      setVisible(stagedWidgets.legend, time &gt;= 3500);
+      setVisible(stagedWidgets.stats, time &gt;= 8000);
+      setVisible(stagedWidgets.controls, time &gt;= 12500);
+    };
+    let storyStartedScrub = false;
+    const timelineButton = () =&gt; stagedWidgets.controls.shadowRoot?.querySelector("#play");
+    tour.addEventListener("om-story-tick", (event) =&gt; {
+      const { t, state } = event.detail;
+      revealStage(t);
+
+      // At the last step, the story presses Play on the real timeline.
+      // If you rewind the story, it stops the timeline only if the story
+      // started it.
+      if (t &lt; 17000 &amp;&amp; storyStartedScrub) {
+        const button = timelineButton();
+        if (button?.getAttribute("aria-label") === "Pause earthquake timeline") button.click();
+        storyStartedScrub = false;
+      }
+      if (t &lt; 17000) callToAction.setAttribute("visible", "false");
+      if (t &gt;= 17000 &amp;&amp; state === "playing" &amp;&amp; !storyStartedScrub) {
+        const button = timelineButton();
+        if (button) {
+          if (button.getAttribute("aria-label") !== "Pause earthquake timeline") button.click();
+          storyStartedScrub = true;
+        }
+      }
+    });
+    stagedWidgets.controls.addEventListener("time-series-playback-ended", () =&gt; {
+      if (storyStartedScrub) callToAction.setAttribute("visible", "true");
+    });
+    revealStage(0);
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<pre id="src-react" role="tabpanel" aria-labelledby="tab-react" hidden><code class="language-tsx">/**
+ * Time series — the React version of time-series.html.
+ * npm install @nika-js/onlymap react react-dom
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { OmMap, OmLayer, OmWidget, OmOverlay, OmStory, OmStoryPlayer, useOmMap, useOmStory, type Selection, type StoryDescriptor } from "@nika-js/onlymap/react";
+
+type Range = [number, number];
+
+const HOUR = 60 * 60 * 1000;
+const WINDOW = 48 * HOUR;
+const STEP = 6 * HOUR;
+const TOUR_ID = "time-series-tour";
+/** The story beat at which the tour presses Play on the timeline. */
+const SCRUB_AT = 17000;
+
+// The tour. Each card appears at the same time as the part that it explains.
+// You render the overlays yourself: useOmStory().overlays tells which are visible.
+// The toggle-layer step changes the layer's visible prop while the tour runs.
+const TOUR: StoryDescriptor = {
+  id: TOUR_ID,
+  interrupt: "pause",
+  steps: [
+    { duration: "3500ms", action: "show-overlay", target: "time-series-intro" },
+    { action: "hide-overlay", target: "time-series-intro" },
+    { action: "toggle-layer", layer: "earthquakes", visible: true },
+    { duration: "4500ms", action: "show-overlay", target: "time-series-layer-card" },
+    { action: "hide-overlay", target: "time-series-layer-card" },
+    { duration: "4500ms", action: "show-overlay", target: "time-series-stats-card" },
+    { action: "hide-overlay", target: "time-series-stats-card" },
+    { duration: "4500ms", action: "show-overlay", target: "time-series-slider-card" },
+    { action: "hide-overlay", target: "time-series-slider-card" },
+    { duration: "2000ms", action: "show-overlay", target: "time-series-action-card" },
+    { action: "hide-overlay", target: "time-series-action-card" },
+  ],
+};
+
+const utc = (ms: number, opts: Intl.DateTimeFormatOptions) =&gt; new Date(ms).toLocaleString("en", { ...opts, timeZone: "UTC" });
+const shortDate = (ms: number) =&gt; utc(ms, { month: "short", day: "numeric" });
+const sliderDate = (ms: number) =&gt; utc(ms, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const dateTime = (ms: number) =&gt; `${sliderDate(ms)} UTC`;
+
+const ROW: CSSProperties = { display: "flex", justifyContent: "space-between", gap: 18, margin: "4px 0" };
+const NUM: CSSProperties = { fontVariantNumeric: "tabular-nums" };
+const RANGE_ROW: CSSProperties = { display: "grid", gridTemplateColumns: "34px 1fr 88px", alignItems: "center", gap: 7 };
+const RANGE_LABEL: CSSProperties = { color: "#cbd5e1", fontSize: 10, fontWeight: 600, textTransform: "uppercase" };
+const RANGE_OUTPUT: CSSProperties = { color: "#bfdbfe", fontSize: 10, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+const CARD: CSSProperties = {
+  width: "min(390px, calc(100vw - 32px))", boxSizing: "border-box", padding: 14, borderRadius: 11, background: "rgba(255,255,255,.97)",
+  color: "#172033", boxShadow: "0 6px 24px rgba(0,0,0,.28)", font: "13px/1.4 system-ui, sans-serif",
+};
+const PRE: CSSProperties = {
+  margin: 0, padding: "11px 12px", borderRadius: 8, overflow: "auto", whiteSpace: "pre-wrap", background: "#111827", color: "#dbeafe",
+  font: "10.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace",
+};
+// The syntax colors for the code cards.
+const Tag = ({ children }: { children: ReactNode }) =&gt; &lt;span style={{ color: "#7dd3fc" }}&gt;{children}&lt;/span&gt;;
+const Attr = ({ children }: { children: ReactNode }) =&gt; &lt;span style={{ color: "#c4b5fd" }}&gt;{children}&lt;/span&gt;;
+const Value = ({ children }: { children: ReactNode }) =&gt; &lt;span style={{ color: "#86efac" }}&gt;{children}&lt;/span&gt;;
+const Key = ({ children }: { children: ReactNode }) =&gt; &lt;span style={{ color: "#fbbf24", fontWeight: 700 }}&gt;{children}&lt;/span&gt;;
+const Method = ({ children }: { children: ReactNode }) =&gt; &lt;span style={{ color: "#f9a8d4" }}&gt;{children}&lt;/span&gt;;
+
+/** Statistics for the time window. stats() reads the same filter as the GPU, so the map and the numbers always agree. */
+function Stats() {
+  // Watch `layers` to render again when the filter changes. A move of the window changes the filter, not the data.
+  const { layers, stats } = useOmMap(["data:earthquakes", "layers"]);
+  const range = layers.find((layer) =&gt; layer.id === "earthquakes")?.filter?.find((d) =&gt; d.field === "time")?.range;
+  const magnitude = stats("earthquakes", "mag");
+  const time = stats("earthquakes", "time");
+  const totalHours = range ? Math.round(Math.max(0, range[1] - range[0]) / HOUR) : 0;
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  const timespan = range
+    ? [days &amp;&amp; `${days} ${days === 1 ? "day" : "days"}`, hours &amp;&amp; `${hours} ${hours === 1 ? "hour" : "hours"}`].filter(Boolean).join(" ") || "0 hours"
+    : "—";
+  return (
+    &lt;section aria-live="polite" style={{ width: 245, boxSizing: "border-box", padding: "12px 14px", borderRadius: 10, background: "rgba(255,255,255,.94)", color: "#172033", boxShadow: "0 3px 14px rgba(0,0,0,.2)", font: "12px/1.35 system-ui, sans-serif", backdropFilter: "blur(8px)" }}&gt;
+      &lt;h3 style={{ margin: "0 0 8px", fontSize: 14 }}&gt;Active date range&lt;/h3&gt;
+      &lt;div style={ROW}&gt;&lt;span&gt;Time span&lt;/span&gt;&lt;b style={NUM}&gt;{timespan}&lt;/b&gt;&lt;/div&gt;
+      &lt;div style={ROW}&gt;&lt;span&gt;Earthquakes&lt;/span&gt;&lt;b style={NUM}&gt;{magnitude.count}&lt;/b&gt;&lt;/div&gt;
+      &lt;div style={ROW}&gt;&lt;span&gt;Maximum&lt;/span&gt;&lt;b style={NUM}&gt;{magnitude.count ? `M ${magnitude.max.toFixed(1)}` : "—"}&lt;/b&gt;&lt;/div&gt;
+      &lt;div style={ROW}&gt;&lt;span&gt;Average&lt;/span&gt;&lt;b style={NUM}&gt;{magnitude.count ? `M ${magnitude.mean.toFixed(2)}` : "—"}&lt;/b&gt;&lt;/div&gt;
+      &lt;div style={ROW}&gt;&lt;span&gt;Most recent&lt;/span&gt;&lt;b style={NUM}&gt;{time.count ? shortDate(time.max) : "—"}&lt;/b&gt;&lt;/div&gt;
+      &lt;small style={{ display: "block", marginTop: 9, paddingTop: 7, borderTop: "1px solid #d8deea", color: "#475569", fontSize: 10 }}&gt;
+        Source: &lt;a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener" style={{ color: "#3157c8" }}&gt;U.S. Geological Survey&lt;/a&gt;
+        &lt;br /&gt;
+        M2.5+ monthly feed snapshot · 24 Jul 2026
+      &lt;/small&gt;
+    &lt;/section&gt;
+  );
+}
+
+interface TimelineProps {
+  range: Range | null;
+  onRange: (range: Range) =&gt; void;
+  playing: boolean;
+  ended: boolean;
+  /** Play or pause. `ended` is true when the window reaches the end of the month. */
+  onPlaying: (playing: boolean, ended?: boolean) =&gt; void;
+}
+
+/** The time axis and playback: two sliders set the window, and Play moves it across the month. */
+function Timeline({ range, onRange, playing, ended, onPlaying }: TimelineProps) {
+  const { data } = useOmMap(["data:earthquakes"]);
+  const [domain, setDomain] = useState&lt;Range | null&gt;(null);
+  const current = useRef(range);
+  current.current = range;
+
+  // When the file is loaded, find the first and last earthquake of the month. The window starts as the first 48 hours.
+  useEffect(() =&gt; {
+    if (domain) return;
+    let live = true;
+    void data("earthquakes", { filtered: false }).then((rows) =&gt; {
+      const times = (rows as { properties?: { time?: unknown } }[]).map((row) =&gt; Number(row?.properties?.time)).filter(Number.isFinite).sort((a, b) =&gt; a - b);
+      if (!live || !times.length) return;
+      const [min, max] = [times[0], times[times.length - 1]];
+      setDomain([min, max]);
+      onRange([min, Math.min(max, min + WINDOW)]);
+    });
+    return () =&gt; void (live = false);
+  }, [data, domain, onRange]);
+
+  const apply = (next: Range) =&gt; {
+    current.current = next;
+    onRange(next);
+  };
+
+  // During playback, move the window one step each 120 ms. Keep its width. Stop at the end of the month.
+  useEffect(() =&gt; {
+    if (!playing || !domain || !current.current) return;
+    const [min, max] = domain;
+    const [start, end] = current.current;
+    if (end &gt;= max) apply([min, Math.min(max, min + (end - start))]); // Replay from the start.
+    const tick = () =&gt; {
+      const [s, e] = current.current!;
+      const nextEnd = Math.min(max, e + STEP);
+      apply([Math.max(min, nextEnd - (e - s)), nextEnd]);
+      if (nextEnd &gt;= max) onPlaying(false, true);
+    };
+    tick();
+    const timer = setInterval(tick, 120);
+    return () =&gt; clearInterval(timer);
+  }, [playing, domain]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A drag on a handle stops playback. The start handle cannot pass the end handle.
+  const drag = (which: "start" | "end", value: number) =&gt; {
+    if (!range) return;
+    onPlaying(false);
+    if (which === "start") apply([value, Math.max(value, range[1])]);
+    else apply([Math.min(range[0], value), value]);
+  };
+
+  const slider = (which: "start" | "end", label: string) =&gt; (
+    &lt;label style={RANGE_ROW}&gt;
+      &lt;span style={RANGE_LABEL}&gt;{label}&lt;/span&gt;
+      &lt;input type="range" aria-label={`Earthquake date range ${which}`} min={domain?.[0]} max={domain?.[1]} step={STEP}
+        value={range ? range[which === "start" ? 0 : 1] : 0} disabled={!domain} onChange={(e) =&gt; drag(which, Number(e.target.value))}
+        style={{ width: "100%", minWidth: 0, accentColor: "#60a5fa", cursor: "ew-resize" }} /&gt;
+      &lt;output style={RANGE_OUTPUT}&gt;{range &amp;&amp; domain ? sliderDate(range[which === "start" ? 0 : 1]) : "—"}&lt;/output&gt;
+    &lt;/label&gt;
+  );
+
+  return (
+    &lt;section style={{ width: "min(680px, calc(100vw - 32px))", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, background: "rgba(17,24,39,.94)", color: "#f8fafc", boxShadow: "0 4px 20px rgba(0,0,0,.3)", font: "12px/1.3 system-ui, sans-serif", backdropFilter: "blur(10px)" }}&gt;
+      &lt;div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}&gt;
+        &lt;strong style={{ fontSize: 13 }}&gt;Earthquakes through time&lt;/strong&gt;
+        &lt;span style={{ color: "#bfdbfe", fontVariantNumeric: "tabular-nums", textAlign: "right" }}&gt;
+          {range &amp;&amp; domain ? `${dateTime(range[0])} — ${dateTime(range[1])}` : "Loading the month of data…"}
+        &lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div style={{ display: "grid", gridTemplateColumns: "auto 1fr", alignItems: "center", gap: 11 }}&gt;
+        &lt;button type="button" aria-label={playing ? "Pause earthquake timeline" : ended ? "Replay earthquake timeline" : "Play earthquake timeline"}
+          onClick={() =&gt; onPlaying(!playing)}
+          style={{ minWidth: 82, border: 0, borderRadius: 7, padding: "7px 11px", cursor: "pointer", background: "#3b82f6", color: "#fff", font: "600 12px system-ui, sans-serif" }}&gt;
+          {playing ? "❚❚ Pause" : ended ? "↻ Replay" : "▶ Play"}
+        &lt;/button&gt;
+        &lt;div style={{ display: "grid", gap: 5 }}&gt;
+          {slider("start", "Start")}
+          {slider("end", "End")}
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div style={{ display: "flex", justifyContent: "space-between", margin: "5px 0 0 93px", color: "#94a3b8", fontSize: 10, fontVariantNumeric: "tabular-nums" }}&gt;
+        &lt;span&gt;{domain ? shortDate(domain[0]) : "—"}&lt;/span&gt;
+        &lt;span&gt;{domain ? shortDate(domain[1]) : "—"}&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  );
+}
+
+/** The tour cards. Each card is visible while its story step shows it. */
+function TourCards({ callToAction }: { callToAction: boolean }) {
+  const { overlays } = useOmStory(TOUR_ID);
+  const card = (id: string, children: ReactNode, look?: CSSProperties) =&gt; (
+    &lt;OmOverlay anchor={[12, 18]} anchorOffset="center" visible={overlays[id] ?? false}&gt;
+      &lt;div style={{ ...CARD, ...look }}&gt;{children}&lt;/div&gt;
+    &lt;/OmOverlay&gt;
+  );
+  return (
+    &lt;&gt;
+      {card("time-series-intro", "OnlyMapJS shows data that changes over time.", { fontWeight: 650, textAlign: "center" })}
+      {card("time-series-layer-card", (
+        &lt;&gt;
+          &lt;div style={{ marginBottom: 10, fontWeight: 650 }}&gt;The &lt;code&gt;OmLayer&lt;/code&gt; component makes this layer.&lt;/div&gt;
+          &lt;pre style={PRE}&gt;&lt;code&gt;
+            &lt;Tag&gt;&amp;lt;OmLayer&lt;/Tag&gt; &lt;Attr&gt;id&lt;/Attr&gt;=&lt;Value&gt;"earthquakes"&lt;/Value&gt;{"\n  "}
+            &lt;Attr&gt;type&lt;/Attr&gt;=&lt;Key&gt;"GeoJsonLayer"&lt;/Key&gt;{"\n  "}
+            &lt;Attr&gt;data&lt;/Attr&gt;=&lt;Value&gt;"usgs-earthquakes.geojson"&lt;/Value&gt;{"\n  "}
+            &lt;Attr&gt;getFillColor&lt;/Attr&gt;=&lt;Value&gt;"scale($mag, sequential, …)"&lt;/Value&gt;{"\n  "}
+            &lt;Attr&gt;filterField&lt;/Attr&gt;=&lt;Key&gt;"time"&lt;/Key&gt;{"\n  "}
+            &lt;Attr&gt;filterRange&lt;/Attr&gt;={"{"}&lt;Value&gt;[start, end]&lt;/Value&gt;{"}"} &lt;Tag&gt;/&amp;gt;&lt;/Tag&gt;
+          &lt;/code&gt;&lt;/pre&gt;
+        &lt;/&gt;
+      ), { transform: "translate(calc(50vw - 207px), calc(-50vh + 248px))" })}
+      {card("time-series-stats-card", (
+        &lt;&gt;
+          &lt;div style={{ marginBottom: 10, fontWeight: 650 }}&gt;Widgets can be customized to display whatever you want about your data in the current range.&lt;/div&gt;
+          &lt;pre style={PRE}&gt;&lt;code&gt;
+            &lt;Key&gt;function&lt;/Key&gt; Stats() {"{\n  "}
+            const {"{ stats }"} = &lt;Method&gt;useOmMap&lt;/Method&gt;([&lt;Value&gt;"data:earthquakes"&lt;/Value&gt;, &lt;Value&gt;"layers"&lt;/Value&gt;]);{"\n  "}
+            const magnitude = &lt;Method&gt;stats&lt;/Method&gt;(&lt;Value&gt;"earthquakes"&lt;/Value&gt;, &lt;Value&gt;"mag"&lt;/Value&gt;);{"\n"}
+            {"}"}
+          &lt;/code&gt;&lt;/pre&gt;
+        &lt;/&gt;
+      ), { width: "min(430px, calc(100vw - 32px))", transform: "translate(calc(-50vw + 484px), calc(-50vh + 258px))" })}
+      {card("time-series-slider-card", (
+        &lt;&gt;
+          &lt;div style={{ marginBottom: 10, fontWeight: 650 }}&gt;You can even set the date range interactively using natively supported interfaces.&lt;/div&gt;
+          &lt;pre style={PRE}&gt;&lt;code&gt;
+            &lt;Tag&gt;&amp;lt;input&lt;/Tag&gt; &lt;Attr&gt;type&lt;/Attr&gt;=&lt;Key&gt;"range"&lt;/Key&gt; &lt;Attr&gt;onChange&lt;/Attr&gt;={"{…}"}&lt;Tag&gt; /&amp;gt;&lt;/Tag&gt;{"\n\n"}
+            &lt;Tag&gt;&amp;lt;OmLayer&lt;/Tag&gt; &lt;Attr&gt;filterField&lt;/Attr&gt;=&lt;Key&gt;"time"&lt;/Key&gt; &lt;Attr&gt;filterRange&lt;/Attr&gt;={"{"}&lt;Value&gt;[start, end]&lt;/Value&gt;{"}"} &lt;Tag&gt;/&amp;gt;&lt;/Tag&gt;
+          &lt;/code&gt;&lt;/pre&gt;
+        &lt;/&gt;
+      ), { width: "min(500px, calc(100vw - 32px))", transform: "translate(0, calc(50vh - 343px))" })}
+      {card("time-series-action-card", "Now see it work:", { fontWeight: 650, textAlign: "center" })}
+      &lt;OmOverlay anchor={[12, 18]} anchorOffset="center" visible={callToAction}&gt;
+        &lt;div style={{ ...CARD, display: "grid", gridTemplateColumns: "minmax(175px, .85fr) minmax(235px, 1.15fr)", gap: 14, alignItems: "center", width: "min(520px, calc(100vw - 32px))", padding: "14px 18px", fontSize: 14 }}&gt;
+          &lt;div&gt;Install OnlyMapJS from npm: &lt;span style={{ color: "#2d5be3", fontWeight: 700 }}&gt;@nika-js/onlymap&lt;/span&gt;&lt;/div&gt;
+          &lt;pre style={{ ...PRE, padding: "10px 12px", fontSize: 11 }}&gt;&lt;code&gt;&lt;span style={{ color: "#fbbf24" }}&gt;npm install&lt;/span&gt; &lt;span style={{ color: "#86efac", fontWeight: 700 }}&gt;@nika-js/onlymap&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+        &lt;/div&gt;
+      &lt;/OmOverlay&gt;
+    &lt;/&gt;
+  );
+}
+
+export default function TimeSeries() {
+  // The time window is usual filter state. deck.gl applies it on the GPU.
+  const [range, setRange] = useState&lt;Range | null&gt;(null);
+  const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
+  // How far the tour is. Each part that the tour explains starts hidden and appears with its card.
+  const [stage, setStage] = useState(0);
+  const [callToAction, setCallToAction] = useState(false);
+  const [hover, setHover] = useState&lt;Selection | null&gt;(null);
+  const storyStartedScrub = useRef(false);
+
+  const play = (next: boolean, didEnd = false) =&gt; {
+    setPlaying(next);
+    setEnded(didEnd);
+    if (didEnd &amp;&amp; storyStartedScrub.current) setCallToAction(true);
+  };
+
+  const onTick = ({ t, state }: { t: number; state: string }) =&gt; {
+    setStage(t &gt;= 12500 ? 3 : t &gt;= 8000 ? 2 : t &gt;= 3500 ? 1 : 0);
+    // At the last step, the story presses Play on the real timeline. A rewind stops the timeline only if the story started it.
+    if (t &lt; SCRUB_AT) {
+      if (storyStartedScrub.current) play(false);
+      storyStartedScrub.current = false;
+      setCallToAction(false);
+    } else if (state === "playing" &amp;&amp; !storyStartedScrub.current) {
+      storyStartedScrub.current = true;
+      setPlaying(true);
+      setEnded(false);
+    }
+  };
+  const staged = (from: number): CSSProperties | undefined =&gt; (stage &gt;= from ? undefined : { display: "none" });
+
+  return (
+    &lt;OmMap center={[12, 18]} zoom={1.35} basemap="positron" style={{ height: "100vh" }}&gt;
+      &lt;OmLayer id="earthquakes" type="GeoJsonLayer" data="https://onlymap.nikaplanet.com/examples/data/usgs-earthquakes-month.geojson" label="M2.5+ earthquakes" color="#dc2626"
+        getFillColor="scale($mag, sequential, ['#fde68a', '#dc2626'], domain=[2.5, 7.5])"
+        getPointRadius="scale($mag, sqrt, [3, 22], domain=[2.5, 7.5])" pointRadiusUnits="pixels" pointRadiusMinPixels={3}
+        opacity={0.82} filled stroked={false} pickable visible={false} onHover={setHover}
+        filterField="time" filterRange={range ?? [0, 9999999999999]} /&gt;
+
+      &lt;OmWidget type="legend" title="Magnitude" position="top-right" style={staged(1)} /&gt;
+      &lt;OmWidget position="top-left" order={-10}&gt;
+        &lt;div style={{ width: 245, boxSizing: "border-box", padding: "10px 14px", border: "1px solid rgba(255,255,255,.45)", borderRadius: 10, background: "rgba(17,24,39,.9)", color: "#fff", boxShadow: "0 4px 18px rgba(0,0,0,.22)", font: "700 15px/1.25 system-ui, sans-serif", letterSpacing: ".01em", backdropFilter: "blur(8px)" }}&gt;
+          Time Series Visualization on OnlyMapJS
+        &lt;/div&gt;
+      &lt;/OmWidget&gt;
+      &lt;OmWidget position="top-left" style={staged(2)}&gt;
+        &lt;Stats /&gt;
+      &lt;/OmWidget&gt;
+      {/* It stays mounted while hidden, so the window is set from the first render, as on the HTML page.
+          The margin puts it above the player and the attribution. */}
+      &lt;OmWidget position="bottom-center" style={{ marginBottom: 82, ...staged(3) }}&gt;
+        &lt;Timeline range={range} onRange={setRange} playing={playing} ended={ended} onPlaying={play} /&gt;
+      &lt;/OmWidget&gt;
+
+      &lt;OmStory story={TOUR} onTick={onTick} /&gt;
+      &lt;TourCards callToAction={callToAction} /&gt;
+      &lt;OmStoryPlayer story={TOUR_ID} position="bottom-left" /&gt;
+
+      &lt;OmOverlay anchorFrom="selection" selectionType="hover" layer="earthquakes" interactive={false} visible={hover !== null}&gt;
+        {(sel) =&gt; {
+          const o = sel?.object as Record&lt;string, unknown&gt; | undefined;
+          const p = (o?.properties ?? o) as Record&lt;string, unknown&gt; | undefined;
+          return p ? (
+            &lt;div style={{ maxWidth: 260, padding: "7px 10px", borderRadius: 7, background: "#111827", color: "#fff", boxShadow: "0 3px 12px rgba(0,0,0,.3)", font: "12px/1.35 system-ui, sans-serif" }}&gt;
+              &lt;strong&gt;M {String(p.mag)}&lt;/strong&gt; · {String(p.place)}
+            &lt;/div&gt;
+          ) : null;
+        }}
+      &lt;/OmOverlay&gt;
+    &lt;/OmMap&gt;
+  );
+}
+</code></pre>
+<nav class="pager">
+  <span><a href="../compute-a-route/">← Compute a Route</a></span>
+  <span><a href="../wire-up-behaviors-and-overlays/">Wire up behaviors and overlays →</a></span>
+</nav>
+<footer class="site-foot">
+  <a class="nika" href="https://nikaplanet.com">NIKA<i></i></a>
+  <a class="foot-help" href="https://discord.gg/bDXEGvtjCv">Do you have a question? Ask in the OnlyMap help channel on Discord →</a>
+  <a class="out" href="https://nikaplanet.com">nikaplanet.com →</a>
+</footer>
+</main>
+</div>
+<div id="scrim" aria-hidden="true"></div>
+<script>
+(function(){
+  var root = document.documentElement, KEY = "om-theme";
+  function stored(){ try { return localStorage.getItem(KEY) || "system" } catch(e){ return "system" } }
+  function paint(){
+    var v = stored();
+    for (var b of document.querySelectorAll("[data-theme-set]")) b.setAttribute("aria-pressed", String(b.dataset.themeSet === v));
+  }
+  for (var b of document.querySelectorAll("[data-theme-set]")) {
+    b.addEventListener("click", function(e){
+      var v = e.currentTarget.dataset.themeSet;
+      // "system" clears the override so the prefers-color-scheme rules take
+      // over again — it is the ABSENCE of a choice, not a third token set.
+      if (v === "system") { delete root.dataset.theme; try { localStorage.removeItem(KEY) } catch(e){} }
+      else { root.dataset.theme = v; try { localStorage.setItem(KEY, v) } catch(e){} }
+      paint();
+    });
+  }
+  // Another tab changing the theme should not leave this one stale.
+  addEventListener("storage", function(e){
+    if (e.key !== KEY) return;
+    if (e.newValue === "dark" || e.newValue === "light") root.dataset.theme = e.newValue; else delete root.dataset.theme;
+    paint();
+  });
+  paint();
+
+  var body = document.body, side = document.getElementById("sidebar");
+  var toggle = document.getElementById("navtoggle"), scrim = document.getElementById("scrim");
+  var NKEY = "om-nav";
+  var wide = function(){ return matchMedia("(min-width:901px)").matches; };
+  function setNav(open){ body.classList.toggle("nav-open", open); toggle.setAttribute("aria-expanded", String(open)); }
+  function setCollapsed(v){
+    body.classList.toggle("nav-collapsed", v);
+    toggle.setAttribute("aria-expanded", String(!v));
+    try { v ? localStorage.setItem(NKEY, "collapsed") : localStorage.removeItem(NKEY) } catch(e){}
+  }
+  // One button, two jobs: a persistent collapse on a wide screen, a transient
+  // drawer on a narrow one. The stored choice only ever applies to the former.
+  toggle.addEventListener("click", function(){
+    if (wide()) setCollapsed(!body.classList.contains("nav-collapsed"));
+    else setNav(!body.classList.contains("nav-open"));
+  });
+  try { if (localStorage.getItem(NKEY) === "collapsed") setCollapsed(true) } catch(e){}
+  // The drawer starts shut on a phone, so the markup default of expanded is
+  // only true on a wide screen.
+  if (!wide()) toggle.setAttribute("aria-expanded", "false");
+  scrim.addEventListener("click", function(){ setNav(false); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && body.classList.contains("nav-open")) { setNav(false); toggle.focus(); } });
+
+  // Two filters over one tree: the tier switch and the search box. They compose
+  // — an entry shows only when it passes BOTH — so one repaint applies whatever
+  // is currently set rather than each control fighting the other.
+  var none = side.querySelector(".navempty"), TKEY = "om-tier", query = "", tier = "";
+  function repaint(){
+    var hits = 0;
+    for (var g of side.querySelectorAll(".nav-group")) {
+      var inTier = !tier || g.dataset.phase === tier, shownG = 0;
+      for (var d of g.querySelectorAll(".nav-cat")) {
+        var shown = 0;
+        for (var li of d.querySelectorAll("li")) {
+          var ok = inTier && (!query || li.firstElementChild.dataset.hay.includes(query));
+          li.hidden = !ok; if (ok) shown++;
+        }
+        d.hidden = shown === 0;
+        shownG += shown;
+      }
+      g.hidden = shownG === 0;
+      hits += shownG;
+    }
+    for (var b of side.querySelectorAll("[data-tier]")) b.setAttribute("aria-pressed", String(!tier || b.dataset.tier === tier));
+    none.hidden = hits > 0;
+  }
+  // Exposed so the gallery's single search box drives the tree too — one
+  // input per page, never two over the same 25 examples.
+  window.__omFilterNav = function(v){ query = v; repaint(); };
+
+  try { tier = localStorage.getItem(TKEY) || "" } catch(e){}
+  // Reading a page outside the stored tier means the reader left it — forget
+  // the choice rather than hiding the entry they are looking at.
+  if (tier && side.dataset.phase && side.dataset.phase !== tier) {
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(e){}
+  }
+  for (var tb of side.querySelectorAll("[data-tier]")) {
+    tb.addEventListener("click", function(e){
+      // Pressing the tier already on its own restores the whole tree, so the
+      // control never traps the reader in one half.
+      var k = e.currentTarget.dataset.tier;
+      tier = tier === k ? "" : k;
+      try { tier ? localStorage.setItem(TKEY, tier) : localStorage.removeItem(TKEY) } catch(e){}
+      repaint();
+    });
+  }
+  // Gallery is the everything-link, so it clears the tier on the way out and
+  // the reader always lands on the whole tree. Modified clicks open a new tab
+  // and must not change what this one shows.
+  var home = side.querySelector("a.top");
+  if (home) home.addEventListener("click", function(e){
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(err){}
+    repaint();
+  });
+  var nq = document.getElementById("navq");
+  if (nq) nq.addEventListener("input", function(){ window.__omFilterNav(nq.value.trim().toLowerCase()); });
+  if (tier) repaint();
+
+  // Deep pages sit far down a ~60-entry tree; without this the reader lands
+  // on a sidebar scrolled to the top with no sign of where they are. Scroll the
+  // sidebar box itself rather than calling scrollIntoView, which would also
+  // scroll the page away from the h1. The 40px margin clears the sticky
+  // category heading, which would otherwise sit right on top of the entry.
+  var cur = side.querySelector("a[aria-current=page].item"), PAD = 44;
+  if (cur && (cur.offsetTop - PAD < side.scrollTop || cur.offsetTop + cur.offsetHeight > side.scrollTop + side.clientHeight)) {
+    side.scrollTop = Math.max(0, cur.offsetTop - Math.max(PAD, side.clientHeight / 2));
+  }
+})();
+</script>
+<script>
+const SRC = document.getElementById("src").textContent;
+const AGENT_PROMPT = "This is a complete, working OnlyMapJS map — one HTML file, no build step.\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n   It is the delta from your training priors, not a tutorial. OnlyMapJS is NOT raw\n   deck.gl and NOT generic HTML — attributes are kebab-case, accessors are $field\n   expressions in attributes (never JS functions), elements never self-close, and\n   scale() always needs an explicit domain=.\n2. For attribute names, consult\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/onlymapjs.html-data.json\n   — every element and attribute the library accepts. Do not guess them.\n3. For a longer job, install the bundled skill instead of reading the above:\n   npx -y skills add NikaGeospatial/onlymap-js --skill onlymapjs --agent claude-code\n\nAfter you change it, verify — do not hand back unchecked markup:\n  OmMap.validate(html)      // structured errors, each carrying a \"fix\" instruction\n  OmMap.snapshotIR(html)    // what the manifest actually resolves to, no WebGL needed\nFix every error it reports, then re-run until clean.\n\n--- Time series ---\n";
+const REACT_SRC = "/**\n * Time series — the React version of time-series.html.\n * npm install @nika-js/onlymap react react-dom\n */\nimport { useEffect, useRef, useState, type CSSProperties, type ReactNode } from \"react\";\nimport { OmMap, OmLayer, OmWidget, OmOverlay, OmStory, OmStoryPlayer, useOmMap, useOmStory, type Selection, type StoryDescriptor } from \"@nika-js/onlymap/react\";\n\ntype Range = [number, number];\n\nconst HOUR = 60 * 60 * 1000;\nconst WINDOW = 48 * HOUR;\nconst STEP = 6 * HOUR;\nconst TOUR_ID = \"time-series-tour\";\n/** The story beat at which the tour presses Play on the timeline. */\nconst SCRUB_AT = 17000;\n\n// The tour. Each card appears at the same time as the part that it explains.\n// You render the overlays yourself: useOmStory().overlays tells which are visible.\n// The toggle-layer step changes the layer's visible prop while the tour runs.\nconst TOUR: StoryDescriptor = {\n  id: TOUR_ID,\n  interrupt: \"pause\",\n  steps: [\n    { duration: \"3500ms\", action: \"show-overlay\", target: \"time-series-intro\" },\n    { action: \"hide-overlay\", target: \"time-series-intro\" },\n    { action: \"toggle-layer\", layer: \"earthquakes\", visible: true },\n    { duration: \"4500ms\", action: \"show-overlay\", target: \"time-series-layer-card\" },\n    { action: \"hide-overlay\", target: \"time-series-layer-card\" },\n    { duration: \"4500ms\", action: \"show-overlay\", target: \"time-series-stats-card\" },\n    { action: \"hide-overlay\", target: \"time-series-stats-card\" },\n    { duration: \"4500ms\", action: \"show-overlay\", target: \"time-series-slider-card\" },\n    { action: \"hide-overlay\", target: \"time-series-slider-card\" },\n    { duration: \"2000ms\", action: \"show-overlay\", target: \"time-series-action-card\" },\n    { action: \"hide-overlay\", target: \"time-series-action-card\" },\n  ],\n};\n\nconst utc = (ms: number, opts: Intl.DateTimeFormatOptions) => new Date(ms).toLocaleString(\"en\", { ...opts, timeZone: \"UTC\" });\nconst shortDate = (ms: number) => utc(ms, { month: \"short\", day: \"numeric\" });\nconst sliderDate = (ms: number) => utc(ms, { month: \"short\", day: \"numeric\", hour: \"2-digit\", minute: \"2-digit\", hour12: false });\nconst dateTime = (ms: number) => `${sliderDate(ms)} UTC`;\n\nconst ROW: CSSProperties = { display: \"flex\", justifyContent: \"space-between\", gap: 18, margin: \"4px 0\" };\nconst NUM: CSSProperties = { fontVariantNumeric: \"tabular-nums\" };\nconst RANGE_ROW: CSSProperties = { display: \"grid\", gridTemplateColumns: \"34px 1fr 88px\", alignItems: \"center\", gap: 7 };\nconst RANGE_LABEL: CSSProperties = { color: \"#cbd5e1\", fontSize: 10, fontWeight: 600, textTransform: \"uppercase\" };\nconst RANGE_OUTPUT: CSSProperties = { color: \"#bfdbfe\", fontSize: 10, textAlign: \"right\", fontVariantNumeric: \"tabular-nums\" };\nconst CARD: CSSProperties = {\n  width: \"min(390px, calc(100vw - 32px))\", boxSizing: \"border-box\", padding: 14, borderRadius: 11, background: \"rgba(255,255,255,.97)\",\n  color: \"#172033\", boxShadow: \"0 6px 24px rgba(0,0,0,.28)\", font: \"13px/1.4 system-ui, sans-serif\",\n};\nconst PRE: CSSProperties = {\n  margin: 0, padding: \"11px 12px\", borderRadius: 8, overflow: \"auto\", whiteSpace: \"pre-wrap\", background: \"#111827\", color: \"#dbeafe\",\n  font: \"10.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace\",\n};\n// The syntax colors for the code cards.\nconst Tag = ({ children }: { children: ReactNode }) => <span style={{ color: \"#7dd3fc\" }}>{children}<\/span>;\nconst Attr = ({ children }: { children: ReactNode }) => <span style={{ color: \"#c4b5fd\" }}>{children}<\/span>;\nconst Value = ({ children }: { children: ReactNode }) => <span style={{ color: \"#86efac\" }}>{children}<\/span>;\nconst Key = ({ children }: { children: ReactNode }) => <span style={{ color: \"#fbbf24\", fontWeight: 700 }}>{children}<\/span>;\nconst Method = ({ children }: { children: ReactNode }) => <span style={{ color: \"#f9a8d4\" }}>{children}<\/span>;\n\n/** Statistics for the time window. stats() reads the same filter as the GPU, so the map and the numbers always agree. */\nfunction Stats() {\n  // Watch `layers` to render again when the filter changes. A move of the window changes the filter, not the data.\n  const { layers, stats } = useOmMap([\"data:earthquakes\", \"layers\"]);\n  const range = layers.find((layer) => layer.id === \"earthquakes\")?.filter?.find((d) => d.field === \"time\")?.range;\n  const magnitude = stats(\"earthquakes\", \"mag\");\n  const time = stats(\"earthquakes\", \"time\");\n  const totalHours = range ? Math.round(Math.max(0, range[1] - range[0]) / HOUR) : 0;\n  const days = Math.floor(totalHours / 24);\n  const hours = totalHours % 24;\n  const timespan = range\n    ? [days && `${days} ${days === 1 ? \"day\" : \"days\"}`, hours && `${hours} ${hours === 1 ? \"hour\" : \"hours\"}`].filter(Boolean).join(\" \") || \"0 hours\"\n    : \"—\";\n  return (\n    <section aria-live=\"polite\" style={{ width: 245, boxSizing: \"border-box\", padding: \"12px 14px\", borderRadius: 10, background: \"rgba(255,255,255,.94)\", color: \"#172033\", boxShadow: \"0 3px 14px rgba(0,0,0,.2)\", font: \"12px/1.35 system-ui, sans-serif\", backdropFilter: \"blur(8px)\" }}>\n      <h3 style={{ margin: \"0 0 8px\", fontSize: 14 }}>Active date range<\/h3>\n      <div style={ROW}><span>Time span<\/span><b style={NUM}>{timespan}<\/b><\/div>\n      <div style={ROW}><span>Earthquakes<\/span><b style={NUM}>{magnitude.count}<\/b><\/div>\n      <div style={ROW}><span>Maximum<\/span><b style={NUM}>{magnitude.count ? `M ${magnitude.max.toFixed(1)}` : \"—\"}<\/b><\/div>\n      <div style={ROW}><span>Average<\/span><b style={NUM}>{magnitude.count ? `M ${magnitude.mean.toFixed(2)}` : \"—\"}<\/b><\/div>\n      <div style={ROW}><span>Most recent<\/span><b style={NUM}>{time.count ? shortDate(time.max) : \"—\"}<\/b><\/div>\n      <small style={{ display: \"block\", marginTop: 9, paddingTop: 7, borderTop: \"1px solid #d8deea\", color: \"#475569\", fontSize: 10 }}>\n        Source: <a href=\"https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php\" target=\"_blank\" rel=\"noopener\" style={{ color: \"#3157c8\" }}>U.S. Geological Survey<\/a>\n        <br />\n        M2.5+ monthly feed snapshot · 24 Jul 2026\n      <\/small>\n    <\/section>\n  );\n}\n\ninterface TimelineProps {\n  range: Range | null;\n  onRange: (range: Range) => void;\n  playing: boolean;\n  ended: boolean;\n  /** Play or pause. `ended` is true when the window reaches the end of the month. */\n  onPlaying: (playing: boolean, ended?: boolean) => void;\n}\n\n/** The time axis and playback: two sliders set the window, and Play moves it across the month. */\nfunction Timeline({ range, onRange, playing, ended, onPlaying }: TimelineProps) {\n  const { data } = useOmMap([\"data:earthquakes\"]);\n  const [domain, setDomain] = useState<Range | null>(null);\n  const current = useRef(range);\n  current.current = range;\n\n  // When the file is loaded, find the first and last earthquake of the month. The window starts as the first 48 hours.\n  useEffect(() => {\n    if (domain) return;\n    let live = true;\n    void data(\"earthquakes\", { filtered: false }).then((rows) => {\n      const times = (rows as { properties?: { time?: unknown } }[]).map((row) => Number(row?.properties?.time)).filter(Number.isFinite).sort((a, b) => a - b);\n      if (!live || !times.length) return;\n      const [min, max] = [times[0], times[times.length - 1]];\n      setDomain([min, max]);\n      onRange([min, Math.min(max, min + WINDOW)]);\n    });\n    return () => void (live = false);\n  }, [data, domain, onRange]);\n\n  const apply = (next: Range) => {\n    current.current = next;\n    onRange(next);\n  };\n\n  // During playback, move the window one step each 120 ms. Keep its width. Stop at the end of the month.\n  useEffect(() => {\n    if (!playing || !domain || !current.current) return;\n    const [min, max] = domain;\n    const [start, end] = current.current;\n    if (end >= max) apply([min, Math.min(max, min + (end - start))]); // Replay from the start.\n    const tick = () => {\n      const [s, e] = current.current!;\n      const nextEnd = Math.min(max, e + STEP);\n      apply([Math.max(min, nextEnd - (e - s)), nextEnd]);\n      if (nextEnd >= max) onPlaying(false, true);\n    };\n    tick();\n    const timer = setInterval(tick, 120);\n    return () => clearInterval(timer);\n  }, [playing, domain]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  // A drag on a handle stops playback. The start handle cannot pass the end handle.\n  const drag = (which: \"start\" | \"end\", value: number) => {\n    if (!range) return;\n    onPlaying(false);\n    if (which === \"start\") apply([value, Math.max(value, range[1])]);\n    else apply([Math.min(range[0], value), value]);\n  };\n\n  const slider = (which: \"start\" | \"end\", label: string) => (\n    <label style={RANGE_ROW}>\n      <span style={RANGE_LABEL}>{label}<\/span>\n      <input type=\"range\" aria-label={`Earthquake date range ${which}`} min={domain?.[0]} max={domain?.[1]} step={STEP}\n        value={range ? range[which === \"start\" ? 0 : 1] : 0} disabled={!domain} onChange={(e) => drag(which, Number(e.target.value))}\n        style={{ width: \"100%\", minWidth: 0, accentColor: \"#60a5fa\", cursor: \"ew-resize\" }} />\n      <output style={RANGE_OUTPUT}>{range && domain ? sliderDate(range[which === \"start\" ? 0 : 1]) : \"—\"}<\/output>\n    <\/label>\n  );\n\n  return (\n    <section style={{ width: \"min(680px, calc(100vw - 32px))\", boxSizing: \"border-box\", padding: \"12px 14px\", borderRadius: 12, background: \"rgba(17,24,39,.94)\", color: \"#f8fafc\", boxShadow: \"0 4px 20px rgba(0,0,0,.3)\", font: \"12px/1.3 system-ui, sans-serif\", backdropFilter: \"blur(10px)\" }}>\n      <div style={{ display: \"flex\", alignItems: \"center\", justifyContent: \"space-between\", gap: 12, marginBottom: 8 }}>\n        <strong style={{ fontSize: 13 }}>Earthquakes through time<\/strong>\n        <span style={{ color: \"#bfdbfe\", fontVariantNumeric: \"tabular-nums\", textAlign: \"right\" }}>\n          {range && domain ? `${dateTime(range[0])} — ${dateTime(range[1])}` : \"Loading the month of data…\"}\n        <\/span>\n      <\/div>\n      <div style={{ display: \"grid\", gridTemplateColumns: \"auto 1fr\", alignItems: \"center\", gap: 11 }}>\n        <button type=\"button\" aria-label={playing ? \"Pause earthquake timeline\" : ended ? \"Replay earthquake timeline\" : \"Play earthquake timeline\"}\n          onClick={() => onPlaying(!playing)}\n          style={{ minWidth: 82, border: 0, borderRadius: 7, padding: \"7px 11px\", cursor: \"pointer\", background: \"#3b82f6\", color: \"#fff\", font: \"600 12px system-ui, sans-serif\" }}>\n          {playing ? \"❚❚ Pause\" : ended ? \"↻ Replay\" : \"▶ Play\"}\n        <\/button>\n        <div style={{ display: \"grid\", gap: 5 }}>\n          {slider(\"start\", \"Start\")}\n          {slider(\"end\", \"End\")}\n        <\/div>\n      <\/div>\n      <div style={{ display: \"flex\", justifyContent: \"space-between\", margin: \"5px 0 0 93px\", color: \"#94a3b8\", fontSize: 10, fontVariantNumeric: \"tabular-nums\" }}>\n        <span>{domain ? shortDate(domain[0]) : \"—\"}<\/span>\n        <span>{domain ? shortDate(domain[1]) : \"—\"}<\/span>\n      <\/div>\n    <\/section>\n  );\n}\n\n/** The tour cards. Each card is visible while its story step shows it. */\nfunction TourCards({ callToAction }: { callToAction: boolean }) {\n  const { overlays } = useOmStory(TOUR_ID);\n  const card = (id: string, children: ReactNode, look?: CSSProperties) => (\n    <OmOverlay anchor={[12, 18]} anchorOffset=\"center\" visible={overlays[id] ?? false}>\n      <div style={{ ...CARD, ...look }}>{children}<\/div>\n    <\/OmOverlay>\n  );\n  return (\n    <>\n      {card(\"time-series-intro\", \"OnlyMapJS shows data that changes over time.\", { fontWeight: 650, textAlign: \"center\" })}\n      {card(\"time-series-layer-card\", (\n        <>\n          <div style={{ marginBottom: 10, fontWeight: 650 }}>The <code>OmLayer<\/code> component makes this layer.<\/div>\n          <pre style={PRE}><code>\n            <Tag>&lt;OmLayer<\/Tag> <Attr>id<\/Attr>=<Value>\"earthquakes\"<\/Value>{\"\\n  \"}\n            <Attr>type<\/Attr>=<Key>\"GeoJsonLayer\"<\/Key>{\"\\n  \"}\n            <Attr>data<\/Attr>=<Value>\"usgs-earthquakes.geojson\"<\/Value>{\"\\n  \"}\n            <Attr>getFillColor<\/Attr>=<Value>\"scale($mag, sequential, …)\"<\/Value>{\"\\n  \"}\n            <Attr>filterField<\/Attr>=<Key>\"time\"<\/Key>{\"\\n  \"}\n            <Attr>filterRange<\/Attr>={\"{\"}<Value>[start, end]<\/Value>{\"}\"} <Tag>/&gt;<\/Tag>\n          <\/code><\/pre>\n        <\/>\n      ), { transform: \"translate(calc(50vw - 207px), calc(-50vh + 248px))\" })}\n      {card(\"time-series-stats-card\", (\n        <>\n          <div style={{ marginBottom: 10, fontWeight: 650 }}>Widgets can be customized to display whatever you want about your data in the current range.<\/div>\n          <pre style={PRE}><code>\n            <Key>function<\/Key> Stats() {\"{\\n  \"}\n            const {\"{ stats }\"} = <Method>useOmMap<\/Method>([<Value>\"data:earthquakes\"<\/Value>, <Value>\"layers\"<\/Value>]);{\"\\n  \"}\n            const magnitude = <Method>stats<\/Method>(<Value>\"earthquakes\"<\/Value>, <Value>\"mag\"<\/Value>);{\"\\n\"}\n            {\"}\"}\n          <\/code><\/pre>\n        <\/>\n      ), { width: \"min(430px, calc(100vw - 32px))\", transform: \"translate(calc(-50vw + 484px), calc(-50vh + 258px))\" })}\n      {card(\"time-series-slider-card\", (\n        <>\n          <div style={{ marginBottom: 10, fontWeight: 650 }}>You can even set the date range interactively using natively supported interfaces.<\/div>\n          <pre style={PRE}><code>\n            <Tag>&lt;input<\/Tag> <Attr>type<\/Attr>=<Key>\"range\"<\/Key> <Attr>onChange<\/Attr>={\"{…}\"}<Tag> /&gt;<\/Tag>{\"\\n\\n\"}\n            <Tag>&lt;OmLayer<\/Tag> <Attr>filterField<\/Attr>=<Key>\"time\"<\/Key> <Attr>filterRange<\/Attr>={\"{\"}<Value>[start, end]<\/Value>{\"}\"} <Tag>/&gt;<\/Tag>\n          <\/code><\/pre>\n        <\/>\n      ), { width: \"min(500px, calc(100vw - 32px))\", transform: \"translate(0, calc(50vh - 343px))\" })}\n      {card(\"time-series-action-card\", \"Now see it work:\", { fontWeight: 650, textAlign: \"center\" })}\n      <OmOverlay anchor={[12, 18]} anchorOffset=\"center\" visible={callToAction}>\n        <div style={{ ...CARD, display: \"grid\", gridTemplateColumns: \"minmax(175px, .85fr) minmax(235px, 1.15fr)\", gap: 14, alignItems: \"center\", width: \"min(520px, calc(100vw - 32px))\", padding: \"14px 18px\", fontSize: 14 }}>\n          <div>Install OnlyMapJS from npm: <span style={{ color: \"#2d5be3\", fontWeight: 700 }}>@nika-js/onlymap<\/span><\/div>\n          <pre style={{ ...PRE, padding: \"10px 12px\", fontSize: 11 }}><code><span style={{ color: \"#fbbf24\" }}>npm install<\/span> <span style={{ color: \"#86efac\", fontWeight: 700 }}>@nika-js/onlymap<\/span><\/code><\/pre>\n        <\/div>\n      <\/OmOverlay>\n    <\/>\n  );\n}\n\nexport default function TimeSeries() {\n  // The time window is usual filter state. deck.gl applies it on the GPU.\n  const [range, setRange] = useState<Range | null>(null);\n  const [playing, setPlaying] = useState(false);\n  const [ended, setEnded] = useState(false);\n  // How far the tour is. Each part that the tour explains starts hidden and appears with its card.\n  const [stage, setStage] = useState(0);\n  const [callToAction, setCallToAction] = useState(false);\n  const [hover, setHover] = useState<Selection | null>(null);\n  const storyStartedScrub = useRef(false);\n\n  const play = (next: boolean, didEnd = false) => {\n    setPlaying(next);\n    setEnded(didEnd);\n    if (didEnd && storyStartedScrub.current) setCallToAction(true);\n  };\n\n  const onTick = ({ t, state }: { t: number; state: string }) => {\n    setStage(t >= 12500 ? 3 : t >= 8000 ? 2 : t >= 3500 ? 1 : 0);\n    // At the last step, the story presses Play on the real timeline. A rewind stops the timeline only if the story started it.\n    if (t < SCRUB_AT) {\n      if (storyStartedScrub.current) play(false);\n      storyStartedScrub.current = false;\n      setCallToAction(false);\n    } else if (state === \"playing\" && !storyStartedScrub.current) {\n      storyStartedScrub.current = true;\n      setPlaying(true);\n      setEnded(false);\n    }\n  };\n  const staged = (from: number): CSSProperties | undefined => (stage >= from ? undefined : { display: \"none\" });\n\n  return (\n    <OmMap center={[12, 18]} zoom={1.35} basemap=\"positron\" style={{ height: \"100vh\" }}>\n      <OmLayer id=\"earthquakes\" type=\"GeoJsonLayer\" data=\"https://onlymap.nikaplanet.com/examples/data/usgs-earthquakes-month.geojson\" label=\"M2.5+ earthquakes\" color=\"#dc2626\"\n        getFillColor=\"scale($mag, sequential, ['#fde68a', '#dc2626'], domain=[2.5, 7.5])\"\n        getPointRadius=\"scale($mag, sqrt, [3, 22], domain=[2.5, 7.5])\" pointRadiusUnits=\"pixels\" pointRadiusMinPixels={3}\n        opacity={0.82} filled stroked={false} pickable visible={false} onHover={setHover}\n        filterField=\"time\" filterRange={range ?? [0, 9999999999999]} />\n\n      <OmWidget type=\"legend\" title=\"Magnitude\" position=\"top-right\" style={staged(1)} />\n      <OmWidget position=\"top-left\" order={-10}>\n        <div style={{ width: 245, boxSizing: \"border-box\", padding: \"10px 14px\", border: \"1px solid rgba(255,255,255,.45)\", borderRadius: 10, background: \"rgba(17,24,39,.9)\", color: \"#fff\", boxShadow: \"0 4px 18px rgba(0,0,0,.22)\", font: \"700 15px/1.25 system-ui, sans-serif\", letterSpacing: \".01em\", backdropFilter: \"blur(8px)\" }}>\n          Time Series Visualization on OnlyMapJS\n        <\/div>\n      <\/OmWidget>\n      <OmWidget position=\"top-left\" style={staged(2)}>\n        <Stats />\n      <\/OmWidget>\n      {/* It stays mounted while hidden, so the window is set from the first render, as on the HTML page.\n          The margin puts it above the player and the attribution. */}\n      <OmWidget position=\"bottom-center\" style={{ marginBottom: 82, ...staged(3) }}>\n        <Timeline range={range} onRange={setRange} playing={playing} ended={ended} onPlaying={play} />\n      <\/OmWidget>\n\n      <OmStory story={TOUR} onTick={onTick} />\n      <TourCards callToAction={callToAction} />\n      <OmStoryPlayer story={TOUR_ID} position=\"bottom-left\" />\n\n      <OmOverlay anchorFrom=\"selection\" selectionType=\"hover\" layer=\"earthquakes\" interactive={false} visible={hover !== null}>\n        {(sel) => {\n          const o = sel?.object as Record<string, unknown> | undefined;\n          const p = (o?.properties ?? o) as Record<string, unknown> | undefined;\n          return p ? (\n            <div style={{ maxWidth: 260, padding: \"7px 10px\", borderRadius: 7, background: \"#111827\", color: \"#fff\", boxShadow: \"0 3px 12px rgba(0,0,0,.3)\", font: \"12px/1.35 system-ui, sans-serif\" }}>\n              <strong>M {String(p.mag)}<\/strong> · {String(p.place)}\n            <\/div>\n          ) : null;\n        }}\n      <\/OmOverlay>\n    <\/OmMap>\n  );\n}\n";
+const REACT_PROMPT = "This is a complete, working OnlyMapJS map as a React component — @nika-js/onlymap/react.\nInstall: npm install @nika-js/onlymap react react-dom\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/docs/react.md\n   <OmLayer> props are camelCase deck.gl props. An accessor may be a plain function\n   or the same \"$field\" expression string the HTML attributes use; toggling,\n   filtering and popups are React state and props, not actions.\n2. For the expression language and layer types, read\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n\nAfter you change it, verify — do not hand back unchecked code: type-check it, and\nin a test render <OmMap headless> and read ref.current.getLayers().\n\n--- Time series (React) ---\n";
+function copy(btn, text){
+  navigator.clipboard.writeText(text).then(() => {
+    const was = btn.textContent; btn.textContent = "Copied"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = was; btn.classList.remove("ok"); }, 1300);
+  });
+}
+// HTML | React. The choice is the reader's, remembered across pages — in
+// storage that can throw (privacy modes), so every access is guarded and the
+// page works without it.
+const LANG_KEY = "om-source-lang";
+let lang = "html";
+function setLang(next, remember){
+  lang = next === "react" ? "react" : "html";
+  for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+    const on = tab.dataset.lang === lang;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+  document.getElementById("src").hidden = lang !== "html";
+  document.getElementById("src-react").hidden = lang !== "react";
+  // With no React version there is no React source to copy; the agent prompt asks for a port instead.
+  document.getElementById("copy-src").disabled = lang === "react" && REACT_SRC === null;
+  if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
+}
+// A page with no React version opens on HTML, and the stored choice stays for the next page.
+let saved = "html";
+try { saved = localStorage.getItem(LANG_KEY) || "html"; } catch (e) {}
+setLang(saved === "react" && REACT_SRC !== null ? "react" : "html", false);
+for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+  tab.onclick = () => setLang(tab.dataset.lang, true);
+  tab.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setLang(lang === "html" ? "react" : "html", true);
+    document.querySelector('.lang [aria-selected="true"]').focus();
+  };
+}
+
+document.getElementById("copy-src").onclick = e => copy(e.target, lang === "react" && REACT_SRC !== null ? REACT_SRC : SRC);
+document.getElementById("copy-agent").onclick = e => copy(e.target, lang === "react" ? (REACT_SRC !== null ? REACT_PROMPT + REACT_SRC : REACT_PROMPT + SRC) : AGENT_PROMPT + SRC);
+</script>
+<!-- Syntax highlighting for the source panel. Loaded ONLY here — the gallery
+     has no code block — and deferred, so it never blocks the demo iframe.
+     Both copy buttons read the SRC constant above rather than the DOM, so the
+     spans hljs injects cannot end up in what anyone pastes. If the CDN is
+     blocked the guard below skips it and the source stays plain text. -->
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+addEventListener("DOMContentLoaded", function(){
+  if (!window.hljs) return;
+  for (var el of document.querySelectorAll("#src code, #src-react code")) hljs.highlightElement(el);
+});
+</script>
+</body>
+</html>

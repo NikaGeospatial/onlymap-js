@@ -1,0 +1,76 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "meteor-crater-relief",
+  "collection": "relief",
+  "bbox": [
+    -111.09,
+    34.975,
+    -110.95,
+    35.085
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -111.09,
+          34.975
+        ],
+        [
+          -110.95,
+          34.975
+        ],
+        [
+          -110.95,
+          35.085
+        ],
+        [
+          -111.09,
+          35.085
+        ],
+        [
+          -111.09,
+          34.975
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Meteor Crater relief",
+    "gsd": 27,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "visual": {
+      "href": "./meteor-crater-relief.tif",
+      "title": "Shaded relief (RGB)",
+      "roles": [
+        "visual"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

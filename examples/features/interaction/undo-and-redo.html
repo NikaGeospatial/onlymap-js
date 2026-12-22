@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!--
+  Undo works because the manifest IS the state. A widget, a behavior or a
+  story makes each change as an attribute write on an element. So the
+  history only records attributes and puts the old values back. You need
+  no store, no reducer and no snapshot.
+
+  This also sets what you can undo: changes to the scene, not to the view.
+  You can undo these: turn a layer on or off, move a filter, change the
+  basemap, change the lighting, draw a shape. You cannot undo these: pan,
+  zoom, hover, story playback. A camera move changes how you look at the
+  map, not the map. If undo recorded camera moves, the edits that you want
+  back would be hard to reach.
+
+  The map shows the coal power stations of Europe. You can change it in four
+  ways. Make some changes and watch the History panel on the right list each
+  one. Press ⟲ at the bottom right, or Cmd/Ctrl-Z, and the latest step greys
+  out; click any step to go back to it. Pan between edits: the history does
+  not record the camera.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Undo and redo</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.16.14/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.16.14/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12151d;
+      --om-widget-fg: #f3f6fb;
+      --om-widget-muted: #8790a1;
+      --om-widget-border: #262d39;
+      --om-widget-hover-bg: #1c222c;
+    }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[9, 48.5]" zoom="4.2" basemap="dark-matter">
+
+    <om-layer id="stations" type="ScatterplotLayer"
+              data="../../data/coal-power-plants.csv"
+              label="Coal power stations" color="#f43f5e"
+              get-position="[$lon, $lat]"
+              get-radius="scale($capacity_mw, sqrt, [2, 18], domain=[10, 7000])"
+              radius-units="pixels" opacity="0.85" pickable
+              filter-field="capacity_mw" filter-range="[10, 7000]"></om-layer>
+
+    <!-- Each control below writes an attribute. Only attribute writes can be
+         undone. A control that keeps its own internal state changes the map
+         but gives the history nothing to restore. -->
+
+    <!-- `interactive` makes each legend row a visibility check box. Each
+         click is one undo step. -->
+    <om-layer id="grid" type="GeoJsonLayer"
+              data="../../data/world-countries.geojson"
+              label="Country outlines" color="#334155"
+              filled="false" stroked get-line-color="[71, 85, 105]"
+              line-width-min-pixels="0.8"></om-layer>
+
+    <om-widget type="legend" title="Layers" interactive position="top-right"></om-widget>
+
+    <!-- A drag is ONE undo step, not two hundred. Writes to the same
+         attribute within half a second merge into one step. -->
+    <om-widget type="filter" layer="stations" field="capacity_mw" title="Capacity (MW)"
+               watch="layers data:stations" position="top-right"></om-widget>
+
+    <!-- The history also records scene attributes on <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg">: basemap,
+         lighting and terrain. It does not record camera attributes. -->
+    <om-widget type="basemap-switcher" options="dark-matter positron voyager osm"
+               position="bottom-left"></om-widget>
+
+    <!-- Sketches are not in the DOM. So the draw controller adds its own
+         undo step, not an attribute write. Draw a shape. Then undo it like
+         any other change. -->
+    <om-layer id="sketch" type="GeoJsonLayer" data="draw:sketch"
+              label="Sketch" color="#c084fc"
+              get-fill-color="[192, 132, 252, 70]" get-line-color="[216, 180, 254]"
+              point-radius-min-pixels="5" line-width-min-pixels="2"
+              stroked filled pickable></om-layer>
+
+    <om-widget type="draw" target="sketch" modes="point line polygon" position="top-left"></om-widget>
+
+    <!-- The buttons emit the `undo` and `redo` actions. The keyboard also
+         emits them: Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z work with no widget on
+         the page. Compact widgets in the same slot join into one group. -->
+    <om-widget type="undo-redo" position="bottom-right"></om-widget>
+    <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+
+    <!-- The History panel. ctx.history.steps is every step, oldest first:
+         { label, done }. `label` says what the step did ("Hide Coal power
+         stations", "Basemap: positron", "Draw a polygon"); `done` is false
+         for a step you undid, which redo would bring back. The `history`
+         watch token renders the panel again whenever the history changes.
+         A click on a row undoes or redoes until the map is at that step.
+         Undo, then make a new change: the undone steps are dropped, as in
+         any editor — redo has nothing to bring back. -->
+    <om-widget position="top-right">
+      <style>
+        .panel { width: 236px; box-sizing: border-box; background: rgba(18,21,29,.92); color: #eef2f9;
+                 border: 1px solid #262d39; border-radius: 9px; padding: 11px 12px;
+                 font: 12px/1.45 system-ui, sans-serif; }
+        .panel h3 { margin: 0 0 6px; font: 650 13px system-ui, sans-serif; color: #c084fc; }
+        .panel ol { list-style: none; margin: 0; padding: 0; max-height: 34vh; overflow: auto; }
+        .panel button { all: unset; box-sizing: border-box; display: flex; gap: 7px; width: 100%; padding: 4px 6px;
+                        border-radius: 6px; cursor: pointer; color: #f3f6fb; }
+        .panel button:hover, .panel button:focus-visible { background: #1c222c; }
+        .panel .n { width: 16px; flex: none; text-align: right; color: #8790a1; font-variant-numeric: tabular-nums; }
+        .panel .undone { color: #5d6678; text-decoration: line-through; }
+        .panel .undone .n { color: #5d6678; }
+        .panel [aria-current="step"] { background: #2a1f3d; box-shadow: inset 3px 0 #c084fc; }
+        .hint { margin-top: 8px; padding-top: 7px; border-top: 1px solid #262d39; color: #8790a1; }
+      </style>
+      <section class="panel">
+        <h3>History</h3>
+        <ol id="steps" aria-label="History"></ol>
+        <div class="hint">Turn a layer on or off, drag the slider, change the basemap or draw a shape.
+          Click a step to go back to it. A pan is not a step.</div>
+      </section>
+      <script type="om/widget">
+        this.watch = ["history"];
+        let ctx;
+        // A row is a point in the history: "Start" is before every step, row n after step n.
+        this.$("#steps").addEventListener("click", (event) => {
+          const row = event.target.closest("button[data-at]");
+          if (!row || !ctx) return;
+          const at = Number(row.dataset.at);
+          const now = ctx.history.steps.filter((step) => step.done).length;
+          for (let i = now; i > at; i--) ctx.emit("undo");
+          for (let i = now; i < at; i++) ctx.emit("redo");
+        });
+        this.render = (current) => {
+          ctx = current;
+          const steps = ctx.history.steps;
+          const now = steps.filter((step) => step.done).length;
+          const row = (at, label, undone) => {
+            const li = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.at = String(at);
+            if (undone) button.className = "undone";
+            if (at === now) button.setAttribute("aria-current", "step");
+            const n = document.createElement("span");
+            n.className = "n";
+            n.textContent = at === 0 ? "" : String(at);
+            const text = document.createElement("span");
+            text.textContent = label;
+            button.append(n, text);
+            li.append(button);
+            return li;
+          };
+          this.$("#steps").replaceChildren(row(0, "Start", false), ...steps.map((step, i) => row(i + 1, step.label, !step.done)));
+          this.$("#steps [aria-current]")?.scrollIntoView({ block: "nearest" });
+        };
+      </script>
+    </om-widget>
+
+    <om-behavior on="hover" layer="stations" action="show-tooltip" template="#station-tip"></om-behavior>
+
+    <om-widget type="attribution"
+               text="Coal power stations © World Resources Institute, Global Power Plant Database v1.3, CC BY 4.0"
+               position="bottom-start"></om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <template id="station-tip">
+    <div style="padding:7px 10px; border-radius:7px; background:#12151d; color:#f3f6fb;
+                border:1px solid #262d39; box-shadow:0 3px 12px rgba(0,0,0,.55);
+                font:12px/1.45 system-ui, sans-serif;">
+      <b>{{name}}</b><br />
+      <span style="color:#8790a1">{{capacity_mw}} MW · {{fuel}} · {{country}}</span>
+    </div>
+  </template>
+
+</body>
+</html>

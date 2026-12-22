@@ -1,0 +1,105 @@
+{
+  "type": "Collection",
+  "stac_version": "1.0.0",
+  "id": "relief",
+  "title": "Shaded relief",
+  "description": "Hillshade over a hypsometric tint, about 27 m.",
+  "license": "various",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -113.02,
+          34.815,
+          -108.39,
+          38.775
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2000-02-11T00:00:00Z",
+          "2024-01-01T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./grand-canyon-west-relief/grand-canyon-west-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./grand-canyon-east-relief/grand-canyon-east-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./zion-relief/zion-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./bryce-relief/bryce-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./capitol-reef-relief/capitol-reef-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./arches-relief/arches-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./canyonlands-relief/canyonlands-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./monument-valley-relief/monument-valley-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./horseshoe-bend-relief/horseshoe-bend-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./canyon-de-chelly-relief/canyon-de-chelly-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./mesa-verde-relief/mesa-verde-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./sedona-relief/sedona-relief.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./meteor-crater-relief/meteor-crater-relief.json",
+      "type": "application/geo+json"
+    }
+  ]
+}

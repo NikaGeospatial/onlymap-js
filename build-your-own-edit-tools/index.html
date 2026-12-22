@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build your own edit tools — OnlyMapJS</title>
+<meta name="description" content="map.handles puts handles that you can drag on the map. The page builds four tools: extrude, rotate, resize a circle and move a valve on a line.">
+<link rel="canonical" href="https://onlymap.nikaplanet.com/build-your-own-edit-tools/">
+<link rel="icon" href="../brand/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnlyMapJS">
+<meta property="og:title" content="Build your own edit tools — OnlyMapJS">
+<meta property="og:description" content="map.handles puts handles that you can drag on the map. The page builds four tools: extrude, rotate, resize a circle and move a valve on a line.">
+<meta property="og:url" content="https://onlymap.nikaplanet.com/build-your-own-edit-tools/">
+<meta property="og:image" content="https://onlymap.nikaplanet.com/thumbs/build-your-own-edit-tools.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build your own edit tools — OnlyMapJS">
+<meta name="twitter:description" content="map.handles puts handles that you can drag on the map. The page builds four tools: extrude, rotate, resize a circle and move a valve on a line.">
+<meta name="twitter:image" content="https://onlymap.nikaplanet.com/thumbs/build-your-own-edit-tools.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"OnlyMapJS","item":"https://onlymap.nikaplanet.com/"},{"@type":"ListItem","position":2,"name":"Build your own edit tools"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#170d19;--fg:#f7ece6;--muted:#a5919b;--line:#2f2036;--card:#1e1223;--accent:#eba941;--brand:#eba941;--ok:#c5ff5a;--code:#110a13;--hover:#271733;--scrim:rgba(0,0,0,.6);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.11),rgba(235,169,65,0) 70%);--syn-comment:#8a7d92;--syn-tag:#7dd3fc;--syn-attr:#c4b5fd;--syn-str:#86efac;--syn-lit:#fbbf24;--nika:oklch(88% 0.20 130)}
+:root[data-theme="light"]{color-scheme:light;--bg:#fbf9fc;--fg:#170d19;--muted:#63525f;--line:#e7e0ea;--card:#fff;--accent:#8f5a05;--brand:#eba941;--ok:#4f7a0c;--code:#f4f1f6;--hover:#f0ecf3;--scrim:rgba(23,13,25,.42);--wash:radial-gradient(88% 58% at 50% -12%,rgba(235,169,65,.16),rgba(235,169,65,0) 70%);--syn-comment:#6b5f69;--syn-tag:#0369a1;--syn-attr:#6d28d9;--syn-str:#15803d;--syn-lit:#9c3d1f;--nika:oklch(78% 0.14 75)}
+*{box-sizing:border-box}
+/* Both filters (gallery cards, sidebar items) work by setting .hidden. The UA
+   rule for [hidden] lives at UA origin, so ANY author display rule outranks
+   it — .card{display:block} alone silently defeated the gallery search. */
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 "Space Grotesk",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--h:53px}
+/* Fixed, not absolute — no repaint on scroll. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;background:var(--wash)}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;z-index:99;background:var(--card);border:1px solid var(--accent);border-radius:0 0 8px 0;padding:9px 15px}
+.skip:focus{left:0}
+header{position:sticky;top:0;z-index:30;height:var(--h);border-bottom:1px solid var(--line);background:var(--bg);padding:0 18px;display:flex;gap:14px;align-items:center}
+/* The wordmark is wrapped in <b> on purpose: bare text nodes become anonymous
+   flex items, so the gap would space out "Only | Map | JS". */
+header .brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-size:17.5px;color:inherit;text-decoration:none}
+header .brand b{font-weight:inherit}
+header .brand span{color:var(--accent)}
+/* The source art has NO alpha — its rounded corners are filled black. Clipping
+   at the artwork's own ~22% radius is what hides them. */
+header .brand img{border-radius:22%;flex:0 0 auto}
+/* Live badge — shields re-queries GitHub, so it is not baked at build time.
+   Reserved width/height so it cannot shift the header as it loads. */
+header .ver{display:inline-flex;flex:0 0 auto;line-height:0}
+header .ver img{display:block;height:20px;width:auto}
+header a:not(.brand){font-size:15px;text-decoration:none}
+header a:not(.brand):hover{text-decoration:underline}
+
+/* --- shell: sticky sidebar + fluid main --- */
+.layout{display:flex;align-items:flex-start}
+#sidebar{position:sticky;top:var(--h);flex:0 0 292px;width:292px;height:calc(100vh - var(--h));overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--bg);padding:13px 11px 48px}
+main{flex:1;min-width:0;max-width:1180px;margin:0 auto;padding:26px 30px 90px}
+
+/* --- sidebar nav --- */
+/* Tier switch. Both segments start pressed — the default is the WHOLE tree,
+   and the control narrows it rather than choosing between two halves. */
+.tier{display:flex;margin:7px 1px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tier button{flex:1;border:0;border-radius:0;background:none;padding:6px 8px;font-size:13.5px;color:var(--muted)}
+.tier button+button{border-left:1px solid var(--line)}
+.tier button:hover{background:var(--hover);color:var(--fg)}
+.tier button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
+#navq{width:100%;max-width:none;margin:0 0 10px;font-size:14.5px;padding:7px 10px}
+.nav-group{margin:0 0 4px}
+.nav-sep{border:0;border-top:1px solid var(--line);margin:12px 8px 0}
+/* Tier heading, and a link to that tier's section on the gallery. Same rule as
+   the category headings: styled as a heading, since the site-wide
+   a{color:accent} would otherwise light up every label in the tree. */
+.nav-phase{display:block;font:12px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin:13px 8px 7px;padding:3px 0;text-decoration:none}
+a.nav-phase:hover{color:var(--accent)}
+/* The tree is always fully expanded — every example is one scroll away, never
+   one click away. Category headings stick to the top of the scroll box so the
+   reader keeps their place in a ~60-row list. */
+#sidebar .nav-cat{margin:0}
+/* The heading is a link to the gallery's section anchor, so a category is
+   reachable as a wall of cards from anywhere. Styled as a heading, not as a
+   link — the site-wide a{color:accent} rule would otherwise make twelve
+   headings compete with the current-page marker. */
+#sidebar .nav-cat-h{position:sticky;top:-1px;z-index:1;display:block;background:var(--bg);margin:0;padding:5px 8px;border-radius:6px;font-size:14.5px;font-weight:600;color:var(--fg);text-decoration:none}
+#sidebar a.nav-cat-h:hover{background:var(--hover);color:var(--accent)}
+#sidebar ul{list-style:none;margin:1px 0 5px;padding:0 0 0 13px;border-left:1px solid var(--line)}
+#sidebar a.item,#sidebar a.top{display:block;padding:4.5px 9px;border-radius:6px;font-size:14.5px;line-height:1.35;color:var(--muted);text-decoration:none}
+#sidebar a.top{font-weight:600;color:var(--fg)}
+#sidebar a.item:hover,#sidebar a.top:hover{background:var(--hover);color:var(--fg)}
+#sidebar a[aria-current=page]{background:var(--hover);color:var(--accent);font-weight:600;box-shadow:inset 2.5px 0 0 var(--brand)}
+#sidebar .navempty{color:var(--muted);font-size:14px;padding:10px 9px}
+
+/* --- theme switch (3-state: light / dark / follow the OS) --- */
+/* flex-shrink:0 is load-bearing — the header is a flex row, and without it a
+   narrow viewport squeezes this box while overflow:hidden silently clips the
+   third button off the end. */
+.theme{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.theme button{flex:0 0 auto;border:0;border-radius:0;background:none;padding:6px 9px;color:var(--muted);line-height:0;display:inline-flex}
+.theme button+button{border-left:1px solid var(--line)}
+.theme button:hover{background:var(--hover);color:var(--fg)}
+.theme button[aria-pressed=true]{background:var(--hover);color:var(--accent)}
+/* A handle on the sidebar's own edge rather than a control in the header —
+   it sits where the thing it moves is. Fixed, so it holds its place while the
+   tree scrolls, and it rides the edge from 292px to the margin as the column
+   collapses. */
+#navtoggle{position:fixed;top:calc(var(--h) + 14px);left:calc(292px - 7px);z-index:28;
+  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;
+  border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);
+  box-shadow:0 2px 10px var(--scrim);transition:left .18s,color .15s}
+#navtoggle:hover{color:var(--accent);border-color:var(--brand)}
+body.nav-collapsed #navtoggle{left:14px}
+#scrim{position:fixed;inset:var(--h) 0 0;z-index:25;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .18s}
+
+/* Under 900px the sidebar becomes an overlay drawer — a 264px fixed column
+   plus a 728px iframe does not fit a phone, and squeezing both is worse than
+   hiding one. */
+@media(max-width:900px){
+  /* Below 900px the same button drives an overlay drawer instead. */
+  #sidebar{position:fixed;top:var(--h);left:0;z-index:26;width:290px;flex-basis:290px;transform:translateX(-100%);transition:transform .18s;box-shadow:0 10px 40px var(--scrim)}
+  body.nav-open #sidebar{transform:none}
+  #navtoggle{left:14px}
+  body.nav-open #navtoggle{left:calc(290px - 7px)}
+  body.nav-open #scrim{opacity:1;pointer-events:auto}
+  main{padding:22px 18px 80px}
+  header .ver{display:none}
+}
+/* The header links duplicate the sidebar's Resources block — drop them first
+   when space runs out, rather than letting the brand or the theme switch go. */
+@media(max-width:560px){header a:not(.brand){display:none}}
+@media(min-width:901px){
+  #scrim{display:none}
+  /* flex-basis AND width — the sidebar sets both, so one alone leaves a stripe. */
+  body.nav-collapsed #sidebar{flex-basis:0;width:0;padding-left:0;padding-right:0;border-right:0;overflow:hidden}
+  body.nav-collapsed #sidebar>*{display:none}
+}
+@media(prefers-reduced-motion:reduce){#sidebar,#scrim,.card{transition:none}}
+
+/* --- content --- */
+h1{font-size:31px;font-weight:600;letter-spacing:-.028em;margin:0 0 7px}
+/* Parent-brand provenance, not advertising: the Nika wordmark plus a mono
+   descriptor, the pattern NIKA's own system prescribes for metadata. The dot
+   is #eba941 — the same amber as --brand, straight off NIKA's favicon. */
+/* First in the header, one rule ahead of the OnlyMapJS logo: the parent brand
+   reads as the thing the product sits under, not as a badge hung off it.
+   Higher specificity than the header's own link rule, which would otherwise
+   reset the tracking. */
+header a.nika{flex:0 0 auto;border-right:1px solid var(--line);padding-right:13px;margin-right:1px;font-size:15px;letter-spacing:.06em}
+header a.nika:hover{color:var(--accent);text-decoration:none}
+/* The wordmark, copied value-for-value from nika-site's own
+   components/ui/wordmark.tsx — Space Grotesk 600 / 15px / +0.06em, 4px gap,
+   and a 5px dot nudged up 2px so it sits on the cap line, not the baseline. */
+.nika{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--fg);text-decoration:none;white-space:nowrap}
+/* The dot follows the theme the way NIKA's own --accent does: lime on dark,
+   brass on light. The light value is #eba941, which is both this site's
+   --brand and the dot colour in NIKA's favicon.svg. */
+.nika i{width:5px;height:5px;border-radius:50%;background:var(--nika);display:inline-block;margin-bottom:2px;flex:0 0 auto}
+.site-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:64px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
+.site-foot a.out{margin-left:auto;font-size:13.5px}
+/* Not decorative: the 560px rule drops every header link, so on a phone
+   this is the only way left to reach a person. */
+.site-foot a.foot-help{font-size:13.5px}
+img.banner{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 18px}
+h2,h3{letter-spacing:-.015em}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+p.lede.intro{max-width:none}
+input[type=search]{flex:1;min-width:180px;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;font-size:15.5px;padding:8px 12px;outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+h2.cat{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 12px;font-weight:600}
+/* A rule cannot compete with a grid of full-colour thumbnails, so a tier
+   header is a PLATE: its own tinted band, full column width, amber edge. The
+   cards are var(--card) — the band is var(--hover), which is what stops it
+   reading as one more card. */
+section.phase{margin-top:58px}
+section.phase:first-of-type{margin-top:30px}
+.phase-head{margin:0 0 26px;padding:20px 24px 22px;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:0 12px 12px 0;background:var(--hover)}
+.phase-head .kicker{margin:0 0 9px;font:11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+.phase-head h2{font-size:34px;font-weight:700;letter-spacing:-.032em;margin:0 0 7px}
+.phase-head p.lede{margin:0}
+/* Deep links (/#examples, /#terrain-3d) land under the sticky header without
+   this — the browser scrolls the target to y=0, which the header covers. */
+section[id]{scroll-margin-top:calc(var(--h) + 14px)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .shot{aspect-ratio:16/10;background:linear-gradient(135deg,var(--line),var(--card));display:block;width:100%;object-fit:cover}
+span.shot{display:flex;align-items:center;justify-content:center;color:var(--muted);font:12px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;padding:0 12px}
+span.shot::after{content:attr(data-placeholder) " — no screenshot yet"}
+.card .body{padding:11px 13px}
+.card h3{font-size:16px;margin:0 0 3px}
+.card p{font-size:14px;color:var(--muted);margin:0}
+.frame{width:100%;height:728px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* Cross-link to a sibling page, above the demo. Reads as a signpost rather
+   than a banner — an accent edge and the card background, no fill. */
+p.related{margin:0 0 12px;padding:9px 13px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;background:var(--card);font-size:14.5px}
+p.related a{text-decoration:none;font-weight:600}
+p.related a:hover{text-decoration:underline}
+.row{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+button,.btn{background:var(--card);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:14.5px;padding:7px 13px;border-radius:7px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--brand);color:var(--accent)}
+button.ok,button.ok:hover{border-color:var(--ok);color:var(--ok)}
+button:disabled,button:disabled:hover{opacity:.5;cursor:default;border-color:var(--line);color:var(--fg)}
+/* HTML | React switch for the source panel — the sidebar's tier control, reused. */
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lang button{border:0;border-radius:0;background:none;padding:7px 13px;color:var(--muted)}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button:hover{background:var(--hover);color:var(--fg)}
+.lang button[aria-selected=true]{background:var(--hover);color:var(--accent);font-weight:600}
+.react-none{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;font-size:15px}
+.react-none p{margin:0 0 6px}
+.react-none p:last-child{margin:0;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+pre code{font:inherit;background:none;padding:0}
+/* highlight.js token colours, mapped to theme variables rather than one of its
+   stock stylesheets: those are single-mode, and this site's code background
+   flips with the theme switch. Anything unmapped inherits --fg, so a token we
+   never styled stays readable instead of vanishing. */
+.hljs-comment,.hljs-quote{color:var(--syn-comment);font-style:italic}
+.hljs-tag,.hljs-name,.hljs-selector-tag,.hljs-keyword,.hljs-doctag{color:var(--syn-tag)}
+.hljs-attr,.hljs-attribute,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-id{color:var(--syn-attr)}
+.hljs-string,.hljs-meta .hljs-string{color:var(--syn-str)}
+.hljs-number,.hljs-literal,.hljs-built_in,.hljs-title,.hljs-title.function_{color:var(--syn-lit)}
+nav.pager{display:flex;justify-content:space-between;margin-top:34px;gap:12px;font-size:15px}
+.empty{color:var(--muted);padding:30px 0}</style>
+<script>try{var t=localStorage.getItem("om-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init("phc_r5on8xhfZztB89PBu8rK5fcN9xsAm7FbmCBFgGXC59dk",{
+  api_host:"https://us.i.posthog.com",
+  defaults:"2026-05-30",
+  cookieless_mode:"always",
+  autocapture:false,
+  capture_pageview:false,
+  capture_pageleave:true,
+  person_profiles:"never"
+});
+// Manual, because init()'s automatic pageview would fire before register().
+posthog.register({"page_kind":"demo","slug":"build-your-own-edit-tools","phase":"features","category":"widgets"});
+posthog.capture("$pageview");
+</script>
+<script>
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest&&ev.target.closest("a[href],button");
+  if(!t)return;
+  if(t.id==="copy-src")return posthog.capture("copy_source");
+  if(t.id==="copy-agent")return posthog.capture("copy_agent");
+  if(t.tagName!=="A")return;
+  var u;try{u=new URL(t.href,location.href)}catch(e){return}
+  if(u.host===location.host&&u.pathname.indexOf("/examples/")===0)return posthog.capture("open_fullscreen");
+  // /blob/ is this example's file, not the header's repo link or release badge.
+  if(u.host==="github.com"&&u.pathname.indexOf("/blob/")>0)return posthog.capture("view_source_github");
+  if(u.host!==location.host)posthog.capture("outbound_link_clicked",{host:u.host,href:u.href});
+},true);
+// #navq is the sidebar filter, #q the gallery's own.
+["navq","q"].forEach(function(id){
+  var b=document.getElementById(id),timer;
+  if(!b)return;
+  b.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){
+    var q=b.value.trim();
+    if(q.length>2)posthog.capture("gallery_filtered",{query:q.slice(0,60),where:id});
+  },900)});
+});
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="nika hdr" href="https://nikaplanet.com" title="Built by NIKA">NIKA<i></i></a>
+  <a class="brand" href="../"><img src="../brand/logo.webp" alt="" width="28" height="28"><b>Only<span>Map</span>JS</b></a>
+  <a class="ver" href="https://github.com/NikaGeospatial/onlymap-js/releases/latest" title="Latest release on GitHub"><img src="https://img.shields.io/github/v/release/NikaGeospatial/onlymap-js?style=flat-square&amp;label=release&amp;color=eba941&amp;labelColor=3a2a44" alt="Latest release" width="104" height="20" loading="lazy"></a>
+  <span style="flex:1"></span>
+  <div class="theme" role="group" aria-label="Colour theme">
+    <button data-theme-set="light" title="Light" aria-label="Light theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path stroke-linecap="round" d="M8 .9v1.8M8 13.3v1.8M.9 8h1.8M13.3 8h1.8M2.9 2.9l1.3 1.3M11.8 11.8l1.3 1.3M13.1 2.9l-1.3 1.3M4.2 11.8l-1.3 1.3"/></svg></button>
+    <button data-theme-set="dark" title="Dark" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linejoin="round" d="M13.4 9.7A5.8 5.8 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1Z"/></svg></button>
+    <button data-theme-set="system" title="Match the system" aria-label="Match the system theme" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.4"/><path stroke-linecap="round" d="M5.5 14h5"/></svg></button>
+  </div>
+  <a href="https://discord.gg/bDXEGvtjCv">Discord</a>
+  <a href="https://github.com/NikaGeospatial/onlymap-js">GitHub</a>
+  <a href="https://docs.nikaplanet.com/onlymap/overview">Docs</a>
+</header>
+<button id="navtoggle" aria-label="Toggle navigation" aria-expanded="true" aria-controls="sidebar" title="Toggle navigation"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M6.4 2.75v10.5"/><rect x="1.75" y="2.75" width="4.65" height="10.5" rx="2" fill="currentColor" stroke="none" opacity=".3"/></svg></button>
+<div class="layout">
+<aside id="sidebar" aria-label="Examples" data-phase="features">
+  <input type="search" id="navq" placeholder="Search examples…" autocomplete="off" aria-label="Search examples">
+  <nav id="navtree">
+    <a class="top" href="../">OnlyMapJS Gallery</a>
+    <div class="tier" role="group" aria-label="Filter by tier">
+      <button type="button" data-tier="features" aria-pressed="true">Features</button>
+      <button type="button" data-tier="examples" aria-pressed="true">Examples</button>
+      <button type="button" data-tier="integrations" aria-pressed="true">Integrations</button>
+    </div>
+    <div class="nav-group" data-phase="features">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#features">Features</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#getting-started">Getting started</a>
+        <ul>
+        <li><a class="item" href="../display-a-map/" data-hay="display a map the smallest complete onlymapjs page: one map element, one layer and inline data. set the camera with center, zoom, pitch and bearing. getting started hello world getting started quickstart minimal camera pitch bearing first map">Display a map</a></li>
+        <li><a class="item" href="../choose-a-basemap/" data-hay="choose a basemap change between free maplibre basemap presets while the map runs. the layers and the camera stay the same. getting started base map background map positron dark mode satellite osm style tiles">Choose a basemap</a></li>
+        <li><a class="item" href="../build-with-an-ai-agent/" data-hay="build with an ai agent use claude code, codex, cursor or a different agent. click copy for your agent on an example. then ask the agent to build your own map. getting started ai llm claude chatgpt codex cursor agent prompt">Build with an AI agent</a></li>
+        <li><a class="item" href="../compare-with-maplibre/" data-hay="compare with maplibre what onlymapjs adds to maplibre gl js, checked against the maplibre documentation: projections, bathymetry, data formats, 3d, print and testing. getting started maplibre mapbox comparison alternatives features vs">Compare with MapLibre</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#layers">Layers</a>
+        <ul>
+        <li><a class="item" href="../add-scatterplot-points/" data-hay="add scatterplot points draw scatterplotlayer points from a json file. the size shows population on a sqrt scale. the colour shows the category. layers points circles dots markers bubble map proportional symbols">Add scatterplot points</a></li>
+        <li><a class="item" href="../cluster-points/" data-hay="cluster points show 20,000 power plants with cluster="true". each bubble shows a count and the most common fuel. bubbles split as you zoom. click one to expand it. layers clustering marker clustering supercluster aggregation power plants dense points">Cluster points</a></li>
+        <li><a class="item" href="../create-a-choropleth/" data-hay="create a choropleth colour real country boundaries by gdp per capita with geojsonlayer. a threshold scale gives the legend its classes. layers thematic map polygons countries classification colour scale statistics geojson">Create a choropleth</a></li>
+        <li><a class="item" href="../draw-arcs-and-paths/" data-hay="draw arcs and paths show the same five journeys two times. pathlayer follows the real road route. arclayer draws a curve between the two endpoints. layers lines flows routes origin destination od connections great circle">Draw arcs and paths</a></li>
+        <li><a class="item" href="../animate-trips/" data-hay="animate trips move 48 vehicles at the same time with tripslayer. each vehicle has its own start time, so traffic increases and decreases naturally. layers animation vehicles traffic movement trajectories gps tracks flows">Animate trips</a></li>
+        <li><a class="item" href="../create-a-heatmap/" data-hay="create a heatmap heatmaplayer turns thousands of points into a density surface. a weight makes one large event count more than many small ones. layers density kernel density hotspots kde intensity">Create a heatmap</a></li>
+        <li><a class="item" href="../bin-points-into-hexagons/" data-hay="bin points into hexagons hexagonlayer puts points into hexagons and counts them. colour and height both show the count. you can click a hexagon. layers hexbin aggregation density 3d bars binning extrusion">Bin points into hexagons</a></li>
+        <li><a class="item" href="../add-icons-and-labels/" data-hay="add icons and labels mark places with iconlayer icons from one image atlas. then name them with textlayer. a filter labels only the largest cities. layers markers pins symbols sprites text labels poi">Add icons and labels</a></li>
+        <li><a class="item" href="../label-many-features/" data-hay="label many features popuplayer draws a webgl label on each earthquake of magnitude 5 or more. a heat map of all 1,960 earthquakes is below. layers labels badges callouts annotations earthquakes dense labels">Label many features</a></li>
+        <li><a class="item" href="../aggregate-by-h3-cells/" data-hay="aggregate by h3 cells h3hexagonlayer draws data from a column of h3 cell ids: 45 years of cyclone tracks. h3clusterlayer joins cells into outlines. layers h3 uber h3 hexagons hex grid binning hurricanes spatial index">Aggregate by H3 cells</a></li>
+        <li><a class="item" href="../draw-spatial-index-cells/" data-hay="draw spatial index cells s2layer, geohashlayer, quadkeylayer and a5layer draw cells from a column of ids. the map groups the same power stations in four ways. layers s2 geohash quadkey a5 dggs grid cells spatial index">Draw spatial index cells</a></li>
+        <li><a class="item" href="../draw-3d-columns/" data-hay="draw 3d columns put a columnlayer bar on each power station. the height shows capacity and the colour shows fuel. gridcelllayer draws square cells instead. layers bar chart 3d bars extrusion columns energy power plants">Draw 3D columns</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#rasters">Rasters &amp; tiles</a>
+        <ul>
+        <li><a class="item" href="../overlay-an-image/" data-hay="overlay an image put one georeferenced image on the map with bitmaplayer. you give an image and a bounds box. you give no data rows. rasters &amp; tiles image overlay georeference bitmap picture historic map png jpeg">Overlay an image</a></li>
+        <li><a class="item" href="../add-a-raster-tile-layer/" data-hay="add a raster tile layer tilelayer uses a {z}/{x}/{y} url template to draw nasa satellite imagery. you can show, hide, fade and stack the layer. rasters &amp; tiles xyz slippy map satellite imagery raster tms nasa gibs wmts">Add a raster tile layer</a></li>
+        <li><a class="item" href="../add-a-wms-layer/" data-hay="add a wms layer a raster tilelayer gets each tile from a wms. a time slider steps through nasa daily satellite imagery. a second wms uses epsg:4326. rasters &amp; tiles wms ogc getmap wms-t time satellite imagery qgis epsg:4326 web map service">Add a WMS layer</a></li>
+        <li><a class="item" href="../add-a-national-grid-wmts/" data-hay="add a national grid wmts draw a wmts that uses a national grid. the swisstopo map and aerial imagery in swiss lv95 show on a web mercator map. rasters &amp; tiles wmts ogc tile matrix set swisstopo switzerland lv95 epsg:2056 national grid crs qgis aerial orthophoto">Add a national grid WMTS</a></li>
+        <li><a class="item" href="../add-vector-tiles/" data-hay="add vector tiles mvtlayer turns vector tiles into geometry that your own accessors style. the map shows openstreetmap data for venice with no basemap. rasters &amp; tiles mvt pbf mapbox vector tiles openstreetmap osm tiles">Add vector tiles</a></li>
+        <li><a class="item" href="../display-a-geotiff/" data-hay="display a geotiff coglayer loads a cloud-optimized geotiff in parts with range requests. recolour grand canyon elevation on the gpu and click to read a pixel. rasters &amp; tiles cog geotiff tiff raster dem elevation range requests colormap">Display a GeoTIFF</a></li>
+        <li><a class="item" href="../compute-a-vegetation-index/" data-hay="compute a vegetation index do band math on a cog. index="vari" or your own expr calculates one value per pixel from the bands. the map colours it like a single band. rasters &amp; tiles band math ndvi vari vegetation index index expr multispectral sentinel-2 cog geotiff raster">Compute a vegetation index</a></li>
+        <li><a class="item" href="../place-a-drone-photo/" data-hay="place a drone photo imageoverlay reads gps, altitude and gimbal angles from the exif and xmp of a drone jpeg. then it draws the photo on its ground footprint. rasters &amp; tiles drone uav dji exif aerial photo georeference">Place a drone photo</a></li>
+        <li><a class="item" href="../shade-your-own-dem/" data-hay="shade your own dem one shading attribute makes relief from your own geotiff. the shading multiplies onto a colormap, so one layer gives coloured terrain. rasters &amp; tiles hillshade geotiff dem relief elevation colormap">Shade your own DEM</a></li>
+        <li><a class="item" href="../slice-a-zarr-cube/" data-hay="slice a zarr cube zarrlayer draws one 2d slice of a chunked n-dimensional array. change select to step through forecast times, and click to read a cell. rasters &amp; tiles zarr netcdf climate weather forecast datacube multidimensional">Slice a Zarr cube</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#terrain-3d">3D, terrain &amp; lighting</a>
+        <ul>
+        <li><a class="item" href="../place-a-3d-model/" data-hay="place a 3d model put a gltf or glb model at map coordinates with scenegraphlayer. one file gives one model for each row. you do not need three.js. 3d, terrain &amp; lighting gltf glb 3d model scenegraph mesh object">Place a 3D model</a></li>
+        <li><a class="item" href="../load-a-cityjson-model/" data-hay="load a cityjson model load 3d buildings from a cityjson city model. show real lod 2.2 roof surfaces with solidpolygonlayer and full3d, or show extruded footprints. 3d, terrain &amp; lighting 3d buildings citygml digital twin lod2 3dbag plateau roofs">Load a CityJSON model</a></li>
+        <li><a class="item" href="../inspect-a-bim-model/" data-hay="inspect a bim model bimlayer loads .ifc models in the browser with the ifc-loader widget. select an element, isolate or ghost the others, and test two models for clashes. 3d, terrain &amp; lighting bim ifc building information architecture construction aec digital twin">Inspect a BIM model</a></li>
+        <li><a class="item" href="../render-a-point-cloud/" data-hay="render a point cloud pointcloudlayer draws rows that have a z value: 24,336 elevation samples of the matterhorn. size is in pixels and colour shows height. 3d, terrain &amp; lighting lidar las 3d points point cloud elevation survey">Render a point cloud</a></li>
+        <li><a class="item" href="../light-the-scene/" data-hay="light the scene light extruded buildings with lighting presets and lighting-* values. lighting-sun-date puts the sun where it is on a given date. 3d, terrain &amp; lighting lighting shadows sun position 3d buildings extrusion daylight">Light the scene</a></li>
+        <li><a class="item" href="../google-3d-tiles/" data-hay="google photorealistic 3d tiles show google photorealistic 3d tiles with tile3dlayer. you need a map tiles api key that is restricted to browsers. 3d, terrain &amp; lighting photorealistic 3d tiles digital twin cesium buildings 3d city">Google Photorealistic 3D Tiles</a></li>
+        <li><a class="item" href="../add-terrain/" data-hay="add terrain show real terrain from a dem that needs no key. geographic layers follow the terrain surface automatically. 3d, terrain &amp; lighting 3d elevation dem mountains relief hillshade terrain">Add terrain</a></li>
+        <li><a class="item" href="../dive-the-seafloor/" data-hay="dive the seafloor move down into monterey canyon. the camera stops above the seafloor. a multibeam survey shows above a regional grid, and colour shows the slope. 3d, terrain &amp; lighting bathymetry ocean underwater seabed marine depth multibeam">Dive the seafloor</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#stories">Stories &amp; animation</a>
+        <ul>
+        <li><a class="item" href="../build-a-map-story/" data-hay="build a map story make a map into a guided tour. steps send actions on a timeline. you can play, pause and move through the story. stories &amp; animation storytelling story map scrollytelling tour presentation narrative animation">Build a map story</a></li>
+        <li><a class="item" href="../google-3d-flyby/" data-hay="google 3d tiles flyby story move a camera across photorealistic 3d tiles in a scripted story. a player and a timeline slider control the story. stories &amp; animation photorealistic 3d tiles flythrough drone camera path video cinematic">Google 3D Tiles flyby story</a></li>
+        <li><a class="item" href="../shift-basemaps/" data-hay="shift basemaps on a timeline change maptiler basemap styles from a story timeline while the map runs. the layers and the camera stay the same. stories &amp; animation maptiler basemap style switch story animation">Shift basemaps on a timeline</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartograph">Print &amp; cartographs</a>
+        <ul>
+        <li><a class="item" href="../design-a-print-sheet/" data-hay="design a print sheet — onlymapjs cartograph an a3 survey sheet for print, made in html. it has a live map, a locator map, a legend, a graticule, a scale bar and a north arrow. export a 300 dpi png. print &amp; cartographs print cartography layout pdf map sheet legend north arrow">Design a print sheet — OnlyMapJS cartograph</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#sources">Sources</a>
+        <ul>
+        <li><a class="item" href="../load-a-file/" data-hay="load a file read geojson, csv, shapefile, kml and gpx with one data attribute. the file extension selects the parser. nothing else changes. sources geojson csv shapefile kml gpx file formats import upload">Load a file</a></li>
+        <li><a class="item" href="../browse-a-stac-catalog/" data-hay="browse a stac catalog set data to a stac catalog.json and the map draws each item's footprint. a sidebar lists the items in view: toggle a footprint or add its image. sources stac catalog collection item stac-geoparquet footprints imagery cog geotiff offline local sentinel-2 landsat">Browse a STAC catalog</a></li>
+        <li><a class="item" href="../extend-the-data-layer/" data-hay="extend the data layer add a format that the map does not include with registerformat. decode a live socket feed with registersource. sources plugin custom format parser websocket decoder extensibility">Extend the data layer</a></li>
+        <li><a class="item" href="../load-columnar-data/" data-hay="load columnar data load an apache arrow file with a geoarrow geometry column, and csv, shapefile and kml files, on one map. the layer reads columns, not row objects. sources arrow apache arrow geoarrow parquet big data csv shapefile kml">Load columnar data</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#styling">Styling</a>
+        <ul>
+        <li><a class="item" href="../color-and-size-by-data/" data-hay="colour and size by data colour 243 cities in four ways with scale(): sequential, threshold and diverging colour ramps, categories, and sqrt sizes. styling data driven styling colour ramp color scale graduated symbols legend categorical">Colour and size by data</a></li>
+        <li><a class="item" href="../apply-a-print-finish/" data-hay="apply a print finish add print finishes as markup. change named presets with the effects widget. each preset shows the list of operations that it uses. styling effects post-processing paper texture vintage style">Apply a print finish</a></li>
+        <li><a class="item" href="../write-accessor-scripts/" data-hay="write accessor scripts put accessors together in a script type="om/accessors" block. add js to use full javascript for lookup tables and text operations. styling javascript expressions accessors custom logic lookup code">Write accessor scripts</a></li>
+        <li><a class="item" href="../shade-the-terrain/" data-hay="shade the terrain show shaded relief from global dem tiles that need no key, on a flat map. use up to four suns. a print finish also changes the terrain. styling hillshade relief shaded relief dem cartography mountains">Shade the terrain</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#interaction">Interaction</a>
+        <ul>
+        <li><a class="item" href="../filter-on-the-gpu/" data-hay="filter on the gpu filter 21,337 points live with filter-field and filter-range. datafilterextension removes rows in the shader, so ctx.stats always agrees with the map. interaction filter range slider query performance gpu">Filter on the GPU</a></li>
+        <li><a class="item" href="../emit-and-register-actions/" data-hay="emit and register actions send one custom action from a behavior, a data-emit button and ctx.emit. registeraction defines the name and the payload one time. interaction events custom actions api buttons interaction callbacks">Emit and register actions</a></li>
+        <li><a class="item" href="../undo-and-redo/" data-hay="undo and redo undo layer toggles, filters, basemap changes and drawings, and watch each step in a history panel. click a step to go back to it. interaction history undo redo ctrl-z editing">Undo and redo</a></li>
+        <li><a class="item" href="../routing-and-tracking/" data-hay="routing &amp; tracking draw a styled route from a linestring with the route layer. move a tracking marker smoothly between position fixes. both become plain deck.gl layers. interaction route directions navigation gps tracking vehicle">Routing &amp; Tracking</a></li>
+        <li><a class="item" href="../compute-a-route/" data-hay="compute a route click two points. a registered routingprovider gets the road route from osrm. the click handler only sets the origin and destination attributes. interaction routing directions osrm navigation driving a to b">Compute a Route</a></li>
+        <li><a class="item" href="../time-series/" data-hay="time series step through one month of usgs earthquakes. a custom slider widget controls a gpu filter. interaction temporal animation timeline slider earthquakes playback date filter">Time series</a></li>
+        <li><a class="item" href="../wire-up-behaviors-and-overlays/" data-hay="wire up behaviors and overlays click a neighborhood to show a popup. hover over a bike rack to show a tooltip. filter the points with a slider. you write no script. interaction popup tooltip click hover interaction events info window">Wire up behaviors and overlays</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#widgets">Widgets</a>
+        <ul>
+        <li><a class="item" href="../add-widgets/" data-hay="add widgets add a legend, zoom controls, a scale bar and a live vega-lite chart. you write no script. widgets legend ui controls chart vega dashboard scale bar">Add widgets</a></li>
+        <li><a class="item" href="../use-responsive-widget-manager/" data-hay="use the responsive widget manager put widgets in eight named positions. on narrow screens, widgets stack, group together and move into drawers. widgets mobile responsive layout ui drawer small screens">Use the responsive widget manager</a></li>
+        <li><a class="item" href="../pick-a-basemap/" data-hay="pick a basemap pick the basemap from a gallery of pictures. the picker sits in a corner of the widget layout, and a button of your own can open it. widgets basemap base map picker gallery thumbnail switcher style mobile bottom sheet">Pick a basemap</a></li>
+        <li><a class="item" href="../basemap-grid-in-a-panel/" data-hay="basemap grid in a panel put the basemap picker's grid in a panel of your own, such as a settings sidebar, instead of a corner of the map. widgets basemap base map picker gallery grid embed sidebar settings panel thumbnail">Basemap grid in a panel</a></li>
+        <li><a class="item" href="../measure-distance-and-area/" data-hay="measure distance and area measure distance and area on the map with the measure widget. it uses haversine lengths and spherical-excess areas. you can change the units. widgets measure ruler distance area geodesic tools">Measure distance and area</a></li>
+        <li><a class="item" href="../draw-manually/" data-hay="draw manually draw points, lines and polygons, then reshape, move or delete them. snap to existing shapes, lock a corner angle and export geojson. widgets sketch drawing digitize editing annotate geojson export polygon">Draw manually</a></li>
+        <li><a class="item" href="../annotate-a-site-plan/" data-hay="annotate a site plan add, move, re-word and delete text pins on terrain with the text and edit tools. every change is one undo step; a reload starts clean. widgets annotate annotation text pin label note markup callout om-pin editing undo playground">Annotate a site plan</a></li>
+        <li><a class="item" href="../build-your-own-edit-tools/" data-hay="build your own edit tools map.handles puts handles that you can drag on the map. the page builds four tools: extrude, rotate, resize a circle and move a valve on a line. widgets handles drag handle custom tool extrude rotate radius buffer gizmo editing drawing undo" aria-current="page">Build your own edit tools</a></li>
+        <li><a class="item" href="../measure-cut-fill-volume/" data-hay="cut/fill volume + elevation profile measure cut and fill volume against real terrain, cell by cell, with a known error limit. use six base surfaces and a live elevation profile. widgets volume earthworks stockpile cut and fill terrain survey construction">Cut/fill volume + elevation profile</a></li>
+        <li><a class="item" href="../3d-snapping-cutting-tools/" data-hay="3d snapping &amp; cutting tools cut a bim model with a clip box. export the 3d content inside a drawn footprint as glb. snap drawing points to real wall corners. widgets snapping clip box section export glb bim cad">3D snapping &amp; cutting tools</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#cartography">cartography</a>
+        <ul>
+        <li><a class="item" href="../compose-an-atlas-plate/" data-hay="compose an atlas plate — onlymapjs an a3 atlas plate in albers equal area. it has warped shaded relief, curved river and range names, a coastal vignette and an svg export you can edit. cartography atlas print cartography albers relief labels map design">Compose an atlas plate — OnlyMapJS</a></li>
+        <li><a class="item" href="../map-data-in-a-national-grid/" data-hay="map data in a national grid map british national grid shapefiles and csv points on a standard basemap. or show them on a projected map with warped satellite imagery. cartography british national grid osgb epsg:27700 crs reprojection shapefile">Map data in a national grid</a></li>
+        <li><a class="item" href="../spin-a-globe/" data-hay="spin a globe turn a satellite globe and show great-circle routes from london. change between globe and mercator views while the map runs. globe support is a preview. cartography globe 3d globe earth great circle flights projection">Spin a globe</a></li>
+        <li><a class="item" href="../switch-the-projection/" data-hay="switch the projection change the whole map to albers, laea, a national grid or web mercator with one button. the camera stays. two singapore baselines show each error. cartography projection crs albers laea epsg equal area coordinate system">Switch the projection</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="examples">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#examples">Examples</a>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#transport-logistics">Transport &amp; logistics</a>
+        <ul>
+        <li><a class="item" href="../live-european-airspace/" data-hay="live european airspace track real aircraft over europe from a live ads-b websocket. iconlayer updates rows by key, flush groups updates and transitions animate them. transport &amp; logistics ads-b flights aircraft aviation real-time websocket planes">Live European airspace</a></li>
+        <li><a class="item" href="../bay-area-shipping/" data-hay="bay area shipping simulated ais ships move across san francisco bay from a websocket. rows update by key, flush groups updates, and the connection restarts automatically. transport &amp; logistics ais ships vessels maritime websocket real-time live data streaming">Bay Area shipping</a></li>
+        <li><a class="item" href="../delivery-riders/" data-hay="delivery riders three delivery riders move along real osrm road routes at the same time. each rider has its own tracking layer, route layer and progress bar. transport &amp; logistics fleet delivery couriers live tracking routes animation">Delivery Riders</a></li>
+        <li><a class="item" href="../san-francisco-last-mile/" data-hay="san francisco last mile track a fleet with polled telematics. a rest snapshot updates vehicle positions, and configuredata adds the bearer token. transport &amp; logistics fleet logistics delivery telematics polling rest api auth">San Francisco last mile</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#urban-planning">Urban planning</a>
+        <ul>
+        <li><a class="item" href="../utah-buildings/" data-hay="half a million buildings in utah show 500,000 real buildings from one 4.8 mb arrow file. colour shows footprint size and a gpu filter selects them. live values show speed and counts. urban planning big data large dataset performance 500k arrow buildings gpu">Half a million buildings in Utah</a></li>
+        <li><a class="item" href="../singapore-rail-growth/" data-hay="singapore rail network, 1987–2026 a year slider moves a filter-field range across geojsonlayer tracks and stations. the map shows 39 years of rail network growth. urban planning transit railway mrt history timeline urban planning">Singapore rail network, 1987–2026</a></li>
+        </ul>
+      </div>
+      <div class="nav-cat">
+        <a class="nav-cat-h" href="../#climate-hazards">Climate &amp; hazards</a>
+        <ul>
+        <li><a class="item" href="../tornado-alley/" data-hay="tornado alley, 1950–2024 one filter-range on a scatterplotlayer controls the map, a ctx.stats casualty panel, a vega-lite histogram and undo. the data has 13,182 storms. climate &amp; hazards dashboard storms weather statistics histogram linked views analytics">Tornado Alley, 1950–2024</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-group" data-phase="integrations">
+      <hr class="nav-sep">
+      <a class="nav-phase" href="../#integrations">Integrations</a>
+      <div class="nav-cat">
+        <ul>
+        <li><a class="item" href="../onlymap-qgis-plugin/" data-hay="qgis2webmap plugin export a qgis map as an interactive onlymapjs web map with the qgis2webmap plugin. then publish the result on any web host. integrations qgis2web export gis desktop gis plugin publish web map">QGIS2WebMap Plugin</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="navempty" hidden>No match.</p>
+  </nav>
+</aside>
+<main id="main">
+
+<p style="font-size:14.5px;margin:0 0 4px"><a href="../">← OnlyMapJS Gallery</a> <span style="color:var(--muted)">/ Widgets</span></p>
+<h1>Build your own edit tools</h1>
+<p class="lede">map.handles puts handles that you can drag on the map. The page builds four tools: extrude, rotate, resize a circle and move a valve on a line.</p>
+
+
+<iframe class="frame" src="../examples/features/widgets/build-your-own-edit-tools.html" title="Build your own edit tools — live demo" loading="lazy"></iframe>
+<div class="row">
+  <div class="lang" role="tablist" aria-label="Source">
+    <button type="button" role="tab" id="tab-html" data-lang="html" aria-selected="true" aria-controls="src">HTML</button>
+    <button type="button" role="tab" id="tab-react" data-lang="react" aria-selected="false" aria-controls="src-react">React</button>
+  </div>
+  <button id="copy-src">Copy source</button>
+  <button id="copy-agent">Copy for your agent</button>
+  <a class="btn" href="../examples/features/widgets/build-your-own-edit-tools.html" target="_blank" rel="noopener">Open full screen ↗</a>
+  <a class="btn" href="https://github.com/NikaGeospatial/onlymap-js/blob/main/examples/features/widgets/build-your-own-edit-tools.html">View source ↗</a>
+</div>
+<pre id="src" role="tabpanel" aria-labelledby="tab-html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;!--
+  map.handles is the primitive for building your own drawing and editing
+  tools: put a draggable handle on the map, say how it moves, and say what a
+  drag does. The library does the rest the same way for every tool:
+
+    - the change is previewed live, drawn with the layer's own styling;
+    - releasing makes it ONE undo step (Cmd/Ctrl-Z), saved with the layer
+      like any edit made with the built-in tools;
+    - Escape during a drag puts everything back;
+    - handles are real buttons: Tab reaches them, arrow keys move them.
+
+  This page builds four tools the built-in draw widget does not have, each in
+  a few lines of the page's own script:
+
+    Extrude   click a building: drag the top handle up to raise it, a storey
+              (3 m) at a time.
+    Rotate    the same click: drag the handle on the ring to turn the
+              building. Hold Shift for 15° steps.
+    Radius    click the catchment circle: drag its rim to resize it, or its
+              centre to move it.
+    Slide     click the valve: drag it and it stays on the pipeline, reporting
+              its distance along it.
+
+  The buildings, the catchment and the valve are ordinary &lt;om-layer editable&gt;
+  layers. A handle's `target` is a feature of such a layer, and whatever its
+  `drag` function returns becomes that feature.
+--&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+  &lt;title&gt;OnlyMapJS — Build your own edit tools&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap/dist/onlymapjs.css" /&gt;
+  &lt;script type="module" src="https://unpkg.com/@nika-js/onlymap/dist/onlymap.standalone.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #12141a;
+      --om-widget-fg: #f2f4f8;
+      --om-widget-muted: #8a90a0;
+      --om-widget-border: #262a34;
+      --om-widget-hover-bg: #1b1f28;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;!-- double-click-zoom="false": a double-click on this map is free for the
+       page's own use, and stops zooming it while a reader works on a shape. --&gt;
+  &lt;om-map id="map" center="[13.4018, 52.4737]" zoom="17" pitch="50" bearing="-15"
+          basemap="dark-matter" double-click-zoom="false"&gt;
+
+    &lt;!-- The catchment: a point with a `radius` property, drawn as a circle of
+         that many metres. Resizing it is a property change, not a reshape. --&gt;
+    &lt;om-layer id="catchment" type="GeoJsonLayer" label="Catchment" editable pickable
+              stroked filled point-radius-units="meters" get-point-radius="$radius"
+              get-fill-color="[90, 200, 250, 36]" get-line-color="[90, 200, 250]"
+              line-width-min-pixels="2"&gt;
+      &lt;script type="application/json"&gt;
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Noise catchment", "radius": 50 },
+            "geometry": { "type": "Point", "coordinates": [13.4034, 52.4735] } }
+        ] }
+      &lt;/script&gt;
+    &lt;/om-layer&gt;
+
+    &lt;!-- The pipeline is not editable: the valve slides ALONG it. --&gt;
+    &lt;om-layer id="pipeline" type="GeoJsonLayer" label="Pipeline"
+              get-line-color="[255, 120, 160]" line-width-min-pixels="3"&gt;
+      &lt;script type="application/json"&gt;
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Main" },
+            "geometry": { "type": "LineString", "coordinates": [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.4040, 52.4729]] } }
+        ] }
+      &lt;/script&gt;
+    &lt;/om-layer&gt;
+
+    &lt;om-layer id="valves" type="GeoJsonLayer" label="Valve" editable pickable
+              stroked filled get-fill-color="[255, 120, 160]" get-line-color="[255, 255, 255]"
+              point-radius-min-pixels="7" line-width-min-pixels="2"&gt;
+      &lt;script type="application/json"&gt;
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Valve V1", "chainage": 71 },
+            "geometry": { "type": "Point", "coordinates": [13.4006, 52.4729] } }
+        ] }
+      &lt;/script&gt;
+    &lt;/om-layer&gt;
+
+    &lt;!-- Flat footprints with a `height` property; the layer extrudes by it.
+         Extruding is therefore a property change too. --&gt;
+    &lt;om-layer id="buildings" type="GeoJsonLayer" label="Buildings" editable pickable
+              extruded filled get-elevation="$height"
+              get-fill-color="[236, 196, 120]" get-line-color="[60, 50, 30]"&gt;
+      &lt;script type="application/json"&gt;
+        { "type": "FeatureCollection", "features": [
+          { "type": "Feature", "properties": { "name": "Block A", "height": 18, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40020, 52.47420], [13.40090, 52.47420], [13.40090, 52.47448], [13.40020, 52.47448], [13.40020, 52.47420]]] } },
+          { "type": "Feature", "properties": { "name": "Block B", "height": 30, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40130, 52.47395], [13.40175, 52.47395], [13.40175, 52.47440], [13.40130, 52.47440], [13.40130, 52.47395]]] } },
+          { "type": "Feature", "properties": { "name": "Block C", "height": 9, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40215, 52.47425], [13.40300, 52.47425], [13.40300, 52.47446], [13.40215, 52.47446], [13.40215, 52.47425]]] } },
+          { "type": "Feature", "properties": { "name": "Block D", "height": 12, "heading": 0 },
+            "geometry": { "type": "Polygon", "coordinates": [[[13.40060, 52.47340], [13.40120, 52.47340], [13.40120, 52.47372], [13.40060, 52.47372], [13.40060, 52.47340]]] } }
+        ] }
+      &lt;/script&gt;
+    &lt;/om-layer&gt;
+
+    &lt;om-widget type="undo-redo" position="top-right"&gt;&lt;/om-widget&gt;
+    &lt;om-widget type="zoom-controls" position="bottom-right"&gt;&lt;/om-widget&gt;
+
+    &lt;om-widget position="top-left"&gt;
+      &lt;style&gt;
+        .panel { background: rgba(18,20,26,.94); color: #e8ebf2; padding: 11px 13px; border-radius: 8px;
+                 font: 12px/1.5 system-ui, sans-serif; width: min(300px, calc(100vw - 48px)); box-sizing: border-box; }
+        .panel strong { color: #ffb020; }
+        ul { margin: 6px 0 0; padding-left: 16px; }
+        li { margin: 3px 0; }
+        b { color: #fff; font-weight: 600; }
+        .keys { margin-top: 7px; color: #8a90a0; }
+        kbd { font: 11px ui-monospace, Menlo, monospace; background: #1b1f28; border: 1px solid #2f3542; border-radius: 4px; padding: 0 4px; color: #c8d0e0; }
+      &lt;/style&gt;
+      &lt;div class="panel"&gt;
+        &lt;strong&gt;Four tools that this page builds&lt;/strong&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;b&gt;Click a building.&lt;/b&gt; Drag the top handle to raise it. Drag the ring handle to turn it.&lt;/li&gt;
+          &lt;li&gt;&lt;b&gt;Click the blue circle.&lt;/b&gt; Drag its edge to change its size. Drag its centre to move it.&lt;/li&gt;
+          &lt;li&gt;&lt;b&gt;Click the pink valve.&lt;/b&gt; Drag it along the pipeline.&lt;/li&gt;
+        &lt;/ul&gt;
+        &lt;div class="keys"&gt;&lt;kbd&gt;Esc&lt;/kbd&gt; cancels a drag · &lt;kbd&gt;⌘/Ctrl&lt;/kbd&gt; &lt;kbd&gt;Z&lt;/kbd&gt; undoes a change · &lt;kbd&gt;Tab&lt;/kbd&gt;, then the arrow keys, move a handle · &lt;kbd&gt;Shift&lt;/kbd&gt; turns in 15° steps&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/om-widget&gt;
+
+    &lt;om-fallback&gt;
+      &lt;p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch"&gt;
+        &lt;strong&gt;This map needs JavaScript.&lt;/strong&gt;&lt;br /&gt;
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      &lt;/p&gt;
+    &lt;/om-fallback&gt;
+
+  &lt;/om-map&gt;
+
+  &lt;script type="module"&gt;
+    await customElements.whenDefined("om-map");
+    const map = document.getElementById("map");
+    await map.ready;
+
+    // --- Small geometry helpers. They belong to this page; none of them is library API. ---
+    const M = 111319.49; // metres per degree of latitude
+    const toMetres = (origin, p) =&gt; [(p[0] - origin[0]) * M * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * M];
+    const toLngLat = (origin, m) =&gt; [origin[0] + m[0] / (M * Math.cos((origin[1] * Math.PI) / 180)), origin[1] + m[1] / M];
+    const distance = (a, b) =&gt; Math.hypot(...toMetres(a, b));
+    const bearing = (from, to) =&gt; { const [e, n] = toMetres(from, to); return (Math.atan2(e, n) * 180) / Math.PI; };
+    const destination = (from, deg, metres) =&gt; toLngLat(from, [Math.sin((deg * Math.PI) / 180) * metres, Math.cos((deg * Math.PI) / 180) * metres]);
+    const centreOf = (feature) =&gt; {
+      const ring = feature.geometry.coordinates[0].slice(0, -1);
+      return [ring.reduce((s, p) =&gt; s + p[0], 0) / ring.length, ring.reduce((s, p) =&gt; s + p[1], 0) / ring.length];
+    };
+    const circle = (centre, metres, z = 0) =&gt; ({
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: Array.from({ length: 65 }, (_, i) =&gt; [...destination(centre, (i * 360) / 64, metres), z]) },
+    });
+    const withProperties = (feature, properties) =&gt; ({ ...feature, properties: { ...feature.properties, ...properties } });
+
+    // --- Tool 1: extrude. One handle above the footprint, moving on the vertical. ---
+    function extrudeHandle(pick) {
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "up",
+        step: 3, // one storey: the drag moves in 3 m steps, and so does each arrow-key press
+        // The handle sits on the roof, so it follows the height it is changing — and comes back on undo.
+        at: ({ feature }) =&gt; [...centreOf(feature), feature.properties.height],
+        look: { color: "#ffb020", label: ({ feature }) =&gt; `${feature.properties.height} m · ${Math.round(feature.properties.height / 3)} storeys` },
+        name: "Building height",
+        // `start` is the feature as it was when the drag began; `value` is metres along the axis since then.
+        drag: ({ start, value }) =&gt; withProperties(start, { height: Math.min(120, Math.max(3, start.properties.height + value)) }),
+      });
+    }
+
+    // --- Tool 2: rotate. A handle held on a ring around the building. ---
+    function rotateHandle(pick) {
+      const ringRadius = (feature) =&gt; Math.max(...feature.geometry.coordinates[0].map((p) =&gt; distance(centreOf(feature), p))) + 12;
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        // On the ring, a quarter turn from the building's heading (its right-hand side, clear of the height
+        // handle): wherever the pointer strays, the handle stays on the circle.
+        at: ({ feature }) =&gt; destination(centreOf(feature), feature.properties.heading + 90, ringRadius(feature)),
+        look: { color: "#7ee0c2", shape: "diamond", label: ({ feature, dragging }) =&gt; (dragging ? `${Math.round(feature.properties.heading)}°` : "") },
+        name: "Building rotation",
+        guide: ({ feature }) =&gt; circle(centreOf(feature), ringRadius(feature)),
+        drag: ({ start, position, keys }) =&gt; {
+          const centre = centreOf(start);
+          let heading = bearing(centre, position) - 90;
+          if (keys.shift) heading = Math.round(heading / 15) * 15;
+          const turn = ((heading - start.properties.heading) * Math.PI) / 180;
+          // Turned in metres about the centre, so the footprint keeps its shape at any latitude.
+          const ring = start.geometry.coordinates[0].map((p) =&gt; {
+            const [e, n] = toMetres(centre, p);
+            return toLngLat(centre, [e * Math.cos(turn) + n * Math.sin(turn), n * Math.cos(turn) - e * Math.sin(turn)]);
+          });
+          return { ...withProperties(start, { heading }), geometry: { type: "Polygon", coordinates: [ring] } };
+        },
+      });
+    }
+
+    // --- Tool 3: radius. Two handles on one feature; each follows the other. ---
+    function radiusHandles(pick) {
+      let rimBearing = 90;
+      map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground", // follows the map's `snap` setting, like the built-in tools
+        at: ({ feature }) =&gt; feature.geometry.coordinates,
+        look: { color: "#5ac8fa", shape: "square" },
+        name: "Catchment centre",
+        drag: ({ start, position }) =&gt; ({ ...start, geometry: { type: "Point", coordinates: [position[0], position[1]] } }),
+      });
+      map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        at: ({ feature }) =&gt; destination(feature.geometry.coordinates, rimBearing, feature.properties.radius),
+        look: { color: "#5ac8fa", label: ({ feature }) =&gt; `${feature.properties.radius} m` },
+        name: "Catchment radius",
+        guide: ({ feature }) =&gt; ({
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: [feature.geometry.coordinates, destination(feature.geometry.coordinates, rimBearing, feature.properties.radius)] },
+        }),
+        drag: ({ start, position }) =&gt; {
+          rimBearing = bearing(start.geometry.coordinates, position);
+          const radius = Math.round(distance(start.geometry.coordinates, position) / 10) * 10; // 10 m steps
+          return withProperties(start, { radius: Math.min(400, Math.max(30, radius)) });
+        },
+      });
+    }
+
+    // --- Tool 4: slide along a line. The constraint is the page's own maths. ---
+    const pipeline = [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.4040, 52.4729]];
+    function nearestOnLine(line, p) {
+      let best = null;
+      let along = 0;
+      for (let i = 1; i &lt; line.length; i++) {
+        const b = toMetres(line[i - 1], line[i]);
+        const q = toMetres(line[i - 1], p);
+        const length = Math.hypot(...b);
+        const t = Math.min(1, Math.max(0, (q[0] * b[0] + q[1] * b[1]) / (length * length)));
+        const d = Math.hypot(q[0] - b[0] * t, q[1] - b[1] * t);
+        if (!best || d &lt; best.d) best = { d, point: toLngLat(line[i - 1], [b[0] * t, b[1] * t]), chainage: along + length * t };
+        along += length;
+      }
+      return best;
+    }
+    function slideHandle(pick) {
+      return map.handles.add({
+        group: "tool",
+        target: pick,
+        axis: "ground",
+        snap: false,
+        at: ({ feature }) =&gt; feature.geometry.coordinates,
+        look: { color: "#ff78a0", label: ({ feature }) =&gt; `${Math.round(feature.properties.chainage)} m along` },
+        name: "Valve position",
+        drag: ({ start, position }) =&gt; {
+          const hit = nearestOnLine(pipeline, position);
+          return { ...withProperties(start, { chainage: hit.chainage }), geometry: { type: "Point", coordinates: hit.point } };
+        },
+      });
+    }
+
+    // --- The trigger is the page's choice: here, a click on a feature. ---
+    function open(pick) {
+      map.handles.clear("tool");
+      if (!pick) return;
+      if (pick.layerId === "buildings") {
+        extrudeHandle(pick);
+        rotateHandle(pick);
+      } else if (pick.layerId === "catchment") radiusHandles(pick);
+      else if (pick.layerId === "valves") slideHandle(pick);
+    }
+    map.addEventListener("om-map-point", (e) =&gt; {
+      if (e.detail.kind !== "click" || !e.detail.coordinate) return;
+      open(map.pickAt(map.project(e.detail.coordinate), { layers: ["buildings", "catchment", "valves"] }));
+    });
+
+    // Start with one building open, so the handles are on screen at once.
+    open({ layerId: "buildings", index: 1 });
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<pre id="src-react" role="tabpanel" aria-labelledby="tab-react" hidden><code class="language-tsx">/**
+ * Build your own edit tools — the React version of build-your-own-edit-tools.html.
+ * npm install @nika-js/onlymap react react-dom
+ */
+import { useRef, useState, type CSSProperties } from "react";
+import { OmMap, OmLayer, OmWidget, OmHandle, type OmMapHandle, type FeatureRow, type HandleContext } from "@nika-js/onlymap/react";
+
+type LngLat = [number, number];
+type Pick = { layer: string; index: number };
+
+// --- Small geometry helpers. They belong to this page; none of them is library API. ---
+const M = 111319.49; // metres per degree of latitude
+const toMetres = (origin: LngLat, p: LngLat): LngLat =&gt; [(p[0] - origin[0]) * M * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * M];
+const toLngLat = (origin: LngLat, m: LngLat): LngLat =&gt; [origin[0] + m[0] / (M * Math.cos((origin[1] * Math.PI) / 180)), origin[1] + m[1] / M];
+const distance = (a: LngLat, b: LngLat) =&gt; Math.hypot(...toMetres(a, b));
+const bearing = (from: LngLat, to: LngLat) =&gt; {
+  const [e, n] = toMetres(from, to);
+  return (Math.atan2(e, n) * 180) / Math.PI;
+};
+const destination = (from: LngLat, deg: number, metres: number) =&gt; toLngLat(from, [Math.sin((deg * Math.PI) / 180) * metres, Math.cos((deg * Math.PI) / 180) * metres]);
+const ringOf = (f: FeatureRow) =&gt; (f.geometry as unknown as { coordinates: LngLat[][] }).coordinates[0];
+const pointOf = (f: FeatureRow) =&gt; (f.geometry as unknown as { coordinates: LngLat }).coordinates;
+const prop = (f: FeatureRow, key: string) =&gt; Number(f.properties?.[key]);
+const centreOf = (f: FeatureRow): LngLat =&gt; {
+  const ring = ringOf(f).slice(0, -1);
+  return [ring.reduce((s, p) =&gt; s + p[0], 0) / ring.length, ring.reduce((s, p) =&gt; s + p[1], 0) / ring.length];
+};
+const circle = (centre: LngLat, metres: number) =&gt; ({
+  type: "Feature" as const,
+  geometry: { type: "LineString", coordinates: Array.from({ length: 65 }, (_, i) =&gt; [...destination(centre, (i * 360) / 64, metres), 0]) },
+});
+const withProperties = (f: FeatureRow, properties: Record&lt;string, unknown&gt;): FeatureRow =&gt; ({ ...f, properties: { ...f.properties, ...properties } });
+const feature = (properties: Record&lt;string, unknown&gt;, geometry: FeatureRow["geometry"]): FeatureRow =&gt; ({ type: "Feature", properties, geometry });
+const box = (w: number, s: number, e: number, n: number) =&gt; [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
+
+// The catchment: a point with a `radius` property, drawn as a circle with that radius in metres. To resize it, change the property, not the shape.
+const CATCHMENT = [feature({ name: "Noise catchment", radius: 50 }, { type: "Point", coordinates: [13.4034, 52.4735] })];
+const PIPELINE: LngLat[] = [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.404, 52.4729]];
+const PIPELINE_DATA = { type: "FeatureCollection", features: [feature({ name: "Main" }, { type: "LineString", coordinates: PIPELINE })] };
+const VALVES = [feature({ name: "Valve V1", chainage: 71 }, { type: "Point", coordinates: [13.4006, 52.4729] })];
+// Flat footprints with a `height` property. The layer extrudes each one by its height, so raising a building is also a property change.
+const BUILDINGS = [
+  feature({ name: "Block A", height: 18, heading: 0 }, { type: "Polygon", coordinates: box(13.4002, 52.4742, 13.4009, 52.47448) }),
+  feature({ name: "Block B", height: 30, heading: 0 }, { type: "Polygon", coordinates: box(13.4013, 52.47395, 13.40175, 52.4744) }),
+  feature({ name: "Block C", height: 9, heading: 0 }, { type: "Polygon", coordinates: box(13.40215, 52.47425, 13.403, 52.47446) }),
+  feature({ name: "Block D", height: 12, heading: 0 }, { type: "Polygon", coordinates: box(13.4006, 52.4734, 13.4012, 52.47372) }),
+];
+
+/** The nearest point on a line to `p`, and how far along the line it is. */
+function nearestOnLine(line: LngLat[], p: LngLat) {
+  let best: { d: number; point: LngLat; chainage: number } | null = null;
+  let along = 0;
+  for (let i = 1; i &lt; line.length; i++) {
+    const b = toMetres(line[i - 1], line[i]);
+    const q = toMetres(line[i - 1], p);
+    const length = Math.hypot(...b);
+    const t = Math.min(1, Math.max(0, (q[0] * b[0] + q[1] * b[1]) / (length * length)));
+    const d = Math.hypot(q[0] - b[0] * t, q[1] - b[1] * t);
+    if (!best || d &lt; best.d) best = { d, point: toLngLat(line[i - 1], [b[0] * t, b[1] * t]), chainage: along + length * t };
+    along += length;
+  }
+  return best!;
+}
+
+/**
+ * Gets the feature that a handle sits on. When a handle has a `target`, its `at`, `guide` and `look.label`
+ * functions get the current feature. During a drag, that is the preview of the drag. So each handle follows
+ * the shape that it moves. `committed` is the copy in your state, used before the layer's rows arrive.
+ */
+const on = (committed: FeatureRow) =&gt; (ctx: HandleContext): FeatureRow =&gt; ctx.feature ?? committed;
+
+// --- Tools 1 and 2: extrude and rotate a building. ---
+function BuildingTools({ target, committed }: { target: Pick; committed: FeatureRow }) {
+  const f = on(committed);
+  const ringRadius = (b: FeatureRow) =&gt; Math.max(...ringOf(b).map((p) =&gt; distance(centreOf(b), p))) + 12;
+  return (
+    &lt;&gt;
+      {/* Extrude: one handle on the roof. It moves up and down in 3 m steps (one storey), for each drag step and each arrow-key press. */}
+      &lt;OmHandle group="tool" target={target} axis="up" step={3} name="Building height" at={(c) =&gt; [...centreOf(f(c)), prop(f(c), "height")]}
+        look={{ color: "#ffb020", label: (c) =&gt; `${prop(f(c), "height")} m · ${Math.round(prop(f(c), "height") / 3)} storeys` }}
+        // `start` is the feature when the drag began. `value` is the distance in metres along the axis since then.
+        onDrag={({ start, value }) =&gt; withProperties(start!, { height: Math.min(120, Math.max(3, prop(start!, "height") + value)) })} /&gt;
+      {/* Rotate: a handle that stays on a ring around the building, a quarter turn from its heading. Hold Shift to turn in 15° steps. */}
+      &lt;OmHandle group="tool" target={target} axis="ground" snap={false} name="Building rotation"
+        at={(c) =&gt; destination(centreOf(f(c)), prop(f(c), "heading") + 90, ringRadius(f(c)))}
+        look={{ color: "#7ee0c2", shape: "diamond", label: (c) =&gt; (c.dragging ? `${Math.round(prop(f(c), "heading"))}°` : "") }}
+        guide={(c) =&gt; circle(centreOf(f(c)), ringRadius(f(c)))}
+        onDrag={({ start, position, keys }) =&gt; {
+          const centre = centreOf(start!);
+          let heading = bearing(centre, [position[0], position[1]]) - 90;
+          if (keys.shift) heading = Math.round(heading / 15) * 15;
+          const turn = ((heading - prop(start!, "heading")) * Math.PI) / 180;
+          // Turn the footprint in metres around its centre, so it keeps its shape at any latitude.
+          const ring = ringOf(start!).map((p) =&gt; {
+            const [e, n] = toMetres(centre, p);
+            return toLngLat(centre, [e * Math.cos(turn) + n * Math.sin(turn), n * Math.cos(turn) - e * Math.sin(turn)]);
+          });
+          return { ...withProperties(start!, { heading }), geometry: { type: "Polygon", coordinates: [ring] } };
+        }} /&gt;
+    &lt;/&gt;
+  );
+}
+
+// --- Tool 3: radius. Two handles on one feature. Each handle follows the other. ---
+function CatchmentTools({ target, committed }: { target: Pick; committed: FeatureRow }) {
+  const f = on(committed);
+  const rimBearing = useRef(90);
+  const rim = (c: HandleContext) =&gt; destination(pointOf(f(c)), rimBearing.current, prop(f(c), "radius"));
+  return (
+    &lt;&gt;
+      {/* The centre handle uses the map's `snap` setting, like the built-in tools. */}
+      &lt;OmHandle group="tool" target={target} axis="ground" name="Catchment centre" at={(c) =&gt; pointOf(f(c))} look={{ color: "#5ac8fa", shape: "square" }}
+        onDrag={({ start, position }) =&gt; ({ ...start!, geometry: { type: "Point", coordinates: [position[0], position[1]] } })} /&gt;
+      &lt;OmHandle group="tool" target={target} axis="ground" snap={false} name="Catchment radius" at={rim}
+        look={{ color: "#5ac8fa", label: (c) =&gt; `${prop(f(c), "radius")} m` }}
+        guide={(c) =&gt; ({ type: "Feature", geometry: { type: "LineString", coordinates: [pointOf(f(c)), rim(c)] } })}
+        onDrag={({ start, position }) =&gt; {
+          rimBearing.current = bearing(pointOf(start!), [position[0], position[1]]);
+          const radius = Math.round(distance(pointOf(start!), [position[0], position[1]]) / 10) * 10; // 10 m steps
+          return withProperties(start!, { radius: Math.min(400, Math.max(30, radius)) });
+        }} /&gt;
+    &lt;/&gt;
+  );
+}
+
+// --- Tool 4: slide along a line. This page's own maths keeps the valve on the line. ---
+function ValveTool({ target, committed }: { target: Pick; committed: FeatureRow }) {
+  const f = on(committed);
+  return (
+    &lt;OmHandle group="tool" target={target} axis="ground" snap={false} name="Valve position" at={(c) =&gt; pointOf(f(c))}
+      look={{ color: "#ff78a0", label: (c) =&gt; `${Math.round(prop(f(c), "chainage"))} m along` }}
+      onDrag={({ start, position }) =&gt; {
+        const hit = nearestOnLine(PIPELINE, [position[0], position[1]]);
+        return { ...withProperties(start!, { chainage: hit.chainage }), geometry: { type: "Point", coordinates: hit.point } };
+      }} /&gt;
+  );
+}
+
+const PANEL: CSSProperties = {
+  background: "rgba(18,20,26,.94)", color: "#e8ebf2", padding: "11px 13px", borderRadius: 8, font: "12px/1.5 system-ui, sans-serif",
+  width: "min(300px, calc(100vw - 48px))", boxSizing: "border-box",
+};
+const KBD: CSSProperties = { font: "11px ui-monospace, Menlo, monospace", background: "#1b1f28", border: "1px solid #2f3542", borderRadius: 4, padding: "0 4px", color: "#c8d0e0" };
+const B: CSSProperties = { color: "#fff", fontWeight: 600 };
+const THEME = {
+  "--om-widget-bg": "#12141a", "--om-widget-fg": "#f2f4f8", "--om-widget-muted": "#8a90a0", "--om-widget-border": "#262a34", "--om-widget-hover-bg": "#1b1f28",
+} as CSSProperties;
+
+export default function BuildYourOwnEditTools() {
+  const map = useRef&lt;OmMapHandle&gt;(null);
+  // The three editable layers are controlled. Each edit (a released handle, an undo) comes back through onEdit.
+  const [catchment, setCatchment] = useState(CATCHMENT);
+  const [valves, setValves] = useState(VALVES);
+  const [buildings, setBuildings] = useState(BUILDINGS);
+  // The feature whose tool is open. One building starts open, so the handles show at once.
+  const [open, setOpen] = useState&lt;Pick | null&gt;({ layer: "buildings", index: 1 });
+
+  // The page decides what opens a tool. Here, it is a click on a feature. A click on an empty part of the map closes the tool.
+  const onMapPoint = (coordinate: LngLat | null, kind: "click" | "hover") =&gt; {
+    const m = map.current;
+    if (kind !== "click" || !coordinate || !m) return;
+    const pixel = m.project(coordinate);
+    const pick = pixel ? m.pickAt(pixel, { layers: ["buildings", "catchment", "valves"] }) : null;
+    setOpen(pick ? { layer: pick.layerId, index: pick.index } : null);
+  };
+
+  return (
+    // doubleClickZoom={false}: a double-click does not zoom this map. The page can use it, and the map does not zoom while a reader edits a shape.
+    &lt;OmMap ref={map} center={[13.4018, 52.4737]} zoom={17} pitch={50} bearing={-15} basemap="dark-matter" doubleClickZoom={false}
+      onMapPoint={onMapPoint} style={{ height: "100vh", colorScheme: "dark", ...THEME }}&gt;
+      &lt;OmLayer id="catchment" type="GeoJsonLayer" label="Catchment" data={catchment} editable onEdit={setCatchment} pickable
+        stroked filled pointRadiusUnits="meters" getPointRadius="$radius" getFillColor={[90, 200, 250, 36]} getLineColor={[90, 200, 250]} lineWidthMinPixels={2} /&gt;
+      {/* The pipeline is not editable. The valve slides ALONG it. */}
+      &lt;OmLayer id="pipeline" type="GeoJsonLayer" label="Pipeline" data={PIPELINE_DATA} getLineColor={[255, 120, 160]} lineWidthMinPixels={3} /&gt;
+      &lt;OmLayer id="valves" type="GeoJsonLayer" label="Valve" data={valves} editable onEdit={setValves} pickable
+        stroked filled getFillColor={[255, 120, 160]} getLineColor={[255, 255, 255]} pointRadiusMinPixels={7} lineWidthMinPixels={2} /&gt;
+      &lt;OmLayer id="buildings" type="GeoJsonLayer" label="Buildings" data={buildings} editable onEdit={setBuildings} pickable
+        extruded filled getElevation="$height" getFillColor={[236, 196, 120]} getLineColor={[60, 50, 30]} /&gt;
+
+      {/* The handles of the open tool. Each handle's `target` is a feature of an editable layer. A drag shows a preview on
+          the layer. When you release it, the change is ONE undo step. Escape cancels the drag. Handles are real buttons:
+          Tab moves to them, and the arrow keys move them. */}
+      {open?.layer === "buildings" &amp;&amp; buildings[open.index] &amp;&amp; &lt;BuildingTools key={open.index} target={open} committed={buildings[open.index]} /&gt;}
+      {open?.layer === "catchment" &amp;&amp; catchment[open.index] &amp;&amp; &lt;CatchmentTools target={open} committed={catchment[open.index]} /&gt;}
+      {open?.layer === "valves" &amp;&amp; valves[open.index] &amp;&amp; &lt;ValveTool target={open} committed={valves[open.index]} /&gt;}
+
+      &lt;OmWidget type="undo-redo" position="top-right" /&gt;
+      &lt;OmWidget type="zoom-controls" position="bottom-right" /&gt;
+      &lt;OmWidget position="top-left"&gt;
+        &lt;div style={PANEL}&gt;
+          &lt;strong style={{ color: "#ffb020" }}&gt;Four tools that this page builds&lt;/strong&gt;
+          &lt;ul style={{ margin: "6px 0 0", paddingLeft: 16 }}&gt;
+            &lt;li style={{ margin: "3px 0" }}&gt;&lt;b style={B}&gt;Click a building.&lt;/b&gt; Drag the top handle to raise it. Drag the ring handle to turn it.&lt;/li&gt;
+            &lt;li style={{ margin: "3px 0" }}&gt;&lt;b style={B}&gt;Click the blue circle.&lt;/b&gt; Drag its edge to change its size. Drag its centre to move it.&lt;/li&gt;
+            &lt;li style={{ margin: "3px 0" }}&gt;&lt;b style={B}&gt;Click the pink valve.&lt;/b&gt; Drag it along the pipeline.&lt;/li&gt;
+          &lt;/ul&gt;
+          &lt;div style={{ marginTop: 7, color: "#8a90a0" }}&gt;
+            &lt;kbd style={KBD}&gt;Esc&lt;/kbd&gt; cancels a drag · &lt;kbd style={KBD}&gt;⌘/Ctrl&lt;/kbd&gt; &lt;kbd style={KBD}&gt;Z&lt;/kbd&gt; undoes a change · &lt;kbd style={KBD}&gt;Tab&lt;/kbd&gt;, then the arrow keys, move a handle ·{" "}
+            &lt;kbd style={KBD}&gt;Shift&lt;/kbd&gt; turns in 15° steps
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/OmWidget&gt;
+    &lt;/OmMap&gt;
+  );
+}
+</code></pre>
+<nav class="pager">
+  <span><a href="../annotate-a-site-plan/">← Annotate a site plan</a></span>
+  <span><a href="../measure-cut-fill-volume/">Cut/fill volume + elevation profile →</a></span>
+</nav>
+<footer class="site-foot">
+  <a class="nika" href="https://nikaplanet.com">NIKA<i></i></a>
+  <a class="foot-help" href="https://discord.gg/bDXEGvtjCv">Do you have a question? Ask in the OnlyMap help channel on Discord →</a>
+  <a class="out" href="https://nikaplanet.com">nikaplanet.com →</a>
+</footer>
+</main>
+</div>
+<div id="scrim" aria-hidden="true"></div>
+<script>
+(function(){
+  var root = document.documentElement, KEY = "om-theme";
+  function stored(){ try { return localStorage.getItem(KEY) || "system" } catch(e){ return "system" } }
+  function paint(){
+    var v = stored();
+    for (var b of document.querySelectorAll("[data-theme-set]")) b.setAttribute("aria-pressed", String(b.dataset.themeSet === v));
+  }
+  for (var b of document.querySelectorAll("[data-theme-set]")) {
+    b.addEventListener("click", function(e){
+      var v = e.currentTarget.dataset.themeSet;
+      // "system" clears the override so the prefers-color-scheme rules take
+      // over again — it is the ABSENCE of a choice, not a third token set.
+      if (v === "system") { delete root.dataset.theme; try { localStorage.removeItem(KEY) } catch(e){} }
+      else { root.dataset.theme = v; try { localStorage.setItem(KEY, v) } catch(e){} }
+      paint();
+    });
+  }
+  // Another tab changing the theme should not leave this one stale.
+  addEventListener("storage", function(e){
+    if (e.key !== KEY) return;
+    if (e.newValue === "dark" || e.newValue === "light") root.dataset.theme = e.newValue; else delete root.dataset.theme;
+    paint();
+  });
+  paint();
+
+  var body = document.body, side = document.getElementById("sidebar");
+  var toggle = document.getElementById("navtoggle"), scrim = document.getElementById("scrim");
+  var NKEY = "om-nav";
+  var wide = function(){ return matchMedia("(min-width:901px)").matches; };
+  function setNav(open){ body.classList.toggle("nav-open", open); toggle.setAttribute("aria-expanded", String(open)); }
+  function setCollapsed(v){
+    body.classList.toggle("nav-collapsed", v);
+    toggle.setAttribute("aria-expanded", String(!v));
+    try { v ? localStorage.setItem(NKEY, "collapsed") : localStorage.removeItem(NKEY) } catch(e){}
+  }
+  // One button, two jobs: a persistent collapse on a wide screen, a transient
+  // drawer on a narrow one. The stored choice only ever applies to the former.
+  toggle.addEventListener("click", function(){
+    if (wide()) setCollapsed(!body.classList.contains("nav-collapsed"));
+    else setNav(!body.classList.contains("nav-open"));
+  });
+  try { if (localStorage.getItem(NKEY) === "collapsed") setCollapsed(true) } catch(e){}
+  // The drawer starts shut on a phone, so the markup default of expanded is
+  // only true on a wide screen.
+  if (!wide()) toggle.setAttribute("aria-expanded", "false");
+  scrim.addEventListener("click", function(){ setNav(false); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && body.classList.contains("nav-open")) { setNav(false); toggle.focus(); } });
+
+  // Two filters over one tree: the tier switch and the search box. They compose
+  // — an entry shows only when it passes BOTH — so one repaint applies whatever
+  // is currently set rather than each control fighting the other.
+  var none = side.querySelector(".navempty"), TKEY = "om-tier", query = "", tier = "";
+  function repaint(){
+    var hits = 0;
+    for (var g of side.querySelectorAll(".nav-group")) {
+      var inTier = !tier || g.dataset.phase === tier, shownG = 0;
+      for (var d of g.querySelectorAll(".nav-cat")) {
+        var shown = 0;
+        for (var li of d.querySelectorAll("li")) {
+          var ok = inTier && (!query || li.firstElementChild.dataset.hay.includes(query));
+          li.hidden = !ok; if (ok) shown++;
+        }
+        d.hidden = shown === 0;
+        shownG += shown;
+      }
+      g.hidden = shownG === 0;
+      hits += shownG;
+    }
+    for (var b of side.querySelectorAll("[data-tier]")) b.setAttribute("aria-pressed", String(!tier || b.dataset.tier === tier));
+    none.hidden = hits > 0;
+  }
+  // Exposed so the gallery's single search box drives the tree too — one
+  // input per page, never two over the same 25 examples.
+  window.__omFilterNav = function(v){ query = v; repaint(); };
+
+  try { tier = localStorage.getItem(TKEY) || "" } catch(e){}
+  // Reading a page outside the stored tier means the reader left it — forget
+  // the choice rather than hiding the entry they are looking at.
+  if (tier && side.dataset.phase && side.dataset.phase !== tier) {
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(e){}
+  }
+  for (var tb of side.querySelectorAll("[data-tier]")) {
+    tb.addEventListener("click", function(e){
+      // Pressing the tier already on its own restores the whole tree, so the
+      // control never traps the reader in one half.
+      var k = e.currentTarget.dataset.tier;
+      tier = tier === k ? "" : k;
+      try { tier ? localStorage.setItem(TKEY, tier) : localStorage.removeItem(TKEY) } catch(e){}
+      repaint();
+    });
+  }
+  // Gallery is the everything-link, so it clears the tier on the way out and
+  // the reader always lands on the whole tree. Modified clicks open a new tab
+  // and must not change what this one shows.
+  var home = side.querySelector("a.top");
+  if (home) home.addEventListener("click", function(e){
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    tier = ""; try { localStorage.removeItem(TKEY) } catch(err){}
+    repaint();
+  });
+  var nq = document.getElementById("navq");
+  if (nq) nq.addEventListener("input", function(){ window.__omFilterNav(nq.value.trim().toLowerCase()); });
+  if (tier) repaint();
+
+  // Deep pages sit far down a ~60-entry tree; without this the reader lands
+  // on a sidebar scrolled to the top with no sign of where they are. Scroll the
+  // sidebar box itself rather than calling scrollIntoView, which would also
+  // scroll the page away from the h1. The 40px margin clears the sticky
+  // category heading, which would otherwise sit right on top of the entry.
+  var cur = side.querySelector("a[aria-current=page].item"), PAD = 44;
+  if (cur && (cur.offsetTop - PAD < side.scrollTop || cur.offsetTop + cur.offsetHeight > side.scrollTop + side.clientHeight)) {
+    side.scrollTop = Math.max(0, cur.offsetTop - Math.max(PAD, side.clientHeight / 2));
+  }
+})();
+</script>
+<script>
+const SRC = document.getElementById("src").textContent;
+const AGENT_PROMPT = "This is a complete, working OnlyMapJS map — one HTML file, no build step.\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n   It is the delta from your training priors, not a tutorial. OnlyMapJS is NOT raw\n   deck.gl and NOT generic HTML — attributes are kebab-case, accessors are $field\n   expressions in attributes (never JS functions), elements never self-close, and\n   scale() always needs an explicit domain=.\n2. For attribute names, consult\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/onlymapjs.html-data.json\n   — every element and attribute the library accepts. Do not guess them.\n3. For a longer job, install the bundled skill instead of reading the above:\n   npx -y skills add NikaGeospatial/onlymap-js --skill onlymapjs --agent claude-code\n\nAfter you change it, verify — do not hand back unchecked markup:\n  OmMap.validate(html)      // structured errors, each carrying a \"fix\" instruction\n  OmMap.snapshotIR(html)    // what the manifest actually resolves to, no WebGL needed\nFix every error it reports, then re-run until clean.\n\n--- Build your own edit tools ---\n";
+const REACT_SRC = "/**\n * Build your own edit tools — the React version of build-your-own-edit-tools.html.\n * npm install @nika-js/onlymap react react-dom\n */\nimport { useRef, useState, type CSSProperties } from \"react\";\nimport { OmMap, OmLayer, OmWidget, OmHandle, type OmMapHandle, type FeatureRow, type HandleContext } from \"@nika-js/onlymap/react\";\n\ntype LngLat = [number, number];\ntype Pick = { layer: string; index: number };\n\n// --- Small geometry helpers. They belong to this page; none of them is library API. ---\nconst M = 111319.49; // metres per degree of latitude\nconst toMetres = (origin: LngLat, p: LngLat): LngLat => [(p[0] - origin[0]) * M * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * M];\nconst toLngLat = (origin: LngLat, m: LngLat): LngLat => [origin[0] + m[0] / (M * Math.cos((origin[1] * Math.PI) / 180)), origin[1] + m[1] / M];\nconst distance = (a: LngLat, b: LngLat) => Math.hypot(...toMetres(a, b));\nconst bearing = (from: LngLat, to: LngLat) => {\n  const [e, n] = toMetres(from, to);\n  return (Math.atan2(e, n) * 180) / Math.PI;\n};\nconst destination = (from: LngLat, deg: number, metres: number) => toLngLat(from, [Math.sin((deg * Math.PI) / 180) * metres, Math.cos((deg * Math.PI) / 180) * metres]);\nconst ringOf = (f: FeatureRow) => (f.geometry as unknown as { coordinates: LngLat[][] }).coordinates[0];\nconst pointOf = (f: FeatureRow) => (f.geometry as unknown as { coordinates: LngLat }).coordinates;\nconst prop = (f: FeatureRow, key: string) => Number(f.properties?.[key]);\nconst centreOf = (f: FeatureRow): LngLat => {\n  const ring = ringOf(f).slice(0, -1);\n  return [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];\n};\nconst circle = (centre: LngLat, metres: number) => ({\n  type: \"Feature\" as const,\n  geometry: { type: \"LineString\", coordinates: Array.from({ length: 65 }, (_, i) => [...destination(centre, (i * 360) / 64, metres), 0]) },\n});\nconst withProperties = (f: FeatureRow, properties: Record<string, unknown>): FeatureRow => ({ ...f, properties: { ...f.properties, ...properties } });\nconst feature = (properties: Record<string, unknown>, geometry: FeatureRow[\"geometry\"]): FeatureRow => ({ type: \"Feature\", properties, geometry });\nconst box = (w: number, s: number, e: number, n: number) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]];\n\n// The catchment: a point with a `radius` property, drawn as a circle with that radius in metres. To resize it, change the property, not the shape.\nconst CATCHMENT = [feature({ name: \"Noise catchment\", radius: 50 }, { type: \"Point\", coordinates: [13.4034, 52.4735] })];\nconst PIPELINE: LngLat[] = [[13.3996, 52.4731], [13.4006, 52.4729], [13.4016, 52.4731], [13.4026, 52.4728], [13.404, 52.4729]];\nconst PIPELINE_DATA = { type: \"FeatureCollection\", features: [feature({ name: \"Main\" }, { type: \"LineString\", coordinates: PIPELINE })] };\nconst VALVES = [feature({ name: \"Valve V1\", chainage: 71 }, { type: \"Point\", coordinates: [13.4006, 52.4729] })];\n// Flat footprints with a `height` property. The layer extrudes each one by its height, so raising a building is also a property change.\nconst BUILDINGS = [\n  feature({ name: \"Block A\", height: 18, heading: 0 }, { type: \"Polygon\", coordinates: box(13.4002, 52.4742, 13.4009, 52.47448) }),\n  feature({ name: \"Block B\", height: 30, heading: 0 }, { type: \"Polygon\", coordinates: box(13.4013, 52.47395, 13.40175, 52.4744) }),\n  feature({ name: \"Block C\", height: 9, heading: 0 }, { type: \"Polygon\", coordinates: box(13.40215, 52.47425, 13.403, 52.47446) }),\n  feature({ name: \"Block D\", height: 12, heading: 0 }, { type: \"Polygon\", coordinates: box(13.4006, 52.4734, 13.4012, 52.47372) }),\n];\n\n/** The nearest point on a line to `p`, and how far along the line it is. */\nfunction nearestOnLine(line: LngLat[], p: LngLat) {\n  let best: { d: number; point: LngLat; chainage: number } | null = null;\n  let along = 0;\n  for (let i = 1; i < line.length; i++) {\n    const b = toMetres(line[i - 1], line[i]);\n    const q = toMetres(line[i - 1], p);\n    const length = Math.hypot(...b);\n    const t = Math.min(1, Math.max(0, (q[0] * b[0] + q[1] * b[1]) / (length * length)));\n    const d = Math.hypot(q[0] - b[0] * t, q[1] - b[1] * t);\n    if (!best || d < best.d) best = { d, point: toLngLat(line[i - 1], [b[0] * t, b[1] * t]), chainage: along + length * t };\n    along += length;\n  }\n  return best!;\n}\n\n/**\n * Gets the feature that a handle sits on. When a handle has a `target`, its `at`, `guide` and `look.label`\n * functions get the current feature. During a drag, that is the preview of the drag. So each handle follows\n * the shape that it moves. `committed` is the copy in your state, used before the layer's rows arrive.\n */\nconst on = (committed: FeatureRow) => (ctx: HandleContext): FeatureRow => ctx.feature ?? committed;\n\n// --- Tools 1 and 2: extrude and rotate a building. ---\nfunction BuildingTools({ target, committed }: { target: Pick; committed: FeatureRow }) {\n  const f = on(committed);\n  const ringRadius = (b: FeatureRow) => Math.max(...ringOf(b).map((p) => distance(centreOf(b), p))) + 12;\n  return (\n    <>\n      {/* Extrude: one handle on the roof. It moves up and down in 3 m steps (one storey), for each drag step and each arrow-key press. */}\n      <OmHandle group=\"tool\" target={target} axis=\"up\" step={3} name=\"Building height\" at={(c) => [...centreOf(f(c)), prop(f(c), \"height\")]}\n        look={{ color: \"#ffb020\", label: (c) => `${prop(f(c), \"height\")} m · ${Math.round(prop(f(c), \"height\") / 3)} storeys` }}\n        // `start` is the feature when the drag began. `value` is the distance in metres along the axis since then.\n        onDrag={({ start, value }) => withProperties(start!, { height: Math.min(120, Math.max(3, prop(start!, \"height\") + value)) })} />\n      {/* Rotate: a handle that stays on a ring around the building, a quarter turn from its heading. Hold Shift to turn in 15° steps. */}\n      <OmHandle group=\"tool\" target={target} axis=\"ground\" snap={false} name=\"Building rotation\"\n        at={(c) => destination(centreOf(f(c)), prop(f(c), \"heading\") + 90, ringRadius(f(c)))}\n        look={{ color: \"#7ee0c2\", shape: \"diamond\", label: (c) => (c.dragging ? `${Math.round(prop(f(c), \"heading\"))}°` : \"\") }}\n        guide={(c) => circle(centreOf(f(c)), ringRadius(f(c)))}\n        onDrag={({ start, position, keys }) => {\n          const centre = centreOf(start!);\n          let heading = bearing(centre, [position[0], position[1]]) - 90;\n          if (keys.shift) heading = Math.round(heading / 15) * 15;\n          const turn = ((heading - prop(start!, \"heading\")) * Math.PI) / 180;\n          // Turn the footprint in metres around its centre, so it keeps its shape at any latitude.\n          const ring = ringOf(start!).map((p) => {\n            const [e, n] = toMetres(centre, p);\n            return toLngLat(centre, [e * Math.cos(turn) + n * Math.sin(turn), n * Math.cos(turn) - e * Math.sin(turn)]);\n          });\n          return { ...withProperties(start!, { heading }), geometry: { type: \"Polygon\", coordinates: [ring] } };\n        }} />\n    <\/>\n  );\n}\n\n// --- Tool 3: radius. Two handles on one feature. Each handle follows the other. ---\nfunction CatchmentTools({ target, committed }: { target: Pick; committed: FeatureRow }) {\n  const f = on(committed);\n  const rimBearing = useRef(90);\n  const rim = (c: HandleContext) => destination(pointOf(f(c)), rimBearing.current, prop(f(c), \"radius\"));\n  return (\n    <>\n      {/* The centre handle uses the map's `snap` setting, like the built-in tools. */}\n      <OmHandle group=\"tool\" target={target} axis=\"ground\" name=\"Catchment centre\" at={(c) => pointOf(f(c))} look={{ color: \"#5ac8fa\", shape: \"square\" }}\n        onDrag={({ start, position }) => ({ ...start!, geometry: { type: \"Point\", coordinates: [position[0], position[1]] } })} />\n      <OmHandle group=\"tool\" target={target} axis=\"ground\" snap={false} name=\"Catchment radius\" at={rim}\n        look={{ color: \"#5ac8fa\", label: (c) => `${prop(f(c), \"radius\")} m` }}\n        guide={(c) => ({ type: \"Feature\", geometry: { type: \"LineString\", coordinates: [pointOf(f(c)), rim(c)] } })}\n        onDrag={({ start, position }) => {\n          rimBearing.current = bearing(pointOf(start!), [position[0], position[1]]);\n          const radius = Math.round(distance(pointOf(start!), [position[0], position[1]]) / 10) * 10; // 10 m steps\n          return withProperties(start!, { radius: Math.min(400, Math.max(30, radius)) });\n        }} />\n    <\/>\n  );\n}\n\n// --- Tool 4: slide along a line. This page's own maths keeps the valve on the line. ---\nfunction ValveTool({ target, committed }: { target: Pick; committed: FeatureRow }) {\n  const f = on(committed);\n  return (\n    <OmHandle group=\"tool\" target={target} axis=\"ground\" snap={false} name=\"Valve position\" at={(c) => pointOf(f(c))}\n      look={{ color: \"#ff78a0\", label: (c) => `${Math.round(prop(f(c), \"chainage\"))} m along` }}\n      onDrag={({ start, position }) => {\n        const hit = nearestOnLine(PIPELINE, [position[0], position[1]]);\n        return { ...withProperties(start!, { chainage: hit.chainage }), geometry: { type: \"Point\", coordinates: hit.point } };\n      }} />\n  );\n}\n\nconst PANEL: CSSProperties = {\n  background: \"rgba(18,20,26,.94)\", color: \"#e8ebf2\", padding: \"11px 13px\", borderRadius: 8, font: \"12px/1.5 system-ui, sans-serif\",\n  width: \"min(300px, calc(100vw - 48px))\", boxSizing: \"border-box\",\n};\nconst KBD: CSSProperties = { font: \"11px ui-monospace, Menlo, monospace\", background: \"#1b1f28\", border: \"1px solid #2f3542\", borderRadius: 4, padding: \"0 4px\", color: \"#c8d0e0\" };\nconst B: CSSProperties = { color: \"#fff\", fontWeight: 600 };\nconst THEME = {\n  \"--om-widget-bg\": \"#12141a\", \"--om-widget-fg\": \"#f2f4f8\", \"--om-widget-muted\": \"#8a90a0\", \"--om-widget-border\": \"#262a34\", \"--om-widget-hover-bg\": \"#1b1f28\",\n} as CSSProperties;\n\nexport default function BuildYourOwnEditTools() {\n  const map = useRef<OmMapHandle>(null);\n  // The three editable layers are controlled. Each edit (a released handle, an undo) comes back through onEdit.\n  const [catchment, setCatchment] = useState(CATCHMENT);\n  const [valves, setValves] = useState(VALVES);\n  const [buildings, setBuildings] = useState(BUILDINGS);\n  // The feature whose tool is open. One building starts open, so the handles show at once.\n  const [open, setOpen] = useState<Pick | null>({ layer: \"buildings\", index: 1 });\n\n  // The page decides what opens a tool. Here, it is a click on a feature. A click on an empty part of the map closes the tool.\n  const onMapPoint = (coordinate: LngLat | null, kind: \"click\" | \"hover\") => {\n    const m = map.current;\n    if (kind !== \"click\" || !coordinate || !m) return;\n    const pixel = m.project(coordinate);\n    const pick = pixel ? m.pickAt(pixel, { layers: [\"buildings\", \"catchment\", \"valves\"] }) : null;\n    setOpen(pick ? { layer: pick.layerId, index: pick.index } : null);\n  };\n\n  return (\n    // doubleClickZoom={false}: a double-click does not zoom this map. The page can use it, and the map does not zoom while a reader edits a shape.\n    <OmMap ref={map} center={[13.4018, 52.4737]} zoom={17} pitch={50} bearing={-15} basemap=\"dark-matter\" doubleClickZoom={false}\n      onMapPoint={onMapPoint} style={{ height: \"100vh\", colorScheme: \"dark\", ...THEME }}>\n      <OmLayer id=\"catchment\" type=\"GeoJsonLayer\" label=\"Catchment\" data={catchment} editable onEdit={setCatchment} pickable\n        stroked filled pointRadiusUnits=\"meters\" getPointRadius=\"$radius\" getFillColor={[90, 200, 250, 36]} getLineColor={[90, 200, 250]} lineWidthMinPixels={2} />\n      {/* The pipeline is not editable. The valve slides ALONG it. */}\n      <OmLayer id=\"pipeline\" type=\"GeoJsonLayer\" label=\"Pipeline\" data={PIPELINE_DATA} getLineColor={[255, 120, 160]} lineWidthMinPixels={3} />\n      <OmLayer id=\"valves\" type=\"GeoJsonLayer\" label=\"Valve\" data={valves} editable onEdit={setValves} pickable\n        stroked filled getFillColor={[255, 120, 160]} getLineColor={[255, 255, 255]} pointRadiusMinPixels={7} lineWidthMinPixels={2} />\n      <OmLayer id=\"buildings\" type=\"GeoJsonLayer\" label=\"Buildings\" data={buildings} editable onEdit={setBuildings} pickable\n        extruded filled getElevation=\"$height\" getFillColor={[236, 196, 120]} getLineColor={[60, 50, 30]} />\n\n      {/* The handles of the open tool. Each handle's `target` is a feature of an editable layer. A drag shows a preview on\n          the layer. When you release it, the change is ONE undo step. Escape cancels the drag. Handles are real buttons:\n          Tab moves to them, and the arrow keys move them. */}\n      {open?.layer === \"buildings\" && buildings[open.index] && <BuildingTools key={open.index} target={open} committed={buildings[open.index]} />}\n      {open?.layer === \"catchment\" && catchment[open.index] && <CatchmentTools target={open} committed={catchment[open.index]} />}\n      {open?.layer === \"valves\" && valves[open.index] && <ValveTool target={open} committed={valves[open.index]} />}\n\n      <OmWidget type=\"undo-redo\" position=\"top-right\" />\n      <OmWidget type=\"zoom-controls\" position=\"bottom-right\" />\n      <OmWidget position=\"top-left\">\n        <div style={PANEL}>\n          <strong style={{ color: \"#ffb020\" }}>Four tools that this page builds<\/strong>\n          <ul style={{ margin: \"6px 0 0\", paddingLeft: 16 }}>\n            <li style={{ margin: \"3px 0\" }}><b style={B}>Click a building.<\/b> Drag the top handle to raise it. Drag the ring handle to turn it.<\/li>\n            <li style={{ margin: \"3px 0\" }}><b style={B}>Click the blue circle.<\/b> Drag its edge to change its size. Drag its centre to move it.<\/li>\n            <li style={{ margin: \"3px 0\" }}><b style={B}>Click the pink valve.<\/b> Drag it along the pipeline.<\/li>\n          <\/ul>\n          <div style={{ marginTop: 7, color: \"#8a90a0\" }}>\n            <kbd style={KBD}>Esc<\/kbd> cancels a drag · <kbd style={KBD}>⌘/Ctrl<\/kbd> <kbd style={KBD}>Z<\/kbd> undoes a change · <kbd style={KBD}>Tab<\/kbd>, then the arrow keys, move a handle ·{\" \"}\n            <kbd style={KBD}>Shift<\/kbd> turns in 15° steps\n          <\/div>\n        <\/div>\n      <\/OmWidget>\n    <\/OmMap>\n  );\n}\n";
+const REACT_PROMPT = "This is a complete, working OnlyMapJS map as a React component — @nika-js/onlymap/react.\nInstall: npm install @nika-js/onlymap react react-dom\n\nBefore you change it:\n1. Read https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/docs/react.md\n   <OmLayer> props are camelCase deck.gl props. An accessor may be a plain function\n   or the same \"$field\" expression string the HTML attributes use; toggling,\n   filtering and popups are React state and props, not actions.\n2. For the expression language and layer types, read\n   https://raw.githubusercontent.com/NikaGeospatial/onlymap-js/main/llms.txt\n\nAfter you change it, verify — do not hand back unchecked code: type-check it, and\nin a test render <OmMap headless> and read ref.current.getLayers().\n\n--- Build your own edit tools (React) ---\n";
+function copy(btn, text){
+  navigator.clipboard.writeText(text).then(() => {
+    const was = btn.textContent; btn.textContent = "Copied"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = was; btn.classList.remove("ok"); }, 1300);
+  });
+}
+// HTML | React. The choice is the reader's, remembered across pages — in
+// storage that can throw (privacy modes), so every access is guarded and the
+// page works without it.
+const LANG_KEY = "om-source-lang";
+let lang = "html";
+function setLang(next, remember){
+  lang = next === "react" ? "react" : "html";
+  for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+    const on = tab.dataset.lang === lang;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+  document.getElementById("src").hidden = lang !== "html";
+  document.getElementById("src-react").hidden = lang !== "react";
+  // With no React version there is no React source to copy; the agent prompt asks for a port instead.
+  document.getElementById("copy-src").disabled = lang === "react" && REACT_SRC === null;
+  if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
+}
+// A page with no React version opens on HTML, and the stored choice stays for the next page.
+let saved = "html";
+try { saved = localStorage.getItem(LANG_KEY) || "html"; } catch (e) {}
+setLang(saved === "react" && REACT_SRC !== null ? "react" : "html", false);
+for (const tab of document.querySelectorAll(".lang [role=tab]")) {
+  tab.onclick = () => setLang(tab.dataset.lang, true);
+  tab.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setLang(lang === "html" ? "react" : "html", true);
+    document.querySelector('.lang [aria-selected="true"]').focus();
+  };
+}
+
+document.getElementById("copy-src").onclick = e => copy(e.target, lang === "react" && REACT_SRC !== null ? REACT_SRC : SRC);
+document.getElementById("copy-agent").onclick = e => copy(e.target, lang === "react" ? (REACT_SRC !== null ? REACT_PROMPT + REACT_SRC : REACT_PROMPT + SRC) : AGENT_PROMPT + SRC);
+</script>
+<!-- Syntax highlighting for the source panel. Loaded ONLY here — the gallery
+     has no code block — and deferred, so it never blocks the demo iframe.
+     Both copy buttons read the SRC constant above rather than the DOM, so the
+     spans hljs injects cannot end up in what anyone pastes. If the CDN is
+     blocked the guard below skips it and the source stays plain text. -->
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+addEventListener("DOMContentLoaded", function(){
+  if (!window.hljs) return;
+  for (var el of document.querySelectorAll("#src code, #src-react code")) hljs.highlightElement(el);
+});
+</script>
+</body>
+</html>

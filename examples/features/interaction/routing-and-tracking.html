@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+  Two layer types: Route and Tracking. Both are made of usual
+  PathLayer and IconLayer instances. They add no new way to render.
+
+  `type="Route"` needs ONE of these:
+  - a `geometry` that is already computed (a GeoJSON LineString). This
+    page uses this.
+  - `origin`, `destination` and `provider`. The provider then computes
+    the route.
+  `follow="fit-route"` moves the camera to fit the route when it is ready.
+
+  tail="none" with progress-from gives the CUSTOMER view. The part of the
+  route that the rider has already traveled disappears. Only the part
+  from the rider to the destination stays. A customer who waits for a
+  delivery wants this view. Operators use tail="dim" (see the Delivery
+  Riders example). The line updates in each frame as the marker moves.
+
+  `type="Tracking"` shows the current position of ONE moving item. It
+  turns the marker to the bearing. The position comes in through the
+  usual `data` attribute. This page simulates a live GPS feed: each tick,
+  it replaces the layer's inline JSON script child. A real app would send
+  the positions over `wss://` with `registerSource`.
+  `interpolate-ms` sets how long the marker takes to move between two
+  positions. `follow="follow"` moves the camera with the marker.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OnlyMapJS — Routing &amp; Tracking</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.6.11/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.6.11/dist/onlymap.standalone.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    om-map {
+      display: block; height: 100vh;
+      --om-widget-bg: #11141b;
+      --om-widget-fg: #f4f7fc;
+      --om-widget-muted: #8a93a5;
+      --om-widget-border: #252c38;
+      --om-widget-hover-bg: #1c222b;
+    }
+  </style>
+</head>
+<body>
+
+  <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-122.4165, 37.7785]" zoom="14.5" basemap="dark-matter">
+
+    <!-- A real street path in San Francisco (a few blocks of Market St).
+         The geometry is given, so no network request is necessary.
+         follow="fit-route" fits the camera when the route is ready. -->
+    <om-layer id="trip" type="Route" follow="fit-route" tail="none" progress-from="rider"
+              geometry='{"type":"LineString","coordinates":[
+                [-122.4194,37.7749],[-122.4186,37.7756],[-122.4178,37.7763],
+                [-122.4170,37.7770],[-122.4162,37.7777],[-122.4154,37.7784],
+                [-122.4146,37.7791],[-122.4138,37.7798],[-122.4130,37.7805]
+              ]}'></om-layer>
+
+    <!-- The tracked rider: one row of inline data. The script below
+         replaces it each tick to simulate a live feed. get-position reads
+         the position. The marker turns to the `bearing` field (the
+         default bearing-field), which the script computes. -->
+    <om-layer id="rider" type="Tracking" get-position="[$lng,$lat]"
+              follow="follow" interpolate-ms="1200" pickable>
+      <script type="application/json">[{"lng": -122.4194, "lat": 37.7749, "bearing": 45}]</script>
+    </om-layer>
+
+    <om-widget position="top-left">
+      <style>
+        .panel { width: 260px; background: rgba(17,20,27,.92); color: #eef2f8;
+                 border: 1px solid #252c38; border-radius: 9px; padding: 12px 14px;
+                 font: 13px/1.5 system-ui, sans-serif; }
+        .panel h3 { margin: 0 0 6px; font: 650 14px system-ui, sans-serif; color: #22d3ee; }
+        .panel p { margin: 0; color: #8a93a5; }
+      </style>
+      <section class="panel">
+        <h3>Routing &amp; Tracking</h3>
+        <p>The blue line is a <code>Route</code> layer. Its geometry is given, and the camera
+           fits to it. The glowing arrow is a <code>Tracking</code> layer. It moves smoothly
+           between simulated GPS positions. The route uses <code>tail="none"</code>, so the line
+           disappears behind the rider. Only the trip ahead stays on the map.</p>
+      </section>
+    </om-widget>
+
+    <om-fallback>
+      <p style="font: 15px system-ui, sans-serif; padding: 24px; max-width: 42ch">
+        <strong>This map needs JavaScript.</strong><br />
+        Open this file in a web browser such as Chrome, Safari, or Firefox.
+      </p>
+    </om-fallback>
+
+  </om-map>
+
+  <script type="module">
+    // A simulated live tracking feed. A real app would use a `wss://` source.
+    // It moves along the SAME path as the Route layer, one vertex each 1.4 s.
+    // It replaces the layer's inline JSON <script> child with a new one.
+    // Do not only change the old node's textContent: om-map does not watch
+    // text changes (characterData), so the map would not update.
+    const path = [
+      [-122.4194, 37.7749], [-122.4186, 37.7756], [-122.4178, 37.7763],
+      [-122.4170, 37.7770], [-122.4162, 37.7777], [-122.4154, 37.7784],
+      [-122.4146, 37.7791], [-122.4138, 37.7798], [-122.4130, 37.7805],
+    ];
+    function bearingBetween([lng1, lat1], [lng2, lat2]) {
+      const y = Math.sin((lng2 - lng1) * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180);
+      const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180)
+              - Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos((lng2 - lng1) * Math.PI / 180);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+    let i = 0;
+    const riderEl = document.getElementById("rider");
+    setInterval(() => {
+      i = (i + 1) % path.length;
+      const [lng, lat] = path[i];
+      const bearing = bearingBetween(path[(i - 1 + path.length) % path.length], path[i]);
+      const old = riderEl.querySelector('script[type="application/json"]');
+      old.remove();
+      const next = document.createElement("script");
+      next.type = "application/json";
+      next.textContent = JSON.stringify([{ lng, lat, bearing }]);
+      riderEl.appendChild(next);
+    }, 1400);
+  </script>
+
+</body>
+</html>

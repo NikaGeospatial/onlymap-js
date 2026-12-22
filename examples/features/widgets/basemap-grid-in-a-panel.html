@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  The basemap picker's grid, in a panel of your own: a settings sidebar beside
+  the map. OmMap.mountBasemapGallery puts the same grid, pictures and keyboard
+  as the corner picker's popover into any element. A pick switches the map
+  (undoable, like any basemap switch) and the grid follows the map's basemap.
+-->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>OnlyMapJS — Basemap grid in a panel</title>
+  <link rel="stylesheet" href="https://unpkg.com/@nika-js/onlymap@0.17.0/dist/onlymapjs.css" />
+  <script type="module" src="https://unpkg.com/@nika-js/onlymap@0.17.0/dist/onlymap.standalone.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    .layout { display: flex; height: 100vh; }
+    aside { width: 300px; box-sizing: border-box; padding: 16px; background: #f1f5f9; overflow: auto; flex: none; }
+    aside h1 { margin: 0 0 4px; font-size: 16px; }
+    aside p { margin: 0 0 14px; font-size: 13px; color: #475569; }
+    om-map { display: block; flex: 1; min-width: 0; height: 100%; }
+    /* A narrow screen: the settings above the map, not beside it. */
+    @media (max-width: 700px) {
+      .layout { flex-direction: column; }
+      aside { width: auto; max-height: 45vh; }
+      om-map { flex: 1; min-height: 0; width: 100%; }
+    }
+  </style>
+  <script type="module">
+    import { OmMap } from "https://unpkg.com/@nika-js/onlymap@0.17.0/dist/onlymap.standalone.js";
+    // The grid, in the sidebar. Give it the element and the map it drives.
+    customElements.whenDefined("om-map").then(() => {
+      OmMap.mountBasemapGallery(
+        document.getElementById("style-panel"),
+        document.querySelector("om-map"),
+        { options: "positron liberty bright dark-matter voyager osm satellite", title: "Map style" },
+      );
+    });
+  </script>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h1>Map settings</h1>
+      <p>The grid below is the basemap picker, placed in your own panel instead of a corner of the map.</p>
+      <div id="style-panel"></div>
+    </aside>
+
+    <om-map license-key="om_live_eyJwbGFuIjoicHJvIiwiZG9tYWlucyI6WyJvbmx5bWFwLm5pa2FwbGFuZXQuY29tIl0sImV4cCI6MTk1MDk1MDAxOSwia2V5SWQiOiJnYWxsZXJ5LXNpdGUifQ.GvHWiUikUos08p-BQ20xIePeiSvh15W-33O6dkrLa9_3HzY1HZBR0B3yWtLcN5lKjp2EXv8Duu8JObHNxdPWDg" center="[-122.42, 37.77]" zoom="12" basemap="positron">
+      <om-layer id="regions" type="GeoJsonLayer"
+                  data="../../data/regions.geojson"
+                  label="SF neighborhoods" color="#3388ff"
+                  filled stroked pickable
+                  get-line-color="[20,20,20]"
+                  line-width-min-pixels="2"></om-layer>
+      <om-widget type="zoom-controls" position="bottom-right"></om-widget>
+      <om-widget type="scale-bar" position="bottom-left"></om-widget>
+    </om-map>
+  </div>
+</body>
+</html>

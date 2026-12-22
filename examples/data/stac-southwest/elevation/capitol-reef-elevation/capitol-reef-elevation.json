@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ],
+  "id": "capitol-reef-elevation",
+  "collection": "elevation",
+  "bbox": [
+    -111.41,
+    38.15,
+    -111.09,
+    38.41
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -111.41,
+          38.15
+        ],
+        [
+          -111.09,
+          38.15
+        ],
+        [
+          -111.09,
+          38.41
+        ],
+        [
+          -111.41,
+          38.41
+        ],
+        [
+          -111.41,
+          38.15
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "datetime": "2000-02-11T00:00:00Z",
+    "title": "Capitol Reef elevation",
+    "gsd": 109,
+    "proj:epsg": 4326
+  },
+  "assets": {
+    "elevation": {
+      "href": "./capitol-reef-elevation.tif",
+      "title": "Elevation in metres",
+      "roles": [
+        "data"
+      ],
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "raster:bands": [
+        {
+          "data_type": "int16",
+          "unit": "m"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}
